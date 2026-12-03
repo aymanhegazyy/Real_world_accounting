@@ -24724,7 +24724,8 @@ var BM_ITEMS=[
  ['meet','🎥','#EEEDFE','Meet','Meet',function(){ mtOpenHub(); }],
  ['appr','📥','#FAEEDA','Approvals','Approvals',function(){ apprOpen(); }],
  ['erp','🖥️','#F1EFE8','ERP','ERP',function(){ erpOpen('tasks'); }],
- ['cal','📆','#FBEAF0','Calendar','Calendar',function(){ calOpen(); }]];
+ ['cal','📆','#FBEAF0','Calendar','Calendar',function(){ calOpen(); }],
+ ['co','🏢','#E3F0E8','Company','Company',function(){ showPanel('overview'); try{ window.scrollTo(0,0); }catch(e){} }]];
 function bmGo(k){ var it=BM_ITEMS.filter(function(x){ return x[0]===k; })[0]; if(!it) return; try{ it[5](); }catch(e){ if(window.console) console.error('bm',k,e); } }
 function bmTileN(key){ var t=document.querySelector('#heroChips .hero-tile[data-k="'+key+'"] .ht-badge'); if(!t||t.classList.contains('off')) return 0; return parseInt(t.textContent,10)||0; }
 function bmMailN(){ var c=document.getElementById('mailboxFocusCard'); if(!c) return 0; var n=0; c.querySelectorAll('*').forEach(function(e){ if(!n&&!e.children.length&&/^\d{1,3}$/.test((e.textContent||'').trim())&&e.offsetParent!==null) n=parseInt(e.textContent,10); }); return n||bmTileN('mail'); }
@@ -24777,7 +24778,7 @@ function osClock(){
 function osRender(){
   var el=document.getElementById('nileOS'); if(!el) return; var ar=osAr(), n=osName(), h=new Date().getHours(), last=(typeof hmLast==='function')?hmLast():null;
   el.setAttribute('dir',ar?'rtl':'ltr'); el.setAttribute('lang',ar?'ar':'en');
-  el.querySelector('.os-icons').innerHTML=(typeof BM_ITEMS!=='undefined'?BM_ITEMS:[]).map(function(x){ return '<button type="button" class="os-ic" style="--os-c:'+x[2]+'" onclick="osEnter(function(){ bmGo(\''+x[0]+'\'); })"><i aria-hidden="true">'+x[1]+'</i>'+bmLab(x)+'</button>'; }).join('');
+  el.querySelector('.os-icons').innerHTML=(typeof BM_ITEMS!=='undefined'?BM_ITEMS:[]).map(function(x){ return '<span class="os-ic" style="--os-c:'+x[2]+'"><i aria-hidden="true">'+x[1]+'</i>'+bmLab(x)+'</span>'; }).join('');
   var greet=(h<12?(ar?'صباح الخير':'Good morning'):(h<18?(ar?'نهارك سعيد':'Good afternoon'):(ar?'مساء الخير':'Good evening')))+(n?(ar?' يا ':', ')+hmEsc(n):'')+' 👋';
   var m=el.querySelector('.os-menu');
   m.querySelector('h3').innerHTML=greet;
@@ -24787,11 +24788,13 @@ function osRender(){
   var hm=m.querySelector('.os-home'); hm.textContent=ar?'الصفحة الرئيسية':'Home page'; hm.onclick=function(){ osEnter(function(){ goHome(true); }); };
   m.querySelector('.os-lbl').textContent=ar?'مكاتبك':'Your desks';
   m.querySelector('.os-desks').innerHTML=Object.keys(DK_COL).map(function(k){ return '<button type="button" class="os-desk" style="--os-c:'+DK_COL[k][2]+'" onclick="osEnter(function(){ openWorkspaceMenu(\''+k+'\'); })"><i aria-hidden="true"></i>'+hmEsc(hmDeskName(k,ar))+'</button>'; }).join('');
-  m.querySelector('.os-never span').textContent=ar?'ماتظهرش الشاشة دي تاني':'Don’t show this screen again';
-  el.querySelector('.os-start').textContent='Start';
-  el.querySelector('.os-start').setAttribute('aria-label',ar?'افتح قايمة Start':'Open the Start menu');
+  el.querySelector('.os-never span').textContent=ar?'ماتظهرش الشاشة دي تاني':'Don’t show this screen again';
+  el.querySelector('.os-start').innerHTML='<i aria-hidden="true">▶</i><span>Start</span>';
+  el.querySelector('.os-start').setAttribute('aria-label',ar?'Start: ادخل الموقع':'Start: enter the site');
+  var hl=el.querySelector('.os-hello'); if(hl){ hl.querySelector('h3').innerHTML=greet; hl.querySelector('p').textContent=(ar?'قسم الحسابات · يوم شغل جديد · اضغط Start للدخول':'Finance department · a new working day · press Start to enter'); }
   el.querySelector('.os-enter').textContent=ar?'دخول ←':'Enter →';
   el.setAttribute('aria-label',ar?'شاشة البداية':'Start screen');
+  var lg=el.querySelector('.os-lang'); if(lg){ lg.innerHTML='🌐 <span lang="'+(ar?'en':'ar')+'">'+(ar?'English':'عربي')+'</span>'; lg.setAttribute('aria-label',ar?'Switch to English':'التحويل للعربي'); }
   osClock();
 }
 function osToggleMenu(force){ var el=document.getElementById('nileOS'), m=el&&el.querySelector('.os-menu'); if(!m) return; var open=(force===undefined)?m.hidden:force; m.hidden=!open; el.querySelector('.os-start').classList.toggle('pulse',!open); el.querySelector('.os-start').setAttribute('aria-expanded',open?'true':'false'); if(open){ var f=m.querySelector('.os-go'); if(f) f.focus(); } }
@@ -24802,6 +24805,8 @@ function osEnter(then){
   var done=function(){ el.hidden=true; el.classList.remove('os-out'); document.documentElement.style.overflow=''; clearInterval(osEnter.__t); try{ if(then) then(); }catch(e){} };
   if(reduce) done(); else { el.classList.add('os-out'); setTimeout(done,330); }
 }
+function osLangFlip(){ var m=document.getElementById('nileOS'), wasOpen=m&&!m.querySelector('.os-menu').hidden; setLanguage(isArLang()?'en':'ar'); osRender(); if(wasOpen) osToggleMenu(true); var b=m&&m.querySelector('.os-lang'); if(b) b.focus(); }
+function osStartGo(){ osEnter(function(){ goHome(true); }); }
 function osShow(){
   var el=document.getElementById('nileOS'); if(!el) return; el.hidden=false; el.classList.remove('os-out'); document.documentElement.style.overflow='hidden';
   osRender(); osToggleMenu(false); clearInterval(osEnter.__t); osEnter.__t=setInterval(osClock,15000);
@@ -24813,13 +24818,13 @@ function osBuild(){
   el.innerHTML='<div class="os-laptop"><div class="os-bezel"><div class="os-screen"><div class="os-wall" aria-hidden="true"></div>'+
     '<div class="os-clock" aria-live="off"><b></b><span></span></div><div class="os-icons"></div>'+
     '<div class="os-menu" hidden><h3></h3><p></p><div class="os-acts"><button type="button" class="os-go"></button><button type="button" class="os-home"></button></div><div class="os-lbl"></div><div class="os-desks"></div>'+
-    '<label class="os-never"><input type="checkbox"><span></span></label></div>'+
-    '<div class="os-bar"><button type="button" class="os-start pulse" aria-expanded="false" onclick="osToggleMenu()">Start</button>'+
-    '<button type="button" class="os-tb" aria-label="Mail" onclick="osEnter(function(){ bmGo(\'mail\'); })">✉️</button><button type="button" class="os-tb" aria-label="Chat" onclick="osEnter(function(){ bmGo(\'chat\'); })">💬</button><button type="button" class="os-tb" aria-label="Calendar" onclick="osEnter(function(){ bmGo(\'cal\'); })">📆</button>'+
-    '<button type="button" class="os-enter" onclick="osEnter()"></button><span class="os-tray"></span></div></div></div><div class="os-base" aria-hidden="true"></div></div>';
+    '</div><div class="os-hello"><h3></h3><p></p><label class="os-never"><input type="checkbox"><span></span></label></div>'+
+    '<div class="os-bar"><button type="button" class="os-start pulse" onclick="osStartGo()">Start</button>'+
+    '<span class="os-tb" aria-hidden="true">✉️</span><span class="os-tb" aria-hidden="true">💬</span><span class="os-tb" aria-hidden="true">📆</span>'+
+    '<button type="button" class="os-enter" onclick="osEnter()"></button><button type="button" class="os-lang" onclick="osLangFlip()"></button><span class="os-tray"></span></div></div></div><div class="os-base" aria-hidden="true"></div></div>';
   document.body.appendChild(el);
   /* window capture: runs before the page's own Escape handlers while the screen is up */
-  window.addEventListener('keydown',function(e){ if(e.key!=='Escape'||el.hidden) return; e.stopImmediatePropagation(); var cd=el.querySelector('.os-card'); if(cd&&!cd.hidden){ sgClose(); return; } var m=el.querySelector('.os-menu'); if(m&&!m.hidden) osToggleMenu(false); else osEnter(); },true);
+  window.addEventListener('keydown',function(e){ if(e.key!=='Escape'||el.hidden) return; e.stopImmediatePropagation(); var cd=el.querySelector('.os-card'); if(cd&&!cd.hidden){ sgClose(); return; } var m=el.querySelector('.os-menu'); if(m&&!m.hidden) osToggleMenu(false); },true);
   /* the info popup can bring the screen back */
   var card=document.querySelector('#aboutPopupOverlay .about-popup-card');
   if(card&&!card.querySelector('.os-again')){ var b=document.createElement('button'); b.type='button'; b.className='btn os-again'; b.style.marginTop='12px';
@@ -24903,7 +24908,7 @@ function qtSetup(){
 
 
 /* ===== Bookmark names in the page language (nn) ===== */
-var BM_AR={mail:'البريد',chat:'الشات',phone:'المكالمات',meet:'الاجتماعات',appr:'الاعتمادات',erp:'النظام',cal:'التقويم'};
+var BM_AR={mail:'البريد',chat:'الشات',phone:'المكالمات',meet:'الاجتماعات',appr:'الاعتمادات',erp:'النظام',cal:'التقويم',co:'الشركة'};
 function bmLab(x){ return isArLang()?(BM_AR[x[0]]||x[3]):x[3]; }
 function bmRelabel(){ var bar=document.getElementById('bmBar'); if(!bar) return; BM_ITEMS.forEach(function(x){ var it=bar.querySelector('[data-bm="'+x[0]+'"]'); if(!it) return; var f=it.querySelector('.bm-full'), s=it.querySelector('.bm-short'); if(f) f.textContent=bmLab(x); if(s) s.textContent=isArLang()?(BM_AR[x[0]]||x[4]):x[4]; }); bar.setAttribute('aria-label',isArLang()?'المفضلة':'Bookmarks'); try{ bmPaint(); }catch(e){} }
 (function(){
@@ -24946,6 +24951,98 @@ function sgSetup(){
 (function(){
   /* the start screen re-renders its icons; add the card icon and the signature each time */
   var orr=window.osRender; if(typeof orr==='function'&&!orr.__sg){ var f=function(){ var r=orr.apply(this,arguments); try{ sgSetup(); var ics=document.querySelector('#nileOS .os-icons'); if(ics&&!ics.querySelector('.os-ic-card')){ var b=document.createElement('button'); b.type='button'; b.className='os-ic os-ic-card'; b.style.setProperty('--os-c','#FFF4DC'); b.innerHTML='<i aria-hidden="true">📇</i>'; b.appendChild(document.createTextNode('')); b.onclick=sgOpen; ics.appendChild(b); } sgRender(); }catch(e){ if(window.console) console.error('sg',e); } return r; }; f.__sg=true; window.osRender=f; osRender=f; }
+})();
+
+
+/* ===== Company setup (cs) ===== */
+var CS_ON=true;
+function csAr(){ return isArLang(); }
+function csT(e,a){ return csAr()?a:e; }
+function csRow(lab,val,why){ return '<div class="cs-row"><b>'+lab+'</b><div>'+val+(why?'<small>'+why+'</small>':'')+'</div></div>'; }
+function csMonth(d){ return CAL_MON[csAr()?1:0][d.getMonth()]+' '+d.getFullYear(); }
+function csLock(){ var s=(typeof ERP_LOCK!=='undefined'?ERP_LOCK:'2026-10-31'), p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+function csLegal(){
+  return '<p class="cs-note">'+csT('Illustrative numbers for the training company — not real registrations.','أرقام توضيحية لشركة التدريب — مش أرقام تسجيل حقيقية.')+'</p><div class="cs-rows">'+
+   csRow(csT('Legal form','الشكل القانوني'),csT('Egyptian joint-stock company (S.A.E.)','شركة مساهمة مصرية (ش.م.م)'),csT('Decides the governance, the audit requirement and who signs the financial statements.','بيحدد الحوكمة، ووجوب المراجعة، ومين بيوقّع القوائم المالية.'))+
+   csRow(csT('Commercial register','السجل التجاري'),'<span class="cs-ltr">CR 123456</span> · '+csT('Cairo','القاهرة'),csT('Every invoice and contract carries it; banks ask for it to open accounts.','لازم يتكتب على كل فاتورة وعقد، والبنوك بتطلبه لفتح الحسابات.'))+
+   csRow(csT('Tax registration number','رقم التسجيل الضريبي'),'<span class="cs-ltr">100-200-300</span>',csT('Needed on every e-invoice and every withholding tax form.','لازم يتكتب على كل فاتورة إلكترونية وكل نموذج خصم وإضافة.'))+
+   csRow(csT('VAT','ضريبة القيمة المضافة'),csT('Registered · standard rate 14% · monthly return','مسجّلة · السعر العام 14% · إقرار شهري'),csT('Input VAT can be deducted only on valid tax invoices — see the Tax desk.','ضريبة المدخلات بتتخصم بس بفواتير ضريبية سليمة — شوف مكتب الضرائب.'))+
+   csRow(csT('E-invoicing','الفاتورة الإلكترونية'),csT('Live on the Tax Authority system for business customers (B2B)','مفعّلة على منظومة مصلحة الضرائب للعملاء الشركات (B2B)'),csT('An invoice without its electronic code is not accepted for input VAT.','الفاتورة اللي من غير الكود الإلكتروني مش مقبولة لخصم ضريبة المدخلات.'))+
+   csRow(csT('E-receipt','الإيصال الإلكتروني'),csT('Live for sales to individuals (B2C)','مفعّل للبيع للأفراد (B2C)'),'')+
+   csRow(csT('Social insurance','التأمينات الاجتماعية'),csT('Employer file','ملف منشأة')+' <span class="cs-ltr">987654</span>',csT('Monthly contributions are paid with the payroll — see Payroll & HR.','الاشتراكات الشهرية بتتدفع مع المرتبات — شوف مكتب الرواتب.'))+
+   csRow(csT('Locations','المقرات'),csT('Head office: New Cairo · Warehouse: 10th of Ramadan · Project sites','المقر الرئيسي: القاهرة الجديدة · المخزن: العاشر من رمضان · مواقع المشاريع'),csT('Each location is a cost centre, and stock is counted per location.','كل مقر مركز تكلفة، والمخزون بيتجرد حسب المكان.'))+'</div>';
+}
+function csMatDefault(){ try{ var v=parseInt(localStorage.getItem('ah-cs-mat'),10); return v>0?v:10000; }catch(e){ return 10000; } }
+function csPolicies(){
+  return '<div class="cs-rows">'+
+   csRow(csT('Framework','الإطار المحاسبي'),csT('Egyptian Accounting Standards (EAS); a group pack under IFRS for the banks','معايير المحاسبة المصرية (EAS)، وتقرير للمجموعة بـIFRS للبنوك'),csT('EAS are based on IFRS with local differences, so most treatments match.','المعايير المصرية مبنية على IFRS مع اختلافات محلية، فمعظم المعالجات واحدة.'))+
+   csRow(csT('Inventory','تقييم المخزون'),csT('Weighted average cost','المتوسط المرجّح'),csT('Smooths price swings; LIFO is not allowed. Changing method later is a policy change, not an estimate.','بيسوّي أثر تقلب الأسعار، وLIFO مش مسموح. تغيير الطريقة بعد كده تغيير سياسة مش تقدير.'))+
+   csRow(csT('Depreciation','الإهلاك'),csT('Straight line · buildings 50 years · machines 10 · vehicles 5 · computers 3','القسط الثابت · مباني 50 سنة · آلات 10 · سيارات 5 · كمبيوتر 3'),csT('Useful lives are estimates — reviewed every year.','الأعمار الإنتاجية تقديرات — بتتراجع كل سنة.'))+
+   csRow(csT('Capitalisation threshold','حد رسملة الأصول'),csT('Items under EGP 5,000 are expensed','الأصناف الأقل من 5,000 جنيه بتتحمّل مصروف'),csT('Keeps the fixed asset register for things worth tracking.','عشان سجل الأصول يفضل للحاجات اللي تستاهل تتابع.'))+
+   csRow(csT('Revenue','الاعتراف بالإيراد'),csT('When control passes to the customer (on delivery)','عند انتقال السيطرة للعميل (عند التسليم)'),csT('A sale invoiced but not delivered at month end is not revenue yet.','بيع اتفوتر بس ماتسلّمش آخر الشهر لسه مش إيراد.'))+
+   csRow(csT('Exchange rates','أسعار الصرف'),csT('Central Bank of Egypt rate on the transaction date; monetary balances revalued at month end','سعر البنك المركزي يوم المعاملة؛ والأرصدة النقدية بتتقيّم آخر الشهر'),csT('Supplier balances in USD move with the rate even with no new invoice.','أرصدة الموردين بالدولار بتتغير مع السعر حتى من غير فواتير جديدة.'))+
+   csRow(csT('Rounding','التقريب'),csT('Entries to the piaster · management reports to EGP thousand','القيود لأقرب قرش · تقارير الإدارة لأقرب ألف جنيه'),'')+
+   csRow(csT('Escalation threshold','حد التصعيد'),'<input type="number" min="0" step="1000" id="csMat" value="'+csMatDefault()+'" aria-label="'+csT('Escalation threshold in EGP','حد التصعيد بالجنيه')+'"> '+csT('EGP','جنيه'),csT('A training assumption you can change — not an accounting rule. Differences above it are escalated to the Finance Manager.','افتراض تدريبي تقدر تغيّره — مش قاعدة محاسبية. أي فرق فوقه بيتصعّد للمدير المالي.'))+'</div>';
+}
+function csCalendar(){
+  var fy=((document.getElementById('cs-fiscal')||{}).value||'').trim()||csT('January → December','يناير → ديسمبر');
+  var lock=csLock(), now=new Date(), open=[]; var d=new Date(lock.getFullYear(),lock.getMonth()+1,1);
+  while(d<=now&&open.length<6){ open.push(csMonth(d)); d=new Date(d.getFullYear(),d.getMonth()+1,1); }
+  return '<div class="cs-rows">'+
+   csRow(csT('Fiscal year','السنة المالية'),fy,csT('Taken from the field above.','من الخانة اللي فوق.'))+
+   csRow(csT('Periods locked up to','الفترات مقفولة لحد'),lock.getDate()+' '+csMonth(lock),csT('The system rejects any entry dated on or before this day — reopening needs the Finance Manager.','النظام بيرفض أي قيد بتاريخ اليوم ده أو قبله — وفتح الفترة محتاج المدير المالي.'))+
+   csRow(csT('Open periods','الفترات المفتوحة'),open.join(' · ')||'—','')+
+   csRow(csT('Month-end close','مواعيد الإقفال'),csT('WD+1 bank and stock reconciliations · WD+2 accruals and cut-off · WD+3 subledgers to GL · WD+4 hand-over to the GL · WD+5 statements to management','WD+1 مطابقات البنوك والمخزون · WD+2 الاستحقاقات وفصل الفترة · WD+3 ربط الدفاتر المساعدة بالأستاذ · WD+4 التسليم للأستاذ · WD+5 القوائم للإدارة'),csT('WD = working day after month end.','WD = يوم العمل بعد آخر الشهر.'))+
+   '</div><button type="button" class="cs-btn" onclick="crOpen()">'+csT('🗂️ Open the close room','🗂️ افتح غرفة الإقفال')+'</button>';
+}
+function csBanks(){
+  var mgr=(typeof MGN!=='undefined'&&MGN.treasury)?(csAr()?MGN.treasury.ar:MGN.treasury.en):csT('Treasury Manager','مدير الخزينة');
+  var rows=[['B001','EGP','4521',csT('Collections, local payments and payroll','التحصيل والمدفوعات المحلية والمرتبات')],['B002','USD','7730',csT('Imports and foreign suppliers','الاستيراد والموردين الأجانب')],['B003','EUR','1184',csT('European suppliers','موردين أوروبا')],['B004','GBP','6092',csT('Subscriptions and UK services','الاشتراكات وخدمات بريطانيا')]];
+  return '<p class="cs-note">'+csT('The same four accounts the Treasury desk uses. Account numbers are masked.','نفس الحسابات الأربعة اللي مكتب الخزينة بيستخدمها. أرقام الحسابات مخفية.')+'</p><div class="table-wrap"><table class="data-table cs-table"><thead><tr><th>'+csT('Code','الكود')+'</th><th>'+csT('Bank','البنك')+'</th><th>'+csT('Currency','العملة')+'</th><th>'+csT('Account','الحساب')+'</th><th>'+csT('Used for','الغرض')+'</th></tr></thead><tbody>'+
+    rows.map(function(r){ return '<tr><td>'+r[0]+'</td><td>CiiiB Bank</td><td>'+r[1]+'</td><td><span class="cs-ltr">****'+r[2]+'</span></td><td>'+r[3]+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+    '<div class="cs-rows" style="margin-top:8px">'+csRow(csT('Signatories','المفوضين بالتوقيع'),csT('Two signatures on every payment: ','توقيعين على كل دفعة: ')+mgr+csT(' + the Finance Manager',' + المدير المالي'),csT('No single signatory, whatever the amount — the second signer can reject a run.','مفيش توقيع منفرد مهما كان المبلغ — والموقّع التاني يقدر يرفض الدفعة.'))+'</div>';
+}
+var CS_Q=[
+ ['fy','Fiscal year','السنة المالية',[['jan','January → December','يناير → ديسمبر','good','Matches the calendar and most group reporting; the tax year follows the fiscal year.','بيتماشى مع السنة الميلادية ومعظم تقارير المجموعات؛ والسنة الضريبية بتمشي مع السنة المالية.'],['jul','July → June','يوليو → يونيو','ok','Allowed and used by some companies (it matches the government budget year), but group reporting gets harder.','مسموح وبعض الشركات بتستخدمه (زي سنة موازنة الحكومة)، بس تقارير المجموعة بتبقى أصعب.']]],
+ ['fc','Functional currency','العملة الوظيفية',[['egp','EGP','الجنيه المصري','good','Right: sales, salaries and most costs are in EGP — the primary economic environment.','صح: المبيعات والمرتبات ومعظم التكاليف بالجنيه — دي البيئة الاقتصادية الأساسية.'],['usd','USD','الدولار','bad','The functional currency is not a choice to "protect" figures; it follows where the company earns and spends.','العملة الوظيفية مش اختيار عشان «نحمي» الأرقام؛ هي بتتحدد بمكان ما الشركة بتكسب وتصرف.']]],
+ ['inv','Inventory method while prices rise','تقييم المخزون والأسعار بتزيد',[['wa','Weighted average','المتوسط المرجّح','good','Smooths the effect of price rises — profit and tax move less from month to month.','بيسوّي أثر زيادة الأسعار — الربح والضريبة بيتحركوا أقل من شهر لشهر.'],['fifo','FIFO','الوارد أولًا يصرف أولًا','ok','Allowed. With rising prices, cost of sales is lower, so profit — and tax — come out higher.','مسموح. ومع زيادة الأسعار التكلفة بتطلع أقل، فالربح — والضريبة — بيطلعوا أعلى.'],['lifo','LIFO','الوارد أخيرًا يصرف أولًا','bad','Not allowed under EAS or IFRS.','مش مسموح لا في المعايير المصرية ولا IFRS.']]],
+ ['lock','After the month is closed','بعد ما الشهر يتقفل',[['lock','Lock the period in the system','اقفل الفترة في النظام','good','Right: nobody can post into a reported month; a needed change goes through an authorised reopen.','صح: محدش يقدر يرحّل في شهر اتقفل وتقرر؛ وأي تعديل لازم يعدّي على فتح فترة معتمد.'],['open','Leave it open for late adjustments','سيبه مفتوح للتعديلات المتأخرة','bad','Reported figures can change silently — the classic cause of "the numbers moved".','الأرقام اللي اتقدمت ممكن تتغير من غير ما حد يحس — السبب الكلاسيكي لـ«الأرقام اتحركت».']]],
+ ['mj','Manual journal entries','القيود اليدوية',[['mc','Prepared by one person, approved by another','واحد يجهّز وواحد تاني يعتمد','good','Maker–checker: the main control over manual entries.','المُعِد والمراجِع: أهم رقابة على القيود اليدوية.'],['self','The accountant posts on their own to save time','المحاسب يرحّل لوحده توفيرًا للوقت','bad','One person can create and hide an error or a fraud — segregation of duties is broken.','شخص واحد يقدر يعمل غلطة أو تلاعب ويخبّيه — فصل المهام اتكسر.']]],
+ ['cap','Capitalisation threshold','حد رسملة الأصول',[['set','Set one (e.g. EGP 5,000)','حدد حد (مثلًا 5,000 جنيه)','good','Small items are expensed, the asset register stays useful and depreciation is not wasted on chairs.','الأصناف الصغيرة بتتحمّل مصروف، وسجل الأصول يفضل مفيد، ومفيش إهلاك على كراسي.'],['none','No threshold — capitalise everything','مفيش حد — رسمل كل حاجة','bad','The register fills with staplers; counting and depreciating them costs more than they are worth.','السجل يتملي دبّاسات؛ وجردها وإهلاكها بيكلّف أكتر من قيمتها.']]],
+ ['fx','Exchange rate for USD invoices','سعر الصرف لفواتير الدولار',[['cbe','Central Bank rate on the transaction date','سعر البنك المركزي يوم المعاملة','good','An independent, documented source — the auditor can check it.','مصدر مستقل وموثّق — المراجع يقدر يتأكد منه.'],['own','A rate the accountant chooses','سعر يحدده المحاسب','bad','Not independent — profit can be moved by choosing the rate.','مش مستقل — الربح ممكن يتحرك باختيار السعر.']]]];
+function csQuiz(){
+  var st=csState(), h='<p class="cs-note">'+csT('You are setting up the company in the ERP. Pick one answer for each decision and read its effect; the readiness report appears when all seven are done.','إنت بتجهّز الشركة على النظام. اختار إجابة لكل قرار واقرأ أثرها؛ وتقرير الجاهزية بيظهر لما تخلّص السبعة.')+'</p>';
+  CS_Q.forEach(function(q,i){ var pick=st[q[0]];
+    h+='<div class="cs-q"><b>'+(i+1)+'. '+csT(q[1],q[2])+'</b><div class="cs-opts" role="group" aria-label="'+csT(q[1],q[2])+'">'+q[3].map(function(o){ var on=pick===o[0]; return '<button type="button" class="cs-opt'+(on?' on '+o[3]:'')+'" aria-pressed="'+(on?'true':'false')+'" onclick="csPick(\''+q[0]+'\',\''+o[0]+'\')">'+csT(o[1],o[2])+'</button>'; }).join('')+'</div>';
+    var o=q[3].filter(function(x){ return x[0]===pick; })[0];
+    h+='<div class="cs-fb"'+(o?'':' hidden')+'>'+(o?({good:'✅ ',ok:'🟦 ',bad:'⚠️ '}[o[3]])+csT(o[4],o[5]):'')+'</div></div>'; });
+  var done=CS_Q.filter(function(q){ return st[q[0]]; }).length;
+  if(done===CS_Q.length){ var good=0, warn=[]; CS_Q.forEach(function(q){ var o=q[3].filter(function(x){ return x[0]===st[q[0]]; })[0]; if(o[3]!=='bad') good++; else warn.push(csT(q[1],q[2])); });
+    h+='<div class="cs-rep" aria-live="polite"><h4>'+csT('Setup readiness report','تقرير جاهزية الإعداد')+' — '+good+' / '+CS_Q.length+'</h4><ul>'+(warn.length?warn.map(function(w){ return '<li>⚠️ '+csT('Fix before go-live: ','صلّحه قبل التشغيل: ')+w+'</li>'; }).join(''):'<li>✅ '+csT('Ready to go live — every decision is defensible to the auditor.','جاهز للتشغيل — كل قرار تقدر تدافع عنه قدام المراجع.')+'</li>')+'</ul>'+
+      '<button type="button" class="cs-btn" onclick="csReset()">'+csT('↺ Start again','↺ ابدأ من جديد')+'</button></div>'; }
+  return h;
+}
+function csState(){ try{ return JSON.parse(localStorage.getItem('ah-cs-quiz')||'{}')||{}; }catch(e){ return {}; } }
+function csPick(q,o){ var s=csState(); s[q]=o; try{ localStorage.setItem('ah-cs-quiz',JSON.stringify(s)); }catch(e){} var b=document.getElementById('csQuiz'); if(b) b.innerHTML=csQuiz(); }
+function csReset(){ try{ localStorage.removeItem('ah-cs-quiz'); }catch(e){} var b=document.getElementById('csQuiz'); if(b) b.innerHTML=csQuiz(); }
+var CS_SECS=[['csLegal','Legal and tax identity','الهوية القانونية والضريبية',csLegal],['csPol','Accounting framework and policies','الإطار والسياسات المحاسبية',csPolicies],['csCal','Fiscal calendar','التقويم المالي',csCalendar],['csBank','Bank accounts','الحسابات البنكية',csBanks],['csQuiz','Do the company setup yourself','اعمل إعداد الشركة بنفسك',csQuiz]];
+function csRender(){
+  var w=document.getElementById('csWrap'); if(!w) return;
+  CS_SECS.forEach(function(s,i){ var d=document.getElementById(s[0]+'Sec'); if(!d) return; d.querySelector('summary .cs-t').textContent=csT(s[1],s[2]); document.getElementById(s[0]).innerHTML=s[3](); });
+  var m=document.getElementById('csMat'); if(m) m.onchange=function(){ var v=parseInt(m.value,10); if(v>0){ try{ localStorage.setItem('ah-cs-mat',String(v)); }catch(e){} } };
+}
+function csSetup(){
+  var ov=document.getElementById('overview'); if(!ov||document.getElementById('csWrap')) return;
+  var w=document.createElement('div'); w.id='csWrap'; w.className='cs-wrap';
+  w.innerHTML=CS_SECS.map(function(s,i){ return '<details class="cs-sec" id="'+s[0]+'Sec"'+(i===0?' open':'')+'><summary><span class="cs-n" aria-hidden="true">'+(i+1)+'</span><span class="cs-t"></span></summary><div class="cs-b" id="'+s[0]+'"></div></details>'; }).join('');
+  ov.appendChild(w); csRender();
+  var f=document.getElementById('cs-fiscal'); if(f) f.addEventListener('input',function(){ var c=document.getElementById('csCal'); if(c) c.innerHTML=csCalendar(); });
+}
+(function(){
+  if(!CS_ON) return;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',csSetup); else csSetup();
+  window.addEventListener('load',function(){ try{ csRender(); }catch(e){} });   /* the saved fiscal year is filled in on load */
+  var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__cs){ var g=function(){ var r=sl.apply(this,arguments); try{ csRender(); }catch(e){} return r; }; g.__cs=true; window.setLanguage=g; setLanguage=g; }
 })();
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
@@ -32934,7 +33031,7 @@ if(typeof goHome==='function'){/* keep overview visible on home */}
 syncEmployeeDepartments();
 enhanceEmployeeReferences();
 refreshReferencePickers();
-setLanguage((function(){ try{ return localStorage.getItem('ah-lang'); }catch(e){ return null; } })()||'en');
+setLanguage((function(){ try{ return localStorage.getItem('ah-lang'); }catch(e){ return null; } })()||(function(){ try{ var l=(navigator.languages&&navigator.languages[0])||navigator.language||''; return /^ar\b/i.test(l)?'ar':'en'; }catch(e){ return 'en'; } })());
 
 /* ===== Real-world inbox interactions ===== */
 function getInboxState(){try{return JSON.parse(localStorage.getItem('ah-accounting-inbox')||'{}')}catch(e){return {}}}
@@ -36746,9 +36843,72 @@ body.dark-mode .rt-main{color:#0b0f14}
 .fu-from small{display:block;font-size:12.5px;line-height:17px;color:var(--ink)}
 .fu-msg{margin-top:12px}
 .fu-inline .rt-list{margin-top:6px}
+
+/* ===== Company setup (cs) ===== */
+.cs-wrap{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.cs-sec{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.cs-sec > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 16px;font-weight:800;font-size:16px;color:var(--ink);min-height:52px}
+.cs-sec > summary::-webkit-details-marker{display:none}
+.cs-sec > summary::after{content:'▾';margin-inline-start:auto;color:var(--muted);transition:transform .2s}
+.cs-sec[open] > summary::after{transform:rotate(180deg)}
+.cs-sec[open] > summary{border-bottom:1px solid var(--line)}
+.cs-sec > summary:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
+.cs-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#14283F;color:#fff;flex:none}
+body.dark-mode .cs-n{background:#F2B544;color:#2A1D05}
+.cs-b{padding:12px 16px 16px}
+.cs-note{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+.cs-rows{display:flex;flex-direction:column}
+.cs-row{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px dashed var(--line)}
+.cs-row:first-child{border-top:0}
+.cs-row > b{font-size:13.5px;color:var(--ink)}
+.cs-row > div{font-size:14px;color:var(--ink);line-height:1.55}
+.cs-row small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.cs-row input{font:inherit;width:140px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.cs-ltr{direction:ltr;unicode-bidi:isolate}
+.cs-btn{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;margin-top:6px;min-height:38px}
+.cs-btn:focus-visible,.cs-opt:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
+.cs-q{border-top:1px dashed var(--line);padding:12px 0}
+.cs-q:first-of-type{border-top:0}
+.cs-q > b{display:block;font-size:14.5px;margin-bottom:8px;color:var(--ink)}
+.cs-opts{display:flex;flex-wrap:wrap;gap:8px}
+.cs-opt{font:inherit;font-size:13.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;text-align:start;min-height:40px}
+.cs-opt.on.good{background:#EAF3DE;border-color:#3B6D11;color:#1F4A07}
+.cs-opt.on.ok{background:#E6F1FB;border-color:#185FA5;color:#0C447C}
+.cs-opt.on.bad{background:#FCEBEB;border-color:#A32D2D;color:#791F1F}
+body.dark-mode .cs-opt.on.good{background:#1f2e12;color:#C0DD97}
+body.dark-mode .cs-opt.on.ok{background:#0f2238;color:#B5D4F4}
+body.dark-mode .cs-opt.on.bad{background:#3a1414;color:#F7C1C1}
+.cs-fb{margin-top:8px;font-size:13.5px;line-height:1.6;color:var(--ink);padding:8px 10px;border-inline-start:3px solid var(--line);background:var(--paper);border-radius:0}
+.cs-fb[hidden]{display:none}
+.cs-rep{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.cs-rep h4{margin:0 0 8px;font-size:15px;color:var(--ink)}
+.cs-rep li{font-size:13.5px;margin:4px 0;color:var(--ink)}
+.cs-table{width:100%}
+.cs-table td,.cs-table th{white-space:nowrap}
+.cs-table td:last-child{white-space:normal;min-width:180px}
+@media (max-width:640px){ .cs-row{grid-template-columns:1fr} }
+
 /* ===== Start screen: one button (en) ===== */
 #nileOS .os-enter{display:none !important}
 #nileOS .os-tray{margin-inline-start:auto}
+#nileOS .os-menu{display:none !important}
+#nileOS span.os-ic{cursor:default;user-select:none} #nileOS span.os-ic:hover{background:transparent}
+#nileOS span.os-tb{cursor:default;user-select:none;opacity:.85} #nileOS span.os-tb:hover{background:transparent}
+#nileOS .os-start{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:#202124;background:#fff;border:1px solid #DADCE0;border-radius:999px;padding:4px 18px 4px 4px;min-height:38px;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+html[dir=rtl] #nileOS .os-start,#nileOS[dir=rtl] .os-start{padding:4px 4px 4px 18px}
+#nileOS .os-start i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#1A73E8;color:#fff}
+#nileOS .os-start:hover{box-shadow:0 1px 10px rgba(32,33,36,.45);background:#F8F9FA}
+#nileOS .os-start.pulse{animation:osPulse2 1.6s ease-in-out infinite}
+@keyframes osPulse2{0%,100%{box-shadow:0 0 0 0 rgba(26,115,232,.65)}50%{box-shadow:0 0 0 9px rgba(26,115,232,0)}}
+.os-hello{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,max(230px,calc(100% - 620px)));text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.5);z-index:1}
+#nileOS .os-hello h3{margin:0;font-size:22px;color:#fff !important;font-family:inherit}
+.os-hello p{margin:6px 0 0;font-size:13.5px;color:#DCE5EF}
+.os-hello .os-never{justify-content:center;margin-top:14px}
+@media (max-width:800px){ .os-hello{position:relative;top:auto;left:auto;transform:none;margin:3vh auto 0;width:calc(100% - 32px)} #nileOS .os-hello h3{font-size:18px} .os-hello p{display:none} .os-hello .os-never{margin-top:8px} #nileOS .os-clock{padding-top:5vh} #nileOS .os-icons{margin-top:3vh;gap:6px 6px} #nileOS .os-ic{width:54px;font-size:11px;padding:4px 0} #nileOS .os-ic i{width:40px;height:40px;font-size:20px;border-radius:10px} }
+@media (prefers-reduced-motion:reduce){ #nileOS .os-start.pulse{animation:none} }
+#nileOS .os-lang{margin-inline-start:auto;font:inherit;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:6px;padding:5px 10px;cursor:pointer;white-space:nowrap;min-height:32px}
+#nileOS .os-lang:hover,#nileOS .os-lang:focus-visible{background:rgba(255,255,255,.22);outline:2px solid #fff;outline-offset:1px}
+#nileOS .os-lang~.os-tray{margin-inline-start:0}
 
 
 /* ===== Start screen signature (sg) ===== */
