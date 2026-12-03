@@ -24757,6 +24757,81 @@ function bmBuild(){
   if(document.readyState==='complete') run(); else window.addEventListener('load',run);
 })();
 
+
+/* ===== Nile OS start screen (os) =====
+   Shown once a day; "don't show again" is kept in ah-os-never. OS_ON=false turns it off. */
+var OS_ON=true;
+function osAr(){ return isArLang(); }
+function osDay(){ return actDay(); }
+function osWanted(){ try{ if(navigator.webdriver) return false; if(localStorage.getItem('ah-os-never')==='1') return false; return localStorage.getItem('ah-os-day')!==osDay(); }catch(e){ return false; } }
+function osName(){ try{ return (localStorage.getItem('ayman-student-name')||'').trim(); }catch(e){ return ''; } }
+function osClock(){
+  var el=document.getElementById('nileOS'); if(!el||el.hidden) return; var d=new Date(), ar=osAr();
+  var hh=String(d.getHours()).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0');
+  var days=ar?['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  el.querySelector('.os-clock b').textContent=hh+':'+mm;
+  el.querySelector('.os-clock span').textContent=days[d.getDay()]+' '+d.getDate()+' '+CAL_MON[ar?1:0][d.getMonth()]+' '+d.getFullYear();
+  el.querySelector('.os-tray').textContent='Nile OS · '+hh+':'+mm;
+}
+function osRender(){
+  var el=document.getElementById('nileOS'); if(!el) return; var ar=osAr(), n=osName(), h=new Date().getHours(), last=(typeof hmLast==='function')?hmLast():null;
+  el.setAttribute('dir',ar?'rtl':'ltr'); el.setAttribute('lang',ar?'ar':'en');
+  el.querySelector('.os-icons').innerHTML=(typeof BM_ITEMS!=='undefined'?BM_ITEMS:[]).map(function(x){ return '<button type="button" class="os-ic" style="--os-c:'+x[2]+'" onclick="osEnter(function(){ bmGo(\''+x[0]+'\'); })"><i aria-hidden="true">'+x[1]+'</i>'+x[3]+'</button>'; }).join('');
+  var greet=(h<12?(ar?'صباح الخير':'Good morning'):(h<18?(ar?'نهارك سعيد':'Good afternoon'):(ar?'مساء الخير':'Good evening')))+(n?(ar?' يا ':', ')+hmEsc(n):'')+' 👋';
+  var m=el.querySelector('.os-menu');
+  m.querySelector('h3').innerHTML=greet;
+  m.querySelector('p').textContent=ar?'Nile Group · قسم الحسابات · يوم شغل جديد':'Nile Group · Finance department · a new working day';
+  var go=m.querySelector('.os-go'); go.textContent='▶ '+(last?(ar?'كمّل: ':'Continue: ')+hmDeskName(last.station,ar):(ar?'ابدأ يومك: حسابات العملاء':'Start your day: Accounts Receivable'));
+  go.onclick=function(){ osEnter(function(){ var v=hmLast(); if(v){ if(v.panel&&document.getElementById(v.panel)) showPanel(v.panel); else openWorkspaceMenu(v.station); } else openWorkspaceMenu('ar'); }); };
+  var hm=m.querySelector('.os-home'); hm.textContent=ar?'الصفحة الرئيسية':'Home page'; hm.onclick=function(){ osEnter(function(){ goHome(true); }); };
+  m.querySelector('.os-lbl').textContent=ar?'مكاتبك':'Your desks';
+  m.querySelector('.os-desks').innerHTML=Object.keys(DK_COL).map(function(k){ return '<button type="button" class="os-desk" style="--os-c:'+DK_COL[k][2]+'" onclick="osEnter(function(){ openWorkspaceMenu(\''+k+'\'); })"><i aria-hidden="true"></i>'+hmEsc(hmDeskName(k,ar))+'</button>'; }).join('');
+  m.querySelector('.os-never span').textContent=ar?'ماتظهرش الشاشة دي تاني':'Don’t show this screen again';
+  el.querySelector('.os-start').textContent='Start';
+  el.querySelector('.os-start').setAttribute('aria-label',ar?'افتح قايمة Start':'Open the Start menu');
+  el.querySelector('.os-enter').textContent=ar?'دخول ←':'Enter →';
+  el.setAttribute('aria-label','Nile OS');
+  osClock();
+}
+function osToggleMenu(force){ var el=document.getElementById('nileOS'), m=el&&el.querySelector('.os-menu'); if(!m) return; var open=(force===undefined)?m.hidden:force; m.hidden=!open; el.querySelector('.os-start').classList.toggle('pulse',!open); el.querySelector('.os-start').setAttribute('aria-expanded',open?'true':'false'); if(open){ var f=m.querySelector('.os-go'); if(f) f.focus(); } }
+function osEnter(then){
+  var el=document.getElementById('nileOS'); if(!el||el.hidden){ if(then) then(); return; }
+  try{ localStorage.setItem('ah-os-day',osDay()); if(el.querySelector('.os-never input').checked) localStorage.setItem('ah-os-never','1'); }catch(e){}
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done=function(){ el.hidden=true; el.classList.remove('os-out'); document.documentElement.style.overflow=''; clearInterval(osEnter.__t); try{ if(then) then(); }catch(e){} };
+  if(reduce) done(); else { el.classList.add('os-out'); setTimeout(done,330); }
+}
+function osShow(){
+  var el=document.getElementById('nileOS'); if(!el) return; el.hidden=false; el.classList.remove('os-out'); document.documentElement.style.overflow='hidden';
+  osRender(); osToggleMenu(false); clearInterval(osEnter.__t); osEnter.__t=setInterval(osClock,15000);
+  setTimeout(function(){ var s=el.querySelector('.os-start'); if(s) s.focus(); },50);
+}
+function osBuild(){
+  if(document.getElementById('nileOS')) return;
+  var el=document.createElement('div'); el.id='nileOS'; el.hidden=true; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
+  el.innerHTML='<div class="os-laptop"><div class="os-bezel"><div class="os-screen"><div class="os-wall" aria-hidden="true"></div>'+
+    '<div class="os-brand" aria-hidden="true">NILE GROUP</div><div class="os-clock" aria-live="off"><b></b><span></span></div><div class="os-icons"></div>'+
+    '<div class="os-menu" hidden><h3></h3><p></p><div class="os-acts"><button type="button" class="os-go"></button><button type="button" class="os-home"></button></div><div class="os-lbl"></div><div class="os-desks"></div>'+
+    '<label class="os-never"><input type="checkbox"><span></span></label></div>'+
+    '<div class="os-bar"><button type="button" class="os-start pulse" aria-expanded="false" onclick="osToggleMenu()">Start</button>'+
+    '<button type="button" class="os-tb" aria-label="Nile Mail" onclick="osEnter(function(){ bmGo(\'mail\'); })">✉️</button><button type="button" class="os-tb" aria-label="Nile Chat" onclick="osEnter(function(){ bmGo(\'chat\'); })">💬</button><button type="button" class="os-tb" aria-label="Nile Calendar" onclick="osEnter(function(){ bmGo(\'cal\'); })">📆</button>'+
+    '<button type="button" class="os-enter" onclick="osEnter()"></button><span class="os-tray"></span></div></div></div><div class="os-base" aria-hidden="true"></div></div>';
+  document.body.appendChild(el);
+  /* window capture: runs before the page's own Escape handlers while the screen is up */
+  window.addEventListener('keydown',function(e){ if(e.key!=='Escape'||el.hidden) return; e.stopImmediatePropagation(); var m=el.querySelector('.os-menu'); if(m&&!m.hidden) osToggleMenu(false); else osEnter(); },true);
+  /* the info popup can bring the screen back */
+  var card=document.querySelector('#aboutPopupOverlay .about-popup-card');
+  if(card&&!card.querySelector('.os-again')){ var b=document.createElement('button'); b.type='button'; b.className='btn os-again'; b.style.marginTop='12px';
+    b.setAttribute('data-en','💻 Show the Nile OS start screen'); b.setAttribute('data-ar','💻 اعرض شاشة Nile OS'); b.textContent=osAr()?'💻 اعرض شاشة Nile OS':'💻 Show the Nile OS start screen';
+    b.onclick=function(){ try{ localStorage.removeItem('ah-os-never'); }catch(e){} if(typeof closeAboutPopup==='function') closeAboutPopup(); osShow(); }; var lk=card.querySelector('.about-popup-links'); if(lk&&lk.nextSibling) card.insertBefore(b,lk.nextSibling); else card.appendChild(b); }
+}
+(function(){
+  if(!OS_ON) return;
+  var run=function(){ try{ osBuild(); if(osWanted()) osShow(); }catch(e){ if(window.console) console.error('os',e); } };
+  if(document.readyState==='complete') run(); else window.addEventListener('load',run);
+  var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__os){ var g=function(){ var r=sl.apply(this,arguments); try{ var el=document.getElementById('nileOS'); if(el&&!el.hidden) osRender(); }catch(e){} return r; }; g.__os=true; window.setLanguage=g; setLanguage=g; }
+})();
+
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
    SX_ON=false removes it (nothing else changes). Teaching data below is illustrative, not taken from any real contract. */
 const SX_ON=true;
@@ -36555,6 +36630,66 @@ body.dark-mode .rt-main{color:#0b0f14}
 .fu-from small{display:block;font-size:12.5px;line-height:17px;color:var(--ink)}
 .fu-msg{margin-top:12px}
 .fu-inline .rt-list{margin-top:6px}
+
+/* ===== Nile OS start screen (os) ===== */
+#nileOS{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:#0b0f14;padding:3vh 3vw;transition:opacity .35s ease,transform .35s ease}
+#nileOS[hidden]{display:none}
+#nileOS.os-out{opacity:0;transform:scale(1.04);pointer-events:none}
+.os-laptop{width:min(1100px,94vw);display:flex;flex-direction:column;align-items:center}
+.os-bezel{width:100%;background:#2C2C2A;border-radius:18px 18px 6px 6px;padding:12px 12px 0;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.os-base{width:108%;height:16px;background:linear-gradient(#5a5a57,#3a3a38);border-radius:0 0 16px 16px}
+.os-screen{position:relative;height:min(74vh,640px);border-radius:8px 8px 0 0;overflow:hidden;background:#0C2A3F;color:#fff;font-family:inherit}
+.os-wall{position:absolute;inset:0;background:radial-gradient(circle at 22% 18%,rgba(29,110,100,.85) 0%,transparent 55%),radial-gradient(circle at 82% 88%,rgba(60,52,137,.8) 0%,transparent 52%),#0C2A3F}
+.os-clock{position:absolute;top:22px;inset-inline-end:26px;text-align:end}
+.os-clock b{display:block;font-size:clamp(40px,6vw,64px);font-weight:300;line-height:1;letter-spacing:.02em}
+.os-clock span{display:block;font-size:14px;color:#C9D4E2;margin-top:6px}
+.os-brand{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-size:13px;letter-spacing:.2em;color:rgba(255,255,255,.55);white-space:nowrap}
+.os-icons{position:absolute;top:22px;inset-inline-start:20px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);gap:14px 10px}
+.os-ic{display:flex;flex-direction:column;align-items:center;gap:6px;width:78px;font:inherit;font-size:12px;color:#fff;background:transparent;border:0;border-radius:10px;padding:6px 2px;cursor:pointer;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.os-ic:hover,.os-ic:focus-visible{background:rgba(255,255,255,.12)}
+.os-ic i{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;font-style:normal;background:var(--os-c);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.os-menu{position:absolute;bottom:58px;inset-inline-start:14px;width:min(430px,calc(100% - 28px));background:rgba(16,28,44,.96);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.5);transform-origin:bottom;transition:opacity .2s ease,transform .2s ease}
+.os-menu[hidden]{display:block;opacity:0;transform:translateY(12px) scale(.97);pointer-events:none;visibility:hidden}
+#nileOS .os-menu h3{margin:0;font-size:17px;color:#fff !important;font-family:inherit}
+.os-menu p{margin:4px 0 12px;font-size:12.5px;color:#C9D4E2}
+.os-acts{display:flex;gap:8px;margin-bottom:12px}
+.os-acts button{flex:1;font:inherit;font-size:13px;font-weight:800;border-radius:9px;padding:10px 8px;cursor:pointer;min-height:42px}
+.os-go{background:#F2B544;color:#2A1D05;border:0}
+.os-home{background:transparent;color:#fff;border:1px solid rgba(201,212,226,.7)}
+.os-lbl{font-size:12px;color:#9DB4CF;margin:0 0 6px}
+.os-desks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.os-desk{display:flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;color:#E8EEF5;background:rgba(255,255,255,.07);border:1px solid transparent;border-radius:8px;padding:7px 8px;cursor:pointer;text-align:start;min-height:36px}
+.os-desk:hover,.os-desk:focus-visible{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12)}
+.os-desk i{width:9px;height:9px;border-radius:3px;flex:none;background:var(--os-c)}
+.os-never{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:#C9D4E2;cursor:pointer}
+.os-never input{width:18px;height:18px;accent-color:#F2B544}
+.os-bar{position:absolute;bottom:0;left:0;right:0;height:48px;background:rgba(10,18,30,.92);display:flex;align-items:center;gap:10px;padding:0 12px;border-top:1px solid rgba(255,255,255,.08)}
+.os-start{font:inherit;font-size:14px;font-weight:800;color:#2A1D05;background:#F2B544;border:0;border-radius:9px;padding:8px 18px;cursor:pointer;min-height:36px}
+.os-start.pulse{animation:osPulse 1.4s ease-in-out infinite}
+@keyframes osPulse{0%,100%{box-shadow:0 0 0 0 rgba(242,181,68,.7)}50%{box-shadow:0 0 0 9px rgba(242,181,68,0)}}
+.os-tb{font-size:18px;background:transparent;border:0;cursor:pointer;padding:4px;border-radius:6px;color:#fff}
+.os-tb:hover{background:rgba(255,255,255,.12)}
+.os-enter{margin-inline-start:auto;font:inherit;font-size:12.5px;font-weight:700;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:34px}
+.os-tray{font-size:12px;color:#C9D4E2;white-space:nowrap}
+#nileOS button:focus-visible,#nileOS label:focus-within{outline:3px solid #F2B544;outline-offset:2px}
+@media (max-width:800px){
+  #nileOS{padding:0}
+  .os-laptop{width:100%;height:100%}
+  .os-bezel{height:100%;padding:0;border-radius:0;box-shadow:none}
+  .os-base{display:none}
+  .os-screen{height:100%;border-radius:0}
+  .os-brand{display:none}
+  .os-clock{top:auto;bottom:auto;position:relative;inset:auto;text-align:center;padding-top:9vh}
+  .os-icons{position:relative;inset:auto;top:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:5vh 10px 0}
+  .os-ic{width:72px}
+  .os-desks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .os-menu{inset-inline-start:8px;width:calc(100% - 16px);bottom:56px;max-height:calc(100% - 70px);overflow:auto}
+  .os-tb,.os-tray{display:none}
+}
+/* the info popup is taller than a phone screen: let it scroll */
+#aboutPopupOverlay{overflow-y:auto}
+@media (prefers-reduced-motion:reduce){ #nileOS,.os-menu{transition:none} .os-start.pulse{animation:none} }
+
 
 /* ===== Bookmarks bar (bm) ===== */
 .bm-bar{position:sticky;top:0;z-index:45;display:flex;align-items:center;gap:4px;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05);overflow-x:auto;scrollbar-width:none;transition:transform .25s ease}
