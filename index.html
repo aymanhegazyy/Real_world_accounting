@@ -24923,18 +24923,20 @@ var SG={name:'Ayman Hegazy',cred:'CMA®',title_en:'Financial Manager · Accounti
   tel:'+201068686561',telShow:'01068686561',mail:'ayman.hegazyy@yahoo.com',
   line_en:'Built by an accountant, for the accountants of tomorrow',line_ar:'اتعمل بإيد محاسب، لمحاسبين المستقبل',
   li:'https://www.linkedin.com/in/ayman-hegazyy',fb:'https://www.facebook.com/share/1D2LFtmvfJ/'};
+function sgWa(ar){ var t=ar?'أهلاً أ. أيمن، أنا جاي من موقع Real World Accounting وحابب أسأل عن… ':'Hi Mr. Ayman, I found you through the Real World Accounting site and would like to ask about… ';
+  return 'https://wa.me/'+SG.tel.replace('+','')+'?text='+encodeURIComponent(t); }
 function sgVcf(){ var v=['BEGIN:VCARD','VERSION:3.0','N:Hegazy;Ayman;;;','FN:Ayman Hegazy, CMA','TITLE:Financial Manager / Accounting Manager','TEL;TYPE=CELL:'+SG.tel,'EMAIL;TYPE=INTERNET:'+SG.mail,'URL:'+SG.li,'END:VCARD'].join('\r\n');
   return 'data:text/vcard;charset=utf-8,'+encodeURIComponent(v); }
 function sgPhoto(){ var i=document.querySelector('#aboutPopupOverlay img'); return i?i.src:''; }
 function sgRender(){
   var el=document.getElementById('nileOS'); if(!el) return; var ar=osAr(), s=el.querySelector('.os-sign'), c=el.querySelector('.os-card');
   if(s) s.innerHTML='<b><bdi dir="ltr">'+SG.name+', <em>'+SG.cred+'</em></bdi></b><span class="os-sg-t">'+(ar?SG.title_ar:SG.title_en)+'</span>'+
-    '<span class="os-sg-c"><a href="tel:'+SG.tel+'" aria-label="'+(ar?'اتصل':'Call')+' '+SG.telShow+'">📞 '+SG.telShow+'</a><a href="mailto:'+SG.mail+'" aria-label="'+(ar?'ابعت إيميل':'E-mail')+' '+SG.mail+'">✉️ '+SG.mail+'</a></span>'+
+    '<span class="os-sg-c"><span class="os-sg-ph"><a href="tel:'+SG.tel+'" aria-label="'+(ar?'اتصل':'Call')+' '+SG.telShow+'">📞 '+SG.telShow+'</a><a class="os-wa" href="'+sgWa(ar)+'" target="_blank" rel="noopener" aria-label="'+(ar?'ابعت رسالة واتساب على':'WhatsApp message to')+' '+SG.telShow+'">💬 '+(ar?'واتساب':'WhatsApp')+'</a><a class="os-li" href="'+SG.li+'" target="_blank" rel="noopener" aria-label="'+(ar?'حساب أيمن على LinkedIn':'Ayman on LinkedIn')+'"><b aria-hidden="true">in</b> LinkedIn</a></span><a href="mailto:'+SG.mail+'" aria-label="'+(ar?'ابعت إيميل':'E-mail')+' '+SG.mail+'">✉️ '+SG.mail+'</a></span>'+
     '<span class="os-sg-l">'+(ar?SG.line_ar:SG.line_en)+'</span>';
   if(c){ var ph=sgPhoto();
     c.querySelector('.os-card-b').innerHTML='<button type="button" class="os-cd-x" aria-label="'+(ar?'قفل':'Close')+'" onclick="sgClose()">×</button>'+(ph?'<img src="'+ph+'" alt="Ayman Hegazy">':'')+
       '<h4><bdi dir="ltr">'+SG.name+', <em>'+SG.cred+'</em></bdi></h4><p class="os-cd-t">'+(ar?SG.title_ar:SG.title_en)+'</p><ul>'+
-      '<li>📞 <a href="tel:'+SG.tel+'">'+SG.telShow+'</a></li><li>💬 <a href="https://wa.me/'+SG.tel.replace('+','')+'" target="_blank" rel="noopener">WhatsApp</a></li>'+
+      '<li class="os-cd-ph">📞 <a href="tel:'+SG.tel+'">'+SG.telShow+'</a><span class="os-cd-acts"><a class="os-cd-call" href="tel:'+SG.tel+'">'+(ar?'اتصال':'Call')+'</a><a class="os-cd-wa" href="'+sgWa(ar)+'" target="_blank" rel="noopener">💬 '+(ar?'واتساب':'WhatsApp')+'</a></span></li>'+
       '<li>✉️ <a href="mailto:'+SG.mail+'">'+SG.mail+'</a></li><li>💼 <a href="'+SG.li+'" target="_blank" rel="noopener">LinkedIn</a></li><li>📘 <a href="'+SG.fb+'" target="_blank" rel="noopener">Facebook</a></li></ul>'+
       '<a class="os-cd-save" href="'+sgVcf()+'" download="Ayman-Hegazy.vcf">'+(ar?'📇 احفظ جهة الاتصال':'📇 Save contact')+'</a>'; }
   var ic=el.querySelector('.os-ic-card'); if(ic) ic.lastChild.textContent=ar?'كارت أيمن':'Ayman’s card';
@@ -36922,6 +36924,19 @@ html[dir=rtl] #nileOS .os-start,#nileOS[dir=rtl] .os-start{padding:4px 4px 4px 1
 .os-sign .os-sg-c{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px;font-size:13px}
 .os-sign a{color:#fff;text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.5);direction:ltr;unicode-bidi:isolate}
 .os-sign a:hover,.os-sign a:focus-visible{border-bottom-style:solid;outline:none;color:#F2B544}
+.os-sign .os-sg-ph{display:inline-flex;align-items:center;gap:8px}
+.os-sign a.os-wa{border:0;background:#1F7A4D;color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;text-shadow:none;direction:inherit}
+.os-sign .os-sg-ph{flex-wrap:wrap;justify-content:flex-end}
+.os-sign a.os-li{border:0;background:#0A66C2;color:#fff;border-radius:999px;padding:2px 10px 2px 4px;font-size:12.5px;font-weight:700;text-shadow:none;display:inline-flex;align-items:center;gap:5px;direction:ltr}
+.os-sign a.os-li b{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:3px;background:#fff;color:#0A66C2;font-size:11px;font-weight:800;letter-spacing:0}
+.os-sign a.os-li:hover,.os-sign a.os-li:focus-visible{background:#08509A;color:#fff;outline:2px solid #fff;outline-offset:1px}
+.os-sign a.os-wa:hover,.os-sign a.os-wa:focus-visible{background:#17643E;color:#fff;outline:2px solid #fff;outline-offset:1px}
+.os-card-b li.os-cd-ph{flex-wrap:wrap}
+.os-cd-acts{display:inline-flex;gap:6px;margin-inline-start:auto}
+.os-card-b .os-cd-acts a{direction:inherit;font-size:13px;font-weight:700;text-decoration:none;border-radius:999px;padding:5px 12px;min-height:32px;display:inline-flex;align-items:center}
+.os-card-b .os-cd-acts a.os-cd-call{background:#E8F0FE;color:#174EA6}
+.os-card-b .os-cd-acts a.os-cd-wa{background:#1F7A4D;color:#fff}
+.os-card-b .os-cd-acts a:hover{text-decoration:none;filter:brightness(.95)}
 .os-sign .os-sg-l{display:block;margin-top:8px;font-size:12px;color:#9DB4CF;font-style:italic}
 .os-card{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(5,10,18,.55);padding:16px}
 .os-card[hidden]{display:none}
