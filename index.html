@@ -24444,6 +24444,7 @@ function inAll(){
   Object.keys(DK_COL).forEach(function(k){
     try{ inMakeData(k); }catch(e){ if(window.console) console.error('inMakeData',k,e); }
     try{ inHome(k); }catch(e){ if(window.console) console.error('inHome',k,e); }
+    try{ if(typeof tlSetupDesk==='function') tlSetupDesk(k); }catch(e){ if(window.console) console.error('tl',k,e); }
     ['-learn-flow','-training-flow','-dk-data','-ifrs-flow','-quiz','-spot-error'].forEach(function(s){ try{ inSectionize(document.getElementById(k+s)); }catch(e){ if(window.console) console.error('inSectionize',k+s,e); } });
     (WORKSPACES[k].tabs||[]).forEach(function(t){ if(/fraud/.test(t.id)){ try{ inFraud(document.getElementById(t.id)); }catch(e){} } });
   });
@@ -24830,6 +24831,74 @@ function osBuild(){
   var run=function(){ try{ osBuild(); if(osWanted()) osShow(); }catch(e){ if(window.console) console.error('os',e); } };
   if(document.readyState==='complete') run(); else window.addEventListener('load',run);
   var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__os){ var g=function(){ var r=sl.apply(this,arguments); try{ var el=document.getElementById('nileOS'); if(el&&!el.hidden) osRender(); }catch(e){} return r; }; g.__os=true; window.setLanguage=g; setLanguage=g; }
+})();
+
+
+/* ===== Desk content from Quick tools (tl) ===== */
+var TL_ON=true;
+var TL_SOD={ar:[5,6,11,25],ap:[1,9,16,24],recv:[8,27],inv:[8,27],cost:[8],constr:[13],treasury:[2,3,15,22,26,28],hr:[4,14,23],gl:[7,10,21],tax:[19],bc:[1,13],ratios:[10,30],aud:[12,17,29,30]};
+var TL_TAX={tax:[['🧮','Tax and social insurance','الضرائب والتأمينات',"showPanel('learn-tax')"],['🧾','Tax inspection requirements','متطلبات الفحص الضريبي',"learnRenderTaxAudit();showPanel('learn-taxaudit')"]],hr:[['🧮','Tax and social insurance','الضرائب والتأمينات',"showPanel('learn-tax')"]]};
+function tlAr(){ return isArLang(); }
+function tlEsc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function tlCut(s,n){ s=String(s||''); return s.length>n?s.slice(0,n-1)+'…':s; }
+function tlCard(ic,title,sub,js){ return '<button type="button" class="tl-card" onclick="'+js+'"><span class="tl-ic" aria-hidden="true">'+ic+'</span><span><b>'+tlEsc(title)+'</b>'+(sub?'<small>'+tlEsc(sub)+'</small>':'')+'</span></button>'; }
+function tlSod(n){ showPanel('learn-sod'); setTimeout(function(){ var d=document.querySelectorAll('#learn-sod-list > .case-item')[n-1]; if(d){ d.open=true; d.scrollIntoView({behavior:'smooth',block:'start'}); } },250); }
+function tlPractice(k){
+  var ar=tlAr(), h='';
+  var dx=(typeof DX_C!=='undefined'?DX_C:[]).filter(function(x){ return x.desk===k; });
+  if(dx.length){ h+='<div class="tl-sub">'+(ar?'🧾 مستندات المكتب':'🧾 Desk documents')+'</div><div class="tl-grid">'+dx.map(function(x){ return tlCard('🧾',ar?x.title.ar:x.title.en,tlCut(x.task&&(ar?x.task.ar:x.task.en),90),"dxOpen('"+x.id+"')"); }).join('')+'</div>'; }
+  var xd=(typeof XD_CASES!=='undefined'?XD_CASES:[]).filter(function(c){ return c.steps.some(function(s){ return s.hat===k; }); });
+  if(xd.length){ h+='<div class="tl-sub">'+(ar?'🧩 حالات متعددة المكاتب ليك فيها دور':'🧩 Cross-desk cases you take part in')+'</div><div class="tl-grid">'+xd.map(function(c){ return tlCard(c.icon||'🧩',ar?c.title_ar:c.title_en,tlCut(ar?c.desc_ar:c.desc_en,90),"xdOpen('"+c.id+"')"); }).join('')+'</div>'; }
+  var ak=(typeof AK_C!=='undefined'?AK_C:[]).filter(function(x){ return x.desk===k; });
+  if(ak.length){ h+='<div class="tl-sub">'+(ar?'🔍 اسأل قبل ما تقرر':'🔍 Ask before you decide')+'</div><div class="tl-grid">'+ak.map(function(x){ return tlCard(x.icon||'🔍',ar?x.title.ar:x.title.en,'',"akOpen('"+x.id+"')"); }).join('')+'</div>'; }
+  return h;
+}
+function tlLearn(k){
+  var ar=tlAr(), h='', items=document.querySelectorAll('#learn-sod-list > .case-item > summary');
+  var sod=(TL_SOD[k]||[]).filter(function(n){ return items[n-1]; });
+  if(sod.length){ h+='<div class="tl-sub">'+(ar?'⚖️ فصل المهام في شغلك':'⚖️ Segregation of duties in your work')+'</div><div class="tl-grid">'+sod.map(function(n){ var t=items[n-1].textContent.trim().replace(/^\d+/,'').trim(); return tlCard('⚖️',t,ar?'مين يعمل إيه، والخطر لو اتجمعوا':'Who does what, and the risk if combined','tlSod('+n+')'); }).join('')+'</div>'; }
+  var tx=TL_TAX[k]||[];
+  if(tx.length){ h+='<div class="tl-sub">'+(ar?'📚 مراجع ضريبية':'📚 Tax references')+'</div><div class="tl-grid">'+tx.map(function(t){ return tlCard(t[0],ar?t[2]:t[1],'',t[3]); }).join('')+'</div>'; }
+  return h;
+}
+function tlRender(){ Object.keys(DK_COL).forEach(function(k){ var a=document.getElementById(k+'-tl-practice'), b=document.getElementById(k+'-tl-learn'); if(a) a.innerHTML='<p class="tl-note">'+(tlAr()?'كل كارت بيفتح الأداة الأصلية على الحالة دي.':'Each card opens the original tool on that case.')+'</p>'+tlPractice(k); if(b) b.innerHTML=tlLearn(k); }); }
+/* called by in_build's load step for each desk, after the daily-desk blocks are moved, so this section comes last */
+function tlSetupDesk(k){
+  if(!TL_ON||document.getElementById(k+'-tl-practice')||document.getElementById(k+'-tl-learn')) return; var ar=tlAr();
+  var head=function(id,en,a){ var d=document.createElement('div'); d.id=id; var h=document.createElement('h2'); h.setAttribute('data-en',en); h.setAttribute('data-ar',a); h.textContent=ar?a:en; d.appendChild(h); return d; };
+  var tp=document.getElementById(k+'-training-flow'), lp=document.getElementById(k+'-learn-flow');
+  if(tp&&tlPractice(k)){ tp.appendChild(head(k+'-in-tools','Cases from the company tools','حالات من أدوات الشركة')); var x=document.createElement('div'); x.id=k+'-tl-practice'; tp.appendChild(x); }
+  if(lp&&tlLearn(k)){ lp.appendChild(head(k+'-in-refs','References from the company tools','مراجع من أدوات الشركة')); var y=document.createElement('div'); y.id=k+'-tl-learn'; lp.appendChild(y); }
+  tlRender();
+}
+(function(){
+  if(!TL_ON) return;
+  var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__tl){ var g=function(){ var r=sl.apply(this,arguments); try{ tlRender(); }catch(e){} return r; }; g.__tl=true; window.setLanguage=g; setLanguage=g; }
+})();
+
+
+/* ===== Quick tools trimmed (qt) ===== QT_ON=false keeps the old groups. */
+var QT_ON=true;
+var QT_INDESK=/^(rtHubOpen|snOpen|mmOpen|dxOpen|akOpen|spOpenHub)\(/;
+function qtCount(d){ var c=d.querySelector('.qt-count'); if(c) c.textContent=Array.prototype.filter.call(d.querySelectorAll('.mock-tools-grid > .mock-tool'),function(t){ return d.classList.contains('qt-showall')||!t.classList.contains('qt-more'); }).length; }
+function qtLabels(){ var ar=isArLang(); document.querySelectorAll('.qt-morebtn').forEach(function(b){ var d=b.closest('details'), n=d.querySelectorAll('.mock-tool.qt-more').length, open=d.classList.contains('qt-showall');
+  b.textContent=open?(ar?'إخفاء الأدوات الإضافية ▴':'Hide the extra tools ▴'):(ar?'عرض كل الأدوات (+'+n+') ▾':'Show all tools (+'+n+') ▾'); b.setAttribute('aria-expanded',open?'true':'false'); });
+  document.querySelectorAll('.qt-morenote').forEach(function(p){ p.textContent=ar?'الأدوات دي موجودة كمان جوه صفحة كل مكتب، بالحالات اللي تخصه بس.':'These tools are also inside each desk page, with only that desk’s cases.'; }); }
+function qtSetup(){
+  var pr=document.querySelector('details.qt-acc[data-key="practice"]'), le=document.querySelector('details.qt-acc[data-key="learn"]'); if(!pr||pr.getAttribute('data-qt')==='1') return; pr.setAttribute('data-qt','1');
+  var pg=pr.querySelector('.mock-tools-grid'), lg=le&&le.querySelector('.mock-tools-grid');
+  Array.prototype.slice.call(pg.children).forEach(function(t){ var js=t.getAttribute('onclick')||'';
+    if(QT_INDESK.test(js)) t.classList.add('qt-more');
+    else if(/showPanel\('learn-sod'\)/.test(js)&&lg) lg.appendChild(t); });
+  var b=document.createElement('button'); b.type='button'; b.className='qt-morebtn'; b.onclick=function(){ pr.classList.toggle('qt-showall'); qtCount(pr); qtLabels(); };
+  var note=document.createElement('p'); note.className='qt-morenote';
+  pg.parentNode.insertBefore(b,pg.nextSibling); pg.parentNode.insertBefore(note,b.nextSibling);
+  qtCount(pr); if(le) qtCount(le); qtLabels();
+}
+(function(){
+  if(!QT_ON) return;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',qtSetup); else qtSetup();
+  var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__qt){ var g=function(){ var r=sl.apply(this,arguments); try{ qtLabels(); }catch(e){} return r; }; g.__qt=true; window.setLanguage=g; setLanguage=g; }
 })();
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
@@ -36630,6 +36699,32 @@ body.dark-mode .rt-main{color:#0b0f14}
 .fu-from small{display:block;font-size:12.5px;line-height:17px;color:var(--ink)}
 .fu-msg{margin-top:12px}
 .fu-inline .rt-list{margin-top:6px}
+
+/* ===== Quick tools trimmed (qt) ===== */
+details.qt-acc:not(.qt-showall) .mock-tool.qt-more{display:none !important}
+.qt-morebtn{display:block;margin:10px auto 4px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--paper);border:1px dashed var(--line-strong,var(--line));border-radius:10px;padding:8px 14px;cursor:pointer;min-height:40px}
+.qt-morebtn:hover{border-style:solid}
+.qt-morebtn:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
+.qt-morenote{font-size:12px;color:var(--muted);text-align:center;margin:0 0 6px}
+
+
+/* ===== Desk content from Quick tools (tl) + progress removed ===== */
+body.dk-on #dkExtra .dk-prog{display:none !important}
+body.dk-on:not(.tab-open) .dk-extra{grid-template-columns:minmax(0,1fr) auto}
+@media (max-width:800px){ body.dk-on:not(.tab-open) .dk-extra{grid-template-columns:1fr} }
+.hm-tile .hm-bar,.hm-tile .hm-pr{display:none !important}
+.hm-tile{min-height:0}
+.tl-sub{font-size:13px;font-weight:800;color:var(--ink);margin:4px 0 8px}
+.tl-sub + .tl-grid{margin-bottom:14px}
+.tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tl-card{display:flex;align-items:flex-start;gap:10px;text-align:start;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:56px}
+.tl-card:hover{border-color:var(--dk-c)}
+.tl-card:focus-visible{outline:3px solid var(--dk-c);outline-offset:2px}
+.tl-ic{width:32px;height:32px;border-radius:9px;background:var(--dk-t);border:1px solid var(--dk-b);display:grid;place-items:center;font-size:16px;flex:none}
+.tl-card b{display:block;font-size:13.5px;line-height:1.35}
+.tl-card small{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+.tl-note{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+
 
 /* ===== Nile OS start screen (os) ===== */
 #nileOS{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:#0b0f14;padding:3vh 3vw;transition:opacity .35s ease,transform .35s ease}
