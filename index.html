@@ -24302,7 +24302,7 @@ function dkMergeFooter(){
    cards that open and close, the daily desk "Today" view gets three stages, and a "Data & Reports" page is made from
    the master-data and report sections of each desk's practice page. IN_ON=false turns it all off. */
 var IN_ON=true;
-var IN_DATA_RX=/بيانات أساسية|\(إجراء\)|كشف حساب|أعمار|^سجل|ميزان المراجعة|القوائم المالية|التدفقات النقدية|متتبّع/;
+var IN_DATA_RX=/بيانات أساسية|\(إجراء\)|كشف حساب|أعمار|^سجل|ميزان المراجعة|القوائم المالية|التدفقات النقدية|متتبّع|لوحة مؤشرات|برنامج المراجعة|خطة المراجعة/;
 var IN_DROP_RX=/جاهز تختبر نفسك/;
 var IN_STAGE=[[ 'Start your day','ابدأ يومك'],['Needs your decision','محتاج قرارك'],['End of day and month','آخر اليوم والشهر']];
 function inAr(){ return isArLang(); }
@@ -24507,6 +24507,208 @@ function trApply(){
   var run=function(){ try{ trApply(); }catch(e){} };
   if(document.readyState==='complete') run(); else window.addEventListener('load',run);
   var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__tr){ var g=function(){ var r=sl.apply(this,arguments); run(); return r; }; g.__tr=true; window.setLanguage=g; setLanguage=g; }
+})();
+
+
+/* ===== Data & Reports for the analyst and audit desks (dr) =====
+   Sections are added to the practice pages before in_build's load step moves the data sections to the Data page. */
+var DR_ON=true;
+function drAr(){ return isArLang(); }
+function drT(e,a){ return drAr()?a:e; }
+function drN0(v,d){ return Number(v).toLocaleString('en-US',{minimumFractionDigits:d||0,maximumFractionDigits:d||0}); }
+function drN(v,d){ return '<span dir="ltr">'+drN0(v,d)+'</span>'; }
+function drHead(en,ar,id){ var d=document.createElement('div'); if(id) d.id=id; var h=document.createElement('h2'); h.setAttribute('data-en',en); h.setAttribute('data-ar',ar); h.textContent=drAr()?ar:en; d.appendChild(h); return d; }
+function drBox(id){ var d=document.createElement('div'); d.id=id; d.className='dr-box'; return d; }
+/* ---------- analyst: illustrative monthly base figures, ratios calculated from them ---------- */
+function drMonths(){ var d=new Date(), out=[]; for(var i=12;i>=1;i--){ var x=new Date(d.getFullYear(),d.getMonth()-i,1); out.push({y:x.getFullYear(),m:x.getMonth()}); } return out; }
+function drBase(){
+  return drMonths().map(function(mo,i){
+    var R=Math.round(4800000*(1+0.04*Math.sin(i/1.9)+0.012*i));
+    var gm=0.385+0.012*Math.sin(i/2.3)-0.0012*i, COGS=Math.round(R*(1-gm)), GP=R-COGS;
+    var OPEX=Math.round(R*0.22+120000*Math.cos(i/3)), EBITDA=GP-OPEX, DEP=140000, INT=Math.round(210000-2000*i), EBT=EBITDA-DEP-INT, TAX=Math.max(0,Math.round(EBT*0.225)), NI=EBT-TAX;
+    var AR=Math.round(R*(0.48+0.04*Math.sin(i/2.7)+0.006*i)), INV=Math.round(COGS*(1.4+0.15*Math.cos(i/2))), AP=Math.round(COGS*(1.0+0.1*Math.sin(i/2.5)));
+    var CASH=Math.round(2600000+90000*i-300000*Math.sin(i/2)), OCA=600000, CA=CASH+AR+INV+OCA;
+    var STD=2400000-40000*i, OCL=Math.round(900000+30000*Math.sin(i)), CL=AP+STD+OCL, LTD=22000000-150000*i, NCA=31500000-60000*i;
+    var TA=CA+NCA, TL=CL+LTD, EQ=TA-TL;
+    return {mo:mo,R:R,COGS:COGS,GP:GP,OPEX:OPEX,EBITDA:EBITDA,DEP:DEP,INT:INT,EBT:EBT,TAX:TAX,NI:NI,AR:AR,INV:INV,AP:AP,CASH:CASH,OCA:OCA,CA:CA,STD:STD,OCL:OCL,CL:CL,LTD:LTD,NCA:NCA,TA:TA,TL:TL,EQ:EQ,
+      gm:GP/R, nm:NI/R, cr:CA/CL, dso:AR/R*30, dio:INV/COGS*30, dpo:AP/COGS*30, debt:(STD+LTD)/(EBITDA*12)};
+  });
+}
+var DR_COV=3.5;
+function drMon(mo){ return CAL_MON[drAr()?1:0][mo.m].slice(0,drAr()?20:3)+' '+mo.y; }
+function drKpi(){
+  var el=document.getElementById('dr-kpi'); if(!el) return; var B=drBase(), L=B[B.length-1], P=B[B.length-2];
+  var cols=[['gm',drT('Gross margin','هامش مجمل الربح'),1,'%'],['nm',drT('Net margin','هامش صافي الربح'),1,'%'],['cr',drT('Current ratio','نسبة التداول'),2,'x'],['dso',drT('DSO (days)','أيام التحصيل'),0,''],['dio',drT('DIO (days)','أيام المخزون'),0,''],['dpo',drT('DPO (days)','أيام السداد'),0,''],['ccc',drT('Cash cycle (days)','دورة النقدية (يوم)'),0,''],['debt',drT('Debt / EBITDA','الدين ÷ EBITDA'),2,'x']];
+  var val=function(r,c){ if(c==='ccc') return r.dso+r.dio-r.dpo; return r[c]; };
+  var fmt=function(v,c){ return '<span dir="ltr">'+(c[3]==='%'?drN0(v*100,c[2])+'%':drN0(v,c[2])+c[3])+'</span>'; };
+  var h='<p class="dr-note">'+drT('Illustrative figures for Nile Group, the last 12 closed months. Every ratio is calculated from the base figures below with the formula shown; the bank covenant is Debt / EBITDA of '+DR_COV+'x or less.','أرقام توضيحية لمجموعة النيل، آخر 12 شهر مقفول. كل مؤشر محسوب من الأرقام الأساسية اللي تحت بالمعادلة المكتوبة؛ وشرط البنك إن الدين ÷ EBITDA يكون '+DR_COV+'x أو أقل.')+'</p>';
+  h+='<div class="table-wrap"><table class="data-table dr-tbl"><thead><tr><th>'+drT('Month','الشهر')+'</th>'+cols.map(function(c){ return '<th>'+c[1]+'</th>'; }).join('')+'</tr></thead><tbody>';
+  B.slice().reverse().forEach(function(r){ h+='<tr><td>'+drMon(r.mo)+'</td>'+cols.map(function(c){ var v=val(r,c[0]); var w=(c[0]==='debt'&&v>DR_COV-0.5)||(c[0]==='cr'&&v<1.2); return '<td'+(w?' class="dr-warn"':'')+'>'+fmt(v,c)+'</td>'; }).join('')+'</tr>'; });
+  h+='</tbody></table></div>';
+  var dGM=(L.gm-P.gm)*100, head=DR_COV-L.debt, avgDso=B.reduce(function(s,r){ return s+r.dso; },0)/B.length;
+  var best=null, worst=null; cols.forEach(function(c){ var a=val(L,c[0]), b=val(P,c[0]); if(!b) return; var ch=(a-b)/Math.abs(b), good=['gm','nm','cr'].indexOf(c[0])>=0?ch:-ch; if(!best||good>best[1]) best=[c,good]; if(!worst||good<worst[1]) worst=[c,good]; });
+  h+='<div class="dr-read"><b>'+drT('Quick reading — ','قراءة سريعة — ')+drMon(L.mo)+'</b><ul>'+
+    '<li>'+drT('Gross margin ','هامش مجمل الربح ')+fmt(L.gm,cols[0])+' ('+drT('last month ','الشهر اللي قبله ')+fmt(P.gm,cols[0])+drT(', ','، ')+'<span dir="ltr">'+(dGM>=0?'+':'')+drN0(dGM,1)+'</span>'+drT(' pp)',' نقطة)')+'.</li>'+
+    '<li>'+drT('Debt / EBITDA ','الدين ÷ EBITDA ')+fmt(L.debt,cols[7])+' — '+(head>=0?drT('within the bank limit, headroom ','جوه حد البنك، والمساحة الباقية ')+drN(head,2)+'x':drT('above the bank limit by ','فوق حد البنك بـ')+drN(-head,2)+'x')+'.</li>'+
+    '<li>'+drT('DSO ','أيام التحصيل ')+drN(L.dso,0)+drT(' days against a 12-month average of ',' يوم مقابل متوسط 12 شهر ')+drN(avgDso,0)+drT(' days.',' يوم.')+'</li>'+
+    '<li>'+drT('Best move this month: ','أحسن حركة الشهر ده: ')+best[0][1]+drT('; ','؛ ')+drT('worst: ','وأسوأ حركة: ')+worst[0][1]+'.</li></ul></div>';
+  h+='<details class="dr-base"><summary>'+drT('Base figures and formulas (EGP)','الأرقام الأساسية والمعادلات (جنيه)')+'</summary><div class="table-wrap"><table class="data-table dr-tbl"><thead><tr><th>'+drT('Month','الشهر')+'</th><th>'+drT('Net sales','صافي المبيعات')+'</th><th>'+drT('COGS','تكلفة المبيعات')+'</th><th>EBITDA</th><th>'+drT('Net income','صافي الربح')+'</th><th>'+drT('Receivables','العملاء')+'</th><th>'+drT('Inventory','المخزون')+'</th><th>'+drT('Payables','الموردين')+'</th><th>'+drT('Current assets','أصول متداولة')+'</th><th>'+drT('Current liabilities','التزامات متداولة')+'</th><th>'+drT('Total debt','إجمالي الدين')+'</th></tr></thead><tbody>'+
+    B.slice().reverse().map(function(r){ return '<tr><td>'+drMon(r.mo)+'</td>'+[r.R,r.COGS,r.EBITDA,r.NI,r.AR,r.INV,r.AP,r.CA,r.CL,r.STD+r.LTD].map(function(v){ return '<td>'+drN(v)+'</td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>'+
+    '<p class="dr-note">'+drT('Gross margin = (sales − COGS) ÷ sales · Net margin = net income ÷ sales · Current ratio = current assets ÷ current liabilities · DSO = receivables ÷ sales × 30 · DIO = inventory ÷ COGS × 30 · DPO = payables ÷ COGS × 30 · Cash cycle = DSO + DIO − DPO · Debt / EBITDA = total debt ÷ (monthly EBITDA × 12).','هامش مجمل الربح = (المبيعات − التكلفة) ÷ المبيعات · هامش صافي الربح = صافي الربح ÷ المبيعات · نسبة التداول = الأصول المتداولة ÷ الالتزامات المتداولة · أيام التحصيل = العملاء ÷ المبيعات × 30 · أيام المخزون = المخزون ÷ التكلفة × 30 · أيام السداد = الموردين ÷ التكلفة × 30 · دورة النقدية = التحصيل + المخزون − السداد · الدين ÷ EBITDA = إجمالي الدين ÷ (EBITDA الشهري × 12).')+'</p></details>';
+  el.innerHTML=h;
+}
+function drFs(){
+  var el=document.getElementById('dr-fs'); if(!el) return; var B=drBase(), L=B[B.length-1], P=B[B.length-2];
+  var row=function(lab,a,b,bold){ var ch=a-b; return '<tr'+(bold?' style="font-weight:800"':'')+'><td>'+lab+'</td><td>'+drN(a)+'</td><td>'+drN(b)+'</td><td><span dir="ltr">'+(ch>=0?'+':'')+drN0(ch)+'</span></td></tr>'; };
+  var th='<thead><tr><th>'+drT('Line','البند')+'</th><th>'+drMon(L.mo)+'</th><th>'+drMon(P.mo)+'</th><th>'+drT('Change','التغيّر')+'</th></tr></thead>';
+  var h='<p class="dr-note">'+drT('Same illustrative figures as the dashboard. Equity is what is left after liabilities, so the balance sheet ties by construction — check line below.','نفس الأرقام التوضيحية بتاعة اللوحة. حقوق الملكية = الأصول − الالتزامات، فالميزانية متوازنة بالبناء — شوف سطر التحقق تحت.')+'</p>';
+  h+='<h4>'+drT('Income statement (EGP)','قائمة الدخل (جنيه)')+'</h4><div class="table-wrap"><table class="data-table dr-tbl">'+th+'<tbody>'+
+    row(drT('Net sales','صافي المبيعات'),L.R,P.R)+row(drT('Cost of goods sold','تكلفة المبيعات'),-L.COGS,-P.COGS)+row(drT('Gross profit','مجمل الربح'),L.GP,P.GP,1)+
+    row(drT('Operating expenses (cash)','مصروفات التشغيل (نقدية)'),-L.OPEX,-P.OPEX)+row('EBITDA',L.EBITDA,P.EBITDA,1)+row(drT('Depreciation','الإهلاك'),-L.DEP,-P.DEP)+row(drT('Interest','الفوائد'),-L.INT,-P.INT)+
+    row(drT('Profit before tax','الربح قبل الضريبة'),L.EBT,P.EBT,1)+row(drT('Income tax (22.5%)','ضريبة الدخل (22.5%)'),-L.TAX,-P.TAX)+row(drT('Net income','صافي الربح'),L.NI,P.NI,1)+'</tbody></table></div>';
+  h+='<h4 style="margin-top:14px">'+drT('Balance sheet (EGP)','الميزانية (جنيه)')+'</h4><div class="table-wrap"><table class="data-table dr-tbl">'+th+'<tbody>'+
+    row(drT('Cash and banks','النقدية والبنوك'),L.CASH,P.CASH)+row(drT('Receivables','العملاء'),L.AR,P.AR)+row(drT('Inventory','المخزون'),L.INV,P.INV)+row(drT('Other current assets','أصول متداولة أخرى'),L.OCA,P.OCA)+row(drT('Current assets','الأصول المتداولة'),L.CA,P.CA,1)+
+    row(drT('Non-current assets','الأصول غير المتداولة'),L.NCA,P.NCA)+row(drT('Total assets','إجمالي الأصول'),L.TA,P.TA,1)+
+    row(drT('Payables','الموردين'),L.AP,P.AP)+row(drT('Short-term debt','قروض قصيرة الأجل'),L.STD,P.STD)+row(drT('Other current liabilities','التزامات متداولة أخرى'),L.OCL,P.OCL)+row(drT('Current liabilities','الالتزامات المتداولة'),L.CL,P.CL,1)+
+    row(drT('Long-term debt','قروض طويلة الأجل'),L.LTD,P.LTD)+row(drT('Equity','حقوق الملكية'),L.EQ,P.EQ)+row(drT('Total liabilities and equity','إجمالي الالتزامات وحقوق الملكية'),L.TL+L.EQ,P.TL+P.EQ,1)+'</tbody></table></div>';
+  var ok=(L.TA===L.TL+L.EQ)&&(P.TA===P.TL+P.EQ);
+  h+='<p class="dr-check">'+(ok?'✓ ':'✗ ')+drT('Check: total assets = total liabilities + equity','تحقق: إجمالي الأصول = إجمالي الالتزامات + حقوق الملكية')+' <span dir="ltr">('+drN0(L.TA)+' = '+drN0(L.TL+L.EQ)+')</span></p>';
+  el.innerHTML=h;
+}
+/* ---------- audit: findings log and 12-month plan (dates relative to today) ---------- */
+var DR_FIND=[
+ ['F-01','ap','hi',-3,0,'Supplier bank details changed without a call-back to the known number','تغيير بيانات بنك مورد من غير تأكيد تليفوني على الرقم المسجّل'],
+ ['F-02','treasury','hi',-8,0,'USD bank account not reconciled for two months','حساب البنك بالدولار من غير مطابقة بقاله شهرين'],
+ ['F-03','proc','hi',4,0,'Purchase orders split to stay under the approval limit','تجزئة أوامر شراء عشان تفضل تحت حد الاعتماد'],
+ ['F-04','hr','hi',9,0,'A leaver stayed on the payroll for one extra month','موظف سايب الشغل فضل في كشف المرتبات شهر زيادة'],
+ ['F-05','ar','md',14,0,'Credit limits exceeded for three customers without approval','تجاوز حد الائتمان لـ3 عملاء من غير اعتماد'],
+ ['F-06','inv','md',19,0,'Cycle-count differences above 2% not investigated','فروق جرد دوري أكتر من 2% من غير بحث'],
+ ['F-07','gl','md',30,0,'Manual journals posted without supporting documents','قيود يدوية مترحّلة من غير مستندات مؤيدة'],
+ ['F-08','tax','md',45,0,'Input VAT claimed on invoices without an e-invoice code','خصم ضريبة مدخلات على فواتير من غير كود الفاتورة الإلكترونية'],
+ ['F-09','cost','lo',60,0,'Standard costs not updated after the supplier price increase','التكلفة المعيارية ماتحدّثتش بعد زيادة أسعار الموردين'],
+ ['F-10','ap','lo',-12,1,'Goods received not invoiced older than 90 days','بضاعة مستلمة غير مفوترة أقدم من 90 يوم']];
+var DR_PROC={en:'Hany Wagdy',ar:'هاني وجدي',ten:'Procurement',tar:'المشتريات'};
+var DR_DESK={ap:['Accounts payable','حسابات الموردين'],treasury:['Treasury and banks','الخزينة والبنوك'],proc:['Procurement','المشتريات'],hr:['Payroll and HR','الرواتب والموارد البشرية'],ar:['Accounts receivable','حسابات العملاء'],inv:['Inventory','المخزون'],gl:['General ledger and close','دفتر الأستاذ والإقفال'],tax:['Tax','الضرائب'],cost:['Cost','التكاليف'],constr:['Site (construction)','الموقع (المقاولات)'],bc:['Budget','الموازنة'],all:['All desks','كل المكاتب']};
+function drOwner(k){ var ar=drAr(); if(k==='proc') return ar?DR_PROC.ar:DR_PROC.en; var p=(typeof MGN!=='undefined')?MGN[k]:null; if(p) return ar?p.ar:p.en; var t=(CHAT_MODAL_DESK_NAMES[k]||{}); return String((ar?t.ar:t.en)||'').split(' · ').pop(); }
+function drDate(off){ var d=new Date(); d.setDate(d.getDate()+off); return d.getDate()+' '+CAL_MON[drAr()?1:0][d.getMonth()].slice(0,drAr()?20:3)+' '+d.getFullYear(); }
+function drSev(s){ return '<span class="dr-pill dr-'+s+'">'+({hi:drT('High','عالية'),md:drT('Medium','متوسطة'),lo:drT('Low','منخفضة')}[s])+'</span>'; }
+function drFindings(){
+  var el=document.getElementById('dr-findings'); if(!el) return; var n={open:0,late:0,hi:0,closed:0};
+  var rows=DR_FIND.map(function(f){ var st, cl; if(f[4]){ st=drT('Closed','مقفولة'); cl='ok'; n.closed++; } else if(f[3]<0){ st=drT('Overdue','متأخرة'); cl='hi'; n.late++; n.open++; } else if(f[3]<=7){ st=drT('Due this week','مستحقة الأسبوع ده'); cl='md'; n.open++; } else { st=drT('Open','مفتوحة'); cl='run'; n.open++; }
+    if(!f[4]&&f[2]==='hi') n.hi++;
+    return '<tr><td>'+f[0]+'</td><td>'+(drAr()?DR_DESK[f[1]][1]:DR_DESK[f[1]][0])+'</td><td class="dr-wrap">'+(drAr()?f[6]:f[5])+'</td><td>'+drSev(f[2])+'</td><td>'+drOwner(f[1])+'</td><td>'+drDate(f[3])+'</td><td><span class="dr-pill dr-'+cl+'">'+st+'</span></td></tr>'; }).join('');
+  el.innerHTML='<p class="dr-note">'+drT('Findings from earlier audits that are not closed yet. Owners are the desk managers; the status comes from the agreed date compared with today.','ملاحظات من مراجعات سابقة لسه ماتقفلتش. المسؤول هو مدير المكتب، والحالة محسوبة من التاريخ المتفق عليه مقارنة بالنهارده.')+'</p>'+
+    '<div class="dr-sum"><span>'+drT('Open ','مفتوحة ')+n.open+'</span><span>'+drT('Overdue ','متأخرة ')+n.late+'</span><span>'+drT('High risk open ','عالية الخطورة ومفتوحة ')+n.hi+'</span><span>'+drT('Closed ','مقفولة ')+n.closed+'</span></div>'+
+    '<div class="table-wrap"><table class="data-table dr-tbl"><thead><tr><th>#</th><th>'+drT('Desk','المكتب')+'</th><th>'+drT('Finding','الملاحظة')+'</th><th>'+drT('Risk','الخطورة')+'</th><th>'+drT('Owner','المسؤول')+'</th><th>'+drT('Agreed date','التاريخ المتفق عليه')+'</th><th>'+drT('Status','الحالة')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+var DR_PLAN=[['treasury','hi','Bank reconciliations and beneficiary changes','المطابقات البنكية وتغيير بيانات المستفيدين'],['hr','hi','Ghost employees and leavers','موظفين وهميين وتصفية السايبين'],['ap','hi','Three-way match and duplicate payments','المطابقة الثلاثية والسداد المكرر'],['inv','md','Cycle counts and stock adjustments','الجرد الدوري وتسويات المخزون'],['ar','md','Credit limits and write-offs','حدود الائتمان والإعدامات'],['tax','md','VAT and withholding tax','ضريبة القيمة المضافة والخصم والإضافة'],['gl','hi','Manual journals and the close','القيود اليدوية والإقفال'],['proc','hi','Split purchase orders','تجزئة أوامر الشراء'],['cost','lo','Standard cost updates','تحديث التكلفة المعيارية'],['constr','md','Progress certificates','مستخلصات الإنجاز'],['bc','lo','Budget transfers between lines','التحويل بين بنود الموازنة'],['all','md','Follow-up of open findings','متابعة الملاحظات المفتوحة']];
+function drPlan(){
+  var el=document.getElementById('dr-plan'); if(!el) return; var d=new Date();
+  var rows=DR_PLAN.map(function(p,i){ var x=new Date(d.getFullYear(),d.getMonth()+i,1); var st=i===0?'<span class="dr-pill dr-run">'+drT('In progress','جارية')+'</span>':'<span class="dr-pill dr-lo">'+drT('Planned','مخططة')+'</span>';
+    return '<tr><td>'+CAL_MON[drAr()?1:0][x.getMonth()]+' '+x.getFullYear()+'</td><td>'+(drAr()?DR_DESK[p[0]][1]:DR_DESK[p[0]][0])+'</td><td class="dr-wrap">'+(drAr()?p[3]:p[2])+'</td><td>'+drSev(p[1])+'</td><td>'+st+'</td></tr>'; }).join('');
+  el.innerHTML='<p class="dr-note">'+drT('One desk a month, highest risk first. The plan rolls forward from the current month.','مكتب كل شهر، والأعلى خطورة الأول. الخطة بتتحرك مع الشهر الحالي.')+'</p><div class="table-wrap"><table class="data-table dr-tbl"><thead><tr><th>'+drT('Month','الشهر')+'</th><th>'+drT('Desk','المكتب')+'</th><th>'+drT('Focus','التركيز')+'</th><th>'+drT('Risk','الخطورة')+'</th><th>'+drT('Status','الحالة')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function drRenderAll(){ try{ drKpi(); drFs(); drFindings(); drPlan(); }catch(e){ if(window.console) console.error('dr',e); } }
+function drSetup(){
+  if(document.getElementById('dr-kpi')) return;
+  var rt=document.getElementById('ratios-training-flow'), at=document.getElementById('aud-training-flow'); if(!rt||!at) return;
+  var before=function(p,node,en,ar,id){ if(node&&node.parentNode===p) p.insertBefore(drHead(en,ar,id),node); };
+  /* exercises that sat inside "Reply to your manager" get their own sections */
+  var rp=rt.querySelector(':scope > .cycle-pipeline'); before(rt,rp,'Do it yourself: a reclassification entry','اعملها بنفسك: قيد إعادة تصنيف','ratios-in-diy');
+  before(at,document.getElementById('aud-calc-list'),'Sampling and projection calculators','حاسبات العينات والإسقاط','aud-in-calc');
+  var ch=at.querySelector(':scope > .close-cal-header');
+  if(ch){ var fh=drHead('Open findings log','سجل الملاحظات المفتوحة','aud-in-findings'); at.insertBefore(fh,ch); at.insertBefore(drBox('dr-findings'),ch); }
+  before(at,ch,'Audit program checklist','برنامج المراجعة','aud-in-program');
+  var ap=at.querySelector(':scope > .cycle-pipeline'); before(at,ap,'Do it yourself: an audit finding','اعملها بنفسك: ملاحظة مراجعة','aud-in-diy');
+  at.appendChild(drHead('Audit plan — the next 12 months','خطة المراجعة — الـ12 شهر الجاية','aud-in-plan')); at.appendChild(drBox('dr-plan'));
+  /* analyst data sections */
+  rt.appendChild(drHead('Company KPI dashboard','لوحة مؤشرات الشركة','ratios-in-kpi')); rt.appendChild(drBox('dr-kpi'));
+  rt.appendChild(drHead('Financial statements summary for analysis','ملخص القوائم المالية للتحليل','ratios-in-fs')); rt.appendChild(drBox('dr-fs'));
+  drRenderAll();
+}
+(function(){
+  if(!DR_ON) return;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',drSetup); else drSetup();
+  var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__dr){ var g=function(){ var r=sl.apply(this,arguments); drRenderAll(); return r; }; g.__dr=true; window.setLanguage=g; setLanguage=g; }
+})();
+
+
+/* ===== Home page (hm) =====
+   Reorders and restyles the home page on load; nothing is deleted, the old blocks are moved or hidden. HM_ON=false
+   turns it off. */
+var HM_ON=true;
+var HM_GROUPS=[['trans','Transactional desks','مكاتب تشغيلية'],['fin','Financial and compliance','مالية والتزام'],['ctrl','Control and analysis','رقابة وتحليل']];
+function hmAr(){ return isArLang(); }
+function hmEsc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function hmLast(){ try{ var v=JSON.parse(localStorage.getItem('ayman-last-visit')||'null'); if(v&&dkDesk(v.station)) return v; }catch(e){} return null; }
+function hmDeskName(k,ar){ var b=document.querySelector('.mock-desk[data-station="'+k+'"] strong'); if(b) return b.getAttribute(ar?'data-ar':'data-en')||b.textContent; var w=WORKSPACES[k]; return w?w.kicker[ar?1:0]:k; }
+function hmCta(){
+  var c=document.getElementById('hmCta'); if(!c) return; var ar=hmAr(), l=hmLast();
+  var go=c.querySelector('.hm-go'), pk=c.querySelector('.hm-pick');
+  go.textContent='▶ '+(l?(ar?'كمّل: ':'Continue: ')+hmDeskName(l.station,ar):(ar?'ابدأ من حسابات العملاء':'Start with Accounts Receivable'));
+  go.onclick=function(){ var v=hmLast(); if(v){ if(v.panel&&document.getElementById(v.panel)) showPanel(v.panel); else openWorkspaceMenu(v.station); } else openWorkspaceMenu('ar'); };
+  pk.textContent=ar?'اختار مكتب':'Choose a desk';
+  pk.onclick=function(){ var t=document.getElementById('chooseOfficeHeading'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); };
+}
+function hmTileClick(i){ var t=document.querySelectorAll('#heroChips .hero-tile')[i]; if(t) t.click(); }
+function hmDay(){
+  var el=document.getElementById('hmDay'); if(!el) return; var ar=hmAr(), chips=[];
+  try{ var v=plCompute(), st=plOverall(v), avg=Math.round(PL_IDX.reduce(function(s,i){ return s+v[i[0]]; },0)/PL_IDX.length);
+    chips.push('<button type="button" class="hm-chip '+(st[2]||'')+'" onclick="mdOpen(\'pulse\')">💓 '+(ar?'النبض ':'Pulse ')+avg+' · '+st[ar?1:0]+'</button>'); }catch(e){}
+  var tiles=document.querySelectorAll('#heroChips .hero-tile');
+  Array.prototype.forEach.call(tiles,function(t,i){ var bd=t.querySelector('.ht-badge'); var n=bd&&!bd.classList.contains('off')?parseInt(bd.textContent,10):0; if(!n) return;
+    var lab=(t.querySelector('.ht-lbl')||{}).textContent||''; chips.push('<button type="button" class="hm-chip alert" onclick="hmTileClick('+i+')">'+n+' '+hmEsc(lab)+'</button>'); });
+  try{ var fu=fuLoad().list.filter(function(f){ return f.state==='due'; }).length; if(fu) chips.push('<button type="button" class="hm-chip warn" onclick="fuList()">📌 '+fu+(ar?' متابعات':' follow-ups')+'</button>'); }catch(e){}
+  try{ var np=newsPending().length; chips.push('<button type="button" class="hm-chip'+(np?' alert':'')+'" onclick="bnNews()">'+(np?'🔴 '+(ar?'خبر عاجل':'Breaking news'):'📰 '+(ar?'الأخبار':'News'))+'</button>'); }catch(e){}
+  el.innerHTML='<b>'+(ar?'يومك النهارده':'Your day')+'</b><div class="hm-chips">'+chips.join('')+'</div>';
+}
+function hmDesks(){
+  var box=document.getElementById('hmDesks'); if(!box) return; var ar=hmAr(), h='';
+  HM_GROUPS.forEach(function(g){
+    var ks=Array.prototype.map.call(document.querySelectorAll('#homeList-'+g[0]+' .mock-desk[data-station]'),function(b){ return b.getAttribute('data-station'); }).filter(dkDesk); if(!ks.length) return;
+    h+='<div class="hm-grp">'+(ar?g[2]:g[1])+'</div><div class="hm-grid">';
+    ks.forEach(function(k){
+      var c=DK_COL[k], dark=document.body.classList.contains('dark-mode'), col=dark?c[2]:c[0], tint=dark?'color-mix(in srgb,'+c[2]+' 16%, #151b23)':c[1], ink=dark?c[2]:'color-mix(in srgb,'+c[0]+' 78%, #000000)';
+      var art=document.querySelector('.mock-desk[data-station="'+k+'"] .md-art'), ic=art?art.textContent.trim():'📁', M=dkMgr(k,ar), P=dkProgress(k), pct=P.total?Math.round(P.done/P.total*100):0;
+      var mgr=(typeof MGN!=='undefined'&&MGN[k])?M.name+' · '+(ar?'المدير':'manager'):M.name;
+      h+='<button type="button" class="hm-tile" style="--hm-c:'+col+';--hm-t:'+tint+';--hm-ink:'+ink+'" onclick="openWorkspaceMenu(\''+k+'\')">'+
+        '<span class="hm-top"><span class="hm-ic" aria-hidden="true">'+hmEsc(ic)+'</span><b>'+hmEsc(hmDeskName(k,ar))+'</b></span>'+
+        '<span class="hm-mgr">'+hmEsc(mgr)+'</span>'+
+        '<span class="hm-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'+
+        '<span class="hm-pr'+(P.done?'':' none')+'">'+(P.done?P.done+' / '+P.total:(ar?'لسه ماتبدأش':'Not started yet'))+'</span></button>'; });
+    h+='</div>'; });
+  box.innerHTML=h;
+}
+function hmRender(){ try{ hmCta(); hmDay(); hmDesks(); }catch(e){ if(window.console) console.error('hm',e); } }
+function hmSetup(){
+  var home=document.getElementById('homeClean'); if(!home||home.getAttribute('data-hm')==='1') return; home.setAttribute('data-hm','1');
+  document.body.classList.add('hm-on');
+  var ar=hmAr();
+  /* hero: two buttons after the subtitle */
+  var sub=document.getElementById('heroSub'); if(sub&&!document.getElementById('hmCta')){ var c=document.createElement('div'); c.id='hmCta'; c.className='hm-cta'; c.innerHTML='<button type="button" class="hm-go"></button><button type="button" class="hm-pick"></button>'; sub.parentNode.insertBefore(c,sub.nextSibling); }
+  /* order inside the home block */
+  var day=document.createElement('div'); day.id='hmDay'; day.className='hm-day'; day.setAttribute('aria-live','polite');
+  var head=document.getElementById('chooseOfficeHeading'), desks=document.createElement('div'); desks.id='hmDesks'; desks.className='hm-desks';
+  var tryH=document.createElement('h3'); tryH.className='hm-h'; tryH.setAttribute('data-en','Try something today'); tryH.setAttribute('data-ar','جرّب حاجة النهارده'); tryH.textContent=ar?'جرّب حاجة النهارده':'Try something today';
+  var focus=document.getElementById('homeFocusBlock'), tools=home.querySelector('.mock-section.mock-tools'), note=home.querySelector('.home-note'), dip=document.getElementById('dipifrsBanner');
+  var hc=document.getElementById('hcCard'), start=document.getElementById('startHereCard'), how=document.getElementById('howToUseChevron'); how=how?how.closest('#homeClean > div'):null;
+  var guide=document.createElement('details'); guide.className='hm-guide'; guide.id='hmGuide';
+  guide.innerHTML='<summary><span data-en="📘 Getting started — read this on your first visit" data-ar="📘 دليل البداية — اقرأه أول مرة">'+(ar?'📘 دليل البداية — اقرأه أول مرة':'📘 Getting started — read this on your first visit')+'</span></summary><div class="hm-guide-b"></div>';
+  var gb=guide.querySelector('.hm-guide-b'); [hc,start,how].forEach(function(x){ if(x) gb.appendChild(x); }); if(hc) hc.open=false;
+  try{ if(!localStorage.getItem('ah-hm-guide')){ guide.open=true; localStorage.setItem('ah-hm-guide','1'); } }catch(e){}
+  var order=[day,head,desks,tryH,focus,tools,guide,dip,note];
+  order.forEach(function(n){ if(n) home.appendChild(n); });
+  hmRender();
+  try{ new MutationObserver(function(){ hmDay(); }).observe(document.getElementById('heroChips'),{subtree:true,childList:true,characterData:true,attributes:true}); }catch(e){}
+}
+(function(){
+  if(!HM_ON) return;
+  var run=function(){ try{ hmSetup(); }catch(e){ if(window.console) console.error('hmSetup',e); } };
+  if(document.readyState==='complete') run(); else window.addEventListener('load',run);
+  var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__hm){ var g=function(){ var r=sl.apply(this,arguments); hmRender(); return r; }; g.__hm=true; window.setLanguage=g; setLanguage=g; }
+  var gh=window.goHome; if(typeof gh==='function'&&!gh.__hm){ var h=function(){ var r=gh.apply(this,arguments); hmRender(); return r; }; h.__hm=true; window.goHome=h; goHome=h; }
+  try{ new MutationObserver(function(m){ for(var i=0;i<m.length;i++){ if(m[i].attributeName==='class'){ var d=document.body.classList.contains('dark-mode'); if(d!==hmRender.__d){ hmRender.__d=d; hmDesks(); } } } }).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){}
+  setInterval(function(){ if(!document.body.classList.contains('is-workspace')&&document.visibilityState==='visible') hmDay(); },15000);
 })();
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
@@ -36307,6 +36509,92 @@ body.dark-mode .rt-main{color:#0b0f14}
 .fu-from small{display:block;font-size:12.5px;line-height:17px;color:var(--ink)}
 .fu-msg{margin-top:12px}
 .fu-inline .rt-list{margin-top:6px}
+
+/* ===== Home page (hm) ===== */
+body.hm-on #heroChips,body.hm-on #homeInspirationQuote,body.hm-on .mock-hero-copy > span:last-child{display:none !important}
+body.hm-on #homeInspirationQuote{display:none !important}
+.hm-cta{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 10px}
+.hm-cta button{font:inherit;font-size:14.5px;font-weight:800;border-radius:12px;padding:11px 16px;cursor:pointer;min-height:46px;flex:1 1 180px}
+.hm-go{background:#F2B544;color:#2A1D05;border:0}
+.hm-go:hover{filter:brightness(1.05)}
+.hm-pick{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55)}
+.hm-pick:hover{background:rgba(255,255,255,.1)}
+.hm-cta button:focus-visible,.hm-chip:focus-visible,.hm-tile:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
+body.hm-on #newsBar,body.hm-on #pulseStrip{display:none !important}
+.hm-day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px}
+.hm-day > b{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.hm-chips{display:flex;gap:8px;flex-wrap:wrap}
+.hm-chip{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:36px}
+.hm-chip.good{background:#EAF3DE;color:#27500A;border-color:#97C459}
+.hm-chip.warn{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.hm-chip.bad,.hm-chip.alert{background:#FCEBEB;color:#791F1F;border-color:#F09595}
+body.dark-mode .hm-chip.good{background:#1f2e12;color:#C0DD97;border-color:#3B6D11}
+body.dark-mode .hm-chip.warn{background:#3a2a0c;color:#FAC775;border-color:#854F0B}
+body.dark-mode .hm-chip.bad,body.dark-mode .hm-chip.alert{background:#3a1414;color:#F7C1C1;border-color:#791F1F}
+body.hm-on .home-desk-groups{display:none !important}
+body.hm-on #chooseOfficeHeading{margin:6px 0 4px !important}
+.hm-desks{margin:0 0 18px}
+.hm-grp{font-size:13px;font-weight:800;color:var(--ink);margin:14px 2px 8px}
+.hm-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.hm-tile{display:flex;flex-direction:column;gap:6px;text-align:start;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--hm-c);border-radius:12px;padding:12px;cursor:pointer;min-height:112px}
+.hm-tile:hover{border-color:var(--hm-c)}
+.hm-top{display:flex;align-items:center;gap:8px;min-width:0}
+.hm-ic{width:34px;height:34px;border-radius:9px;background:var(--hm-t);display:grid;place-items:center;font-size:18px;flex:none}
+.hm-top b{font-size:14.5px;line-height:1.3;min-width:0}
+.hm-mgr{font-size:12px;color:var(--muted);line-height:1.35}
+.hm-bar{height:6px;border-radius:4px;background:var(--hm-t);overflow:hidden;margin-top:auto}
+.hm-bar i{display:block;height:100%;background:var(--hm-c)}
+.hm-pr{font-size:12px;font-weight:700;color:var(--hm-ink)}
+.hm-pr.none{color:var(--muted);font-weight:600}
+body.hm-on #homeFocusBlock{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+body.hm-on #homeFocusBlock > .focus-card{margin:0 !important;border:1px solid var(--line) !important;box-shadow:none !important;background:var(--card) !important}
+body.hm-on #homeFocusBlock .focus-inner{border:1px solid var(--line) !important;box-shadow:none !important;background:var(--card) !important}
+body.hm-on #homeFocusBlock #todaysFocusCard #focus-cta,body.hm-on #homeFocusBlock #todaysFocusCard .fc-btn,body.hm-on #homeFocusBlock #chatFocusCard .fc-btn,body.hm-on #homeFocusBlock #mailboxFocusCard .fc-btn{background:#14283F !important;background-image:none !important;color:#fff !important;border:0 !important}
+body.dark-mode.hm-on #homeFocusBlock #todaysFocusCard #focus-cta,body.dark-mode.hm-on #homeFocusBlock #todaysFocusCard .fc-btn,body.dark-mode.hm-on #homeFocusBlock #chatFocusCard .fc-btn,body.dark-mode.hm-on #homeFocusBlock #mailboxFocusCard .fc-btn{background:#F2B544 !important;color:#2A1D05 !important}
+body.hm-on #startHereCard{margin:0 !important;top:0 !important}
+.hm-h{font-size:16px;font-weight:800;color:var(--ink);margin:8px 2px 10px}
+.hm-guide{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:18px 0;padding:0}
+.hm-guide > summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;min-height:52px}
+.hm-guide > summary::-webkit-details-marker{display:none}
+.hm-guide > summary::after{content:'▾';margin-inline-start:auto;color:var(--muted)}
+.hm-guide[open] > summary::after{transform:rotate(180deg)}
+.hm-guide[open] > summary{border-bottom:1px solid var(--line)}
+.hm-guide-b{padding:12px 14px 16px;display:flex;flex-direction:column;gap:12px}
+.hm-guide-b > *{margin:0 !important}
+body.hm-on #dipifrsBanner{background:var(--card) !important;background-image:none !important;border:1px solid var(--line) !important;color:var(--ink) !important;box-shadow:none !important;margin:6px 0 16px !important;padding:10px 14px !important;border-radius:12px !important}
+body.hm-on #dipifrsBanner *{color:var(--ink) !important}
+@media (max-width:1100px){ .hm-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:800px){ .hm-grid{grid-template-columns:repeat(2,minmax(0,1fr))} body.hm-on #homeFocusBlock{grid-template-columns:1fr} .hm-top{flex-direction:column;align-items:flex-start;gap:6px} }
+@media (max-width:360px){ .hm-tile{padding:10px} .hm-top b{font-size:13.5px} .hm-ic{width:30px;height:30px;font-size:16px} }
+
+
+/* ===== Data & Reports for the analyst and audit desks (dr) ===== */
+.dr-note{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.6}
+.dr-read{margin:12px 0 0;padding:12px 14px;border:1px solid var(--dk-b);background:var(--dk-t);border-radius:12px}
+.dr-read b{display:block;margin-bottom:6px;color:var(--dk-ink)}
+.dr-read ul{margin:0;padding-inline-start:18px}
+.dr-read li{margin:3px 0;font-size:13.5px;color:var(--ink)}
+.dr-sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.dr-sum span{font-size:12.5px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--card);color:var(--ink)}
+.dr-pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;border:1px solid transparent}
+.dr-hi{background:#FCEBEB;color:#8A1F1F;border-color:#F09595}
+.dr-md{background:#FAEEDA;color:#6B3F06;border-color:#EF9F27}
+.dr-lo{background:#F1EFE8;color:#444441;border-color:#B4B2A9}
+.dr-ok{background:#EAF3DE;color:#2E5A0C;border-color:#97C459}
+.dr-run{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+body.dark-mode .dr-hi{background:#3a1414;color:#F7C1C1;border-color:#791F1F}
+body.dark-mode .dr-md{background:#3a2a0c;color:#FAC775;border-color:#854F0B}
+body.dark-mode .dr-lo{background:#2a2a28;color:#D3D1C7;border-color:#5F5E5A}
+body.dark-mode .dr-ok{background:#1f2e12;color:#C0DD97;border-color:#3B6D11}
+body.dark-mode .dr-run{background:#0f2238;color:#B5D4F4;border-color:#185FA5}
+.dr-warn{color:#A32D2D;font-weight:800}
+body.dark-mode .dr-warn{color:#F09595}
+.dr-tbl td,.dr-tbl th{white-space:nowrap}
+.dr-tbl td.dr-wrap{white-space:normal;min-width:190px}
+.dr-base{margin-top:12px}
+.dr-base summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--dk-ink);padding:6px 0}
+.dr-check{font-size:12.5px;font-weight:700;margin-top:8px}
+
 
 /* ===== Desk inner pages (in) ===== */
 body.dk-on.tab-open #workspaceChrome .ws-bar{padding:9px 14px !important;border-radius:12px;align-items:center}
