@@ -24657,6 +24657,7 @@ function hmDay(){
     chips.push('<button type="button" class="hm-chip '+(st[2]||'')+'" onclick="mdOpen(\'pulse\')">💓 '+(ar?'النبض ':'Pulse ')+avg+' · '+st[ar?1:0]+'</button>'); }catch(e){}
   var tiles=document.querySelectorAll('#heroChips .hero-tile');
   Array.prototype.forEach.call(tiles,function(t,i){ var bd=t.querySelector('.ht-badge'); var n=bd&&!bd.classList.contains('off')?parseInt(bd.textContent,10):0; if(!n) return;
+    if(window.BM_ON&&/^(mail|appr|calls|meet)$/.test(t.getAttribute('data-k')||'')) return;
     var lab=(t.querySelector('.ht-lbl')||{}).textContent||''; chips.push('<button type="button" class="hm-chip alert" onclick="hmTileClick('+i+')">'+n+' '+hmEsc(lab)+'</button>'); });
   try{ var fu=fuLoad().list.filter(function(f){ return f.state==='due'; }).length; if(fu) chips.push('<button type="button" class="hm-chip warn" onclick="fuList()">📌 '+fu+(ar?' متابعات':' follow-ups')+'</button>'); }catch(e){}
   try{ var np=newsPending().length; chips.push('<button type="button" class="hm-chip'+(np?' alert':'')+'" onclick="bnNews()">'+(np?'🔴 '+(ar?'خبر عاجل':'Breaking news'):'📰 '+(ar?'الأخبار':'News'))+'</button>'); }catch(e){}
@@ -24709,6 +24710,51 @@ function hmSetup(){
   var gh=window.goHome; if(typeof gh==='function'&&!gh.__hm){ var h=function(){ var r=gh.apply(this,arguments); hmRender(); return r; }; h.__hm=true; window.goHome=h; goHome=h; }
   try{ new MutationObserver(function(m){ for(var i=0;i<m.length;i++){ if(m[i].attributeName==='class'){ var d=document.body.classList.contains('dark-mode'); if(d!==hmRender.__d){ hmRender.__d=d; hmDesks(); } } } }).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){}
   setInterval(function(){ if(!document.body.classList.contains('is-workspace')&&document.visibilityState==='visible') hmDay(); },15000);
+})();
+
+
+/* ===== Bookmarks bar (bm) =====
+   Fixed list; every bookmark calls a tool the site already has. BM_ON=false removes the bar. */
+var BM_ON=true;
+var BM_ITEMS=[
+ ['mail','✉️','#FCE8E6','Nile Mail','Mail',function(){ openMailbox('general'); }],
+ ['chat','💬','#E1F5EE','Nile Chat','Chat',function(){ liveOpen('group'); }],
+ ['phone','📞','#E6F1FB','Nile Phone','Phone',function(){ liveOpen('calls'); }],
+ ['meet','🎥','#EEEDFE','Nile Meet','Meet',function(){ mtOpenHub(); }],
+ ['appr','📥','#FAEEDA','Nile Approvals','Approvals',function(){ apprOpen(); }],
+ ['erp','🖥️','#F1EFE8','Nile ERP','ERP',function(){ erpOpen('tasks'); }],
+ ['cal','📆','#FBEAF0','Nile Calendar','Calendar',function(){ calOpen(); }]];
+function bmGo(k){ var it=BM_ITEMS.filter(function(x){ return x[0]===k; })[0]; if(!it) return; try{ it[5](); }catch(e){ if(window.console) console.error('bm',k,e); } }
+function bmTileN(key){ var t=document.querySelector('#heroChips .hero-tile[data-k="'+key+'"] .ht-badge'); if(!t||t.classList.contains('off')) return 0; return parseInt(t.textContent,10)||0; }
+function bmMailN(){ var c=document.getElementById('mailboxFocusCard'); if(!c) return 0; var n=0; c.querySelectorAll('*').forEach(function(e){ if(!n&&!e.children.length&&/^\d{1,3}$/.test((e.textContent||'').trim())&&e.offsetParent!==null) n=parseInt(e.textContent,10); }); return n||bmTileN('mail'); }
+function bmCounts(){
+  var ring=false; try{ ring=(typeof CL!=='undefined'&&CL.phase&&CL.phase!=='closed'); }catch(e){}
+  return {mail:bmMailN(), phone:bmTileN('calls'), appr:bmTileN('appr'), ring:ring};
+}
+function bmPaint(){
+  var bar=document.getElementById('bmBar'); if(!bar) return; var c=bmCounts();
+  ['mail','phone','appr'].forEach(function(k){ var b=bar.querySelector('[data-bm="'+k+'"] .bm-n'); if(!b) return; var n=c[k]; b.hidden=!n; b.textContent=n||''; });
+  var ph=bar.querySelector('[data-bm="phone"]'); if(ph) ph.classList.toggle('ring',!!c.ring);
+  bar.querySelectorAll('.bm-item').forEach(function(it){ var k=it.getAttribute('data-bm'), x=BM_ITEMS.filter(function(i){ return i[0]===k; })[0], n=c[k]; it.setAttribute('aria-label',x[3]+(n?' ('+n+')':'')); });
+}
+function bmBuild(){
+  if(document.getElementById('bmBar')) return; var hd=document.querySelector('.page > header'); if(!hd) return;
+  var bar=document.createElement('nav'); bar.id='bmBar'; bar.className='bm-bar'; bar.setAttribute('aria-label','Bookmarks');
+  bar.innerHTML=BM_ITEMS.map(function(x){ return '<button type="button" class="bm-item" data-bm="'+x[0]+'" style="--bm-c:'+x[2]+'" onclick="bmGo(\''+x[0]+'\')"><span class="bm-fv" aria-hidden="true">'+x[1]+'</span><span class="bm-full">'+x[3]+'</span><span class="bm-short">'+x[4]+'</span>'+(/^(mail|phone|appr)$/.test(x[0])?'<b class="bm-n" hidden></b>':'')+'</button>'; }).join('');
+  hd.parentNode.insertBefore(bar,hd.nextSibling);
+  var setH=function(){ document.documentElement.style.setProperty('--bm-h',bar.offsetHeight+'px'); }; setH(); window.addEventListener('resize',setH);
+  bmPaint();
+  try{ new MutationObserver(bmPaint).observe(document.getElementById('heroChips'),{subtree:true,childList:true,characterData:true,attributes:true}); }catch(e){}
+  try{ var mf=document.getElementById('mailboxFocusCard'); if(mf) new MutationObserver(bmPaint).observe(mf,{subtree:true,childList:true,characterData:true}); }catch(e){}
+  setInterval(function(){ if(document.visibilityState==='visible') bmPaint(); },4000);
+  /* phones: hide while scrolling down, show when scrolling up */
+  var lastY=window.scrollY;
+  window.addEventListener('scroll',function(){ var y=window.scrollY; if(window.innerWidth<=800){ if(y>lastY+6&&y>160) document.body.classList.add('bm-hide'); else if(y<lastY-6||y<120) document.body.classList.remove('bm-hide'); } lastY=y; },{passive:true});
+}
+(function(){
+  if(!BM_ON) return;
+  var run=function(){ try{ bmBuild(); }catch(e){ if(window.console) console.error('bmBuild',e); } };
+  if(document.readyState==='complete') run(); else window.addEventListener('load',run);
 })();
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
@@ -36509,6 +36555,34 @@ body.dark-mode .rt-main{color:#0b0f14}
 .fu-from small{display:block;font-size:12.5px;line-height:17px;color:var(--ink)}
 .fu-msg{margin-top:12px}
 .fu-inline .rt-list{margin-top:6px}
+
+/* ===== Bookmarks bar (bm) ===== */
+.bm-bar{position:sticky;top:0;z-index:45;display:flex;align-items:center;gap:4px;padding:6px 10px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.05);overflow-x:auto;scrollbar-width:none;transition:transform .25s ease}
+.bm-bar::-webkit-scrollbar{display:none}
+.bm-item{position:relative;display:inline-flex;align-items:center;gap:6px;flex:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:transparent;border:0;border-radius:8px;padding:6px 9px;cursor:pointer;min-height:36px;white-space:nowrap}
+.bm-item:hover{background:var(--paper)}
+.bm-item:focus-visible{outline:3px solid #F2B544;outline-offset:1px}
+.bm-fv{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:13px;flex:none;background:var(--bm-c)}
+.bm-n{font-size:11px;font-weight:800;line-height:1;background:#C5221F;color:#fff;border-radius:999px;padding:3px 6px;min-width:18px;text-align:center}
+.bm-n[hidden]{display:none}
+.bm-item.ring .bm-fv{animation:bmRing .6s ease-in-out infinite alternate}
+@keyframes bmRing{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){ .bm-item.ring .bm-fv{animation:none;outline:2px solid #C5221F} }
+.bm-short{display:none}
+/* sticky things on the pages sit under the bar, not behind it */
+.in-toc{top:var(--bm-h,0px) !important}
+body.bm-hide .in-toc{top:0 !important}
+.in-sec{scroll-margin-top:calc(var(--bm-h,0px) + 64px) !important}
+body.dk-on #workspaceChrome{scroll-margin-top:calc(var(--bm-h,0px) + 12px) !important}
+@media (max-width:800px){
+  .bm-bar{padding:6px 8px;padding-inline-start:60px;gap:2px}
+  .bm-item{flex-direction:column;gap:2px;font-size:11px;padding:4px 6px;min-width:52px;min-height:48px}
+  .bm-fv{width:28px;height:28px;font-size:15px;border-radius:8px}
+  .bm-full{display:none} .bm-short{display:inline}
+  .bm-n{position:absolute;top:0;inset-inline-end:2px;font-size:10px;padding:2px 5px}
+  body.bm-hide .bm-bar{transform:translateY(-110%)}
+}
+
 
 /* ===== Home page (hm) ===== */
 body.hm-on #heroChips,body.hm-on #homeInspirationQuote,body.hm-on .mock-hero-copy > span:last-child{display:none !important}
