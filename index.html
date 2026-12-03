@@ -24718,13 +24718,13 @@ function hmSetup(){
    Fixed list; every bookmark calls a tool the site already has. BM_ON=false removes the bar. */
 var BM_ON=true;
 var BM_ITEMS=[
- ['mail','✉️','#FCE8E6','Nile Mail','Mail',function(){ openMailbox('general'); }],
- ['chat','💬','#E1F5EE','Nile Chat','Chat',function(){ liveOpen('group'); }],
- ['phone','📞','#E6F1FB','Nile Phone','Phone',function(){ liveOpen('calls'); }],
- ['meet','🎥','#EEEDFE','Nile Meet','Meet',function(){ mtOpenHub(); }],
- ['appr','📥','#FAEEDA','Nile Approvals','Approvals',function(){ apprOpen(); }],
- ['erp','🖥️','#F1EFE8','Nile ERP','ERP',function(){ erpOpen('tasks'); }],
- ['cal','📆','#FBEAF0','Nile Calendar','Calendar',function(){ calOpen(); }]];
+ ['mail','✉️','#FCE8E6','Mail','Mail',function(){ openMailbox('general'); }],
+ ['chat','💬','#E1F5EE','Chat','Chat',function(){ liveOpen('group'); }],
+ ['phone','📞','#E6F1FB','Phone','Phone',function(){ liveOpen('calls'); }],
+ ['meet','🎥','#EEEDFE','Meet','Meet',function(){ mtOpenHub(); }],
+ ['appr','📥','#FAEEDA','Approvals','Approvals',function(){ apprOpen(); }],
+ ['erp','🖥️','#F1EFE8','ERP','ERP',function(){ erpOpen('tasks'); }],
+ ['cal','📆','#FBEAF0','Calendar','Calendar',function(){ calOpen(); }]];
 function bmGo(k){ var it=BM_ITEMS.filter(function(x){ return x[0]===k; })[0]; if(!it) return; try{ it[5](); }catch(e){ if(window.console) console.error('bm',k,e); } }
 function bmTileN(key){ var t=document.querySelector('#heroChips .hero-tile[data-k="'+key+'"] .ht-badge'); if(!t||t.classList.contains('off')) return 0; return parseInt(t.textContent,10)||0; }
 function bmMailN(){ var c=document.getElementById('mailboxFocusCard'); if(!c) return 0; var n=0; c.querySelectorAll('*').forEach(function(e){ if(!n&&!e.children.length&&/^\d{1,3}$/.test((e.textContent||'').trim())&&e.offsetParent!==null) n=parseInt(e.textContent,10); }); return n||bmTileN('mail'); }
@@ -24736,7 +24736,7 @@ function bmPaint(){
   var bar=document.getElementById('bmBar'); if(!bar) return; var c=bmCounts();
   ['mail','phone','appr'].forEach(function(k){ var b=bar.querySelector('[data-bm="'+k+'"] .bm-n'); if(!b) return; var n=c[k]; b.hidden=!n; b.textContent=n||''; });
   var ph=bar.querySelector('[data-bm="phone"]'); if(ph) ph.classList.toggle('ring',!!c.ring);
-  bar.querySelectorAll('.bm-item').forEach(function(it){ var k=it.getAttribute('data-bm'), x=BM_ITEMS.filter(function(i){ return i[0]===k; })[0], n=c[k]; it.setAttribute('aria-label',x[3]+(n?' ('+n+')':'')); });
+  bar.querySelectorAll('.bm-item').forEach(function(it){ var k=it.getAttribute('data-bm'), x=BM_ITEMS.filter(function(i){ return i[0]===k; })[0], n=c[k]; it.setAttribute('aria-label',bmLab(x)+(n?' ('+n+')':'')); });
 }
 function bmBuild(){
   if(document.getElementById('bmBar')) return; var hd=document.querySelector('.page > header'); if(!hd) return;
@@ -24772,16 +24772,16 @@ function osClock(){
   var days=ar?['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   el.querySelector('.os-clock b').textContent=hh+':'+mm;
   el.querySelector('.os-clock span').textContent=days[d.getDay()]+' '+d.getDate()+' '+CAL_MON[ar?1:0][d.getMonth()]+' '+d.getFullYear();
-  el.querySelector('.os-tray').textContent='Nile OS · '+hh+':'+mm;
+  el.querySelector('.os-tray').textContent=hh+':'+mm;
 }
 function osRender(){
   var el=document.getElementById('nileOS'); if(!el) return; var ar=osAr(), n=osName(), h=new Date().getHours(), last=(typeof hmLast==='function')?hmLast():null;
   el.setAttribute('dir',ar?'rtl':'ltr'); el.setAttribute('lang',ar?'ar':'en');
-  el.querySelector('.os-icons').innerHTML=(typeof BM_ITEMS!=='undefined'?BM_ITEMS:[]).map(function(x){ return '<button type="button" class="os-ic" style="--os-c:'+x[2]+'" onclick="osEnter(function(){ bmGo(\''+x[0]+'\'); })"><i aria-hidden="true">'+x[1]+'</i>'+x[3]+'</button>'; }).join('');
+  el.querySelector('.os-icons').innerHTML=(typeof BM_ITEMS!=='undefined'?BM_ITEMS:[]).map(function(x){ return '<button type="button" class="os-ic" style="--os-c:'+x[2]+'" onclick="osEnter(function(){ bmGo(\''+x[0]+'\'); })"><i aria-hidden="true">'+x[1]+'</i>'+bmLab(x)+'</button>'; }).join('');
   var greet=(h<12?(ar?'صباح الخير':'Good morning'):(h<18?(ar?'نهارك سعيد':'Good afternoon'):(ar?'مساء الخير':'Good evening')))+(n?(ar?' يا ':', ')+hmEsc(n):'')+' 👋';
   var m=el.querySelector('.os-menu');
   m.querySelector('h3').innerHTML=greet;
-  m.querySelector('p').textContent=ar?'Nile Group · قسم الحسابات · يوم شغل جديد':'Nile Group · Finance department · a new working day';
+  m.querySelector('p').textContent=ar?'قسم الحسابات · يوم شغل جديد':'Finance department · a new working day';
   var go=m.querySelector('.os-go'); go.textContent='▶ '+(last?(ar?'كمّل: ':'Continue: ')+hmDeskName(last.station,ar):(ar?'ابدأ يومك: حسابات العملاء':'Start your day: Accounts Receivable'));
   go.onclick=function(){ osEnter(function(){ var v=hmLast(); if(v){ if(v.panel&&document.getElementById(v.panel)) showPanel(v.panel); else openWorkspaceMenu(v.station); } else openWorkspaceMenu('ar'); }); };
   var hm=m.querySelector('.os-home'); hm.textContent=ar?'الصفحة الرئيسية':'Home page'; hm.onclick=function(){ osEnter(function(){ goHome(true); }); };
@@ -24791,7 +24791,7 @@ function osRender(){
   el.querySelector('.os-start').textContent='Start';
   el.querySelector('.os-start').setAttribute('aria-label',ar?'افتح قايمة Start':'Open the Start menu');
   el.querySelector('.os-enter').textContent=ar?'دخول ←':'Enter →';
-  el.setAttribute('aria-label','Nile OS');
+  el.setAttribute('aria-label',ar?'شاشة البداية':'Start screen');
   osClock();
 }
 function osToggleMenu(force){ var el=document.getElementById('nileOS'), m=el&&el.querySelector('.os-menu'); if(!m) return; var open=(force===undefined)?m.hidden:force; m.hidden=!open; el.querySelector('.os-start').classList.toggle('pulse',!open); el.querySelector('.os-start').setAttribute('aria-expanded',open?'true':'false'); if(open){ var f=m.querySelector('.os-go'); if(f) f.focus(); } }
@@ -24811,19 +24811,19 @@ function osBuild(){
   if(document.getElementById('nileOS')) return;
   var el=document.createElement('div'); el.id='nileOS'; el.hidden=true; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
   el.innerHTML='<div class="os-laptop"><div class="os-bezel"><div class="os-screen"><div class="os-wall" aria-hidden="true"></div>'+
-    '<div class="os-brand" aria-hidden="true">NILE GROUP</div><div class="os-clock" aria-live="off"><b></b><span></span></div><div class="os-icons"></div>'+
+    '<div class="os-clock" aria-live="off"><b></b><span></span></div><div class="os-icons"></div>'+
     '<div class="os-menu" hidden><h3></h3><p></p><div class="os-acts"><button type="button" class="os-go"></button><button type="button" class="os-home"></button></div><div class="os-lbl"></div><div class="os-desks"></div>'+
     '<label class="os-never"><input type="checkbox"><span></span></label></div>'+
     '<div class="os-bar"><button type="button" class="os-start pulse" aria-expanded="false" onclick="osToggleMenu()">Start</button>'+
-    '<button type="button" class="os-tb" aria-label="Nile Mail" onclick="osEnter(function(){ bmGo(\'mail\'); })">✉️</button><button type="button" class="os-tb" aria-label="Nile Chat" onclick="osEnter(function(){ bmGo(\'chat\'); })">💬</button><button type="button" class="os-tb" aria-label="Nile Calendar" onclick="osEnter(function(){ bmGo(\'cal\'); })">📆</button>'+
+    '<button type="button" class="os-tb" aria-label="Mail" onclick="osEnter(function(){ bmGo(\'mail\'); })">✉️</button><button type="button" class="os-tb" aria-label="Chat" onclick="osEnter(function(){ bmGo(\'chat\'); })">💬</button><button type="button" class="os-tb" aria-label="Calendar" onclick="osEnter(function(){ bmGo(\'cal\'); })">📆</button>'+
     '<button type="button" class="os-enter" onclick="osEnter()"></button><span class="os-tray"></span></div></div></div><div class="os-base" aria-hidden="true"></div></div>';
   document.body.appendChild(el);
   /* window capture: runs before the page's own Escape handlers while the screen is up */
-  window.addEventListener('keydown',function(e){ if(e.key!=='Escape'||el.hidden) return; e.stopImmediatePropagation(); var m=el.querySelector('.os-menu'); if(m&&!m.hidden) osToggleMenu(false); else osEnter(); },true);
+  window.addEventListener('keydown',function(e){ if(e.key!=='Escape'||el.hidden) return; e.stopImmediatePropagation(); var cd=el.querySelector('.os-card'); if(cd&&!cd.hidden){ sgClose(); return; } var m=el.querySelector('.os-menu'); if(m&&!m.hidden) osToggleMenu(false); else osEnter(); },true);
   /* the info popup can bring the screen back */
   var card=document.querySelector('#aboutPopupOverlay .about-popup-card');
   if(card&&!card.querySelector('.os-again')){ var b=document.createElement('button'); b.type='button'; b.className='btn os-again'; b.style.marginTop='12px';
-    b.setAttribute('data-en','💻 Show the Nile OS start screen'); b.setAttribute('data-ar','💻 اعرض شاشة Nile OS'); b.textContent=osAr()?'💻 اعرض شاشة Nile OS':'💻 Show the Nile OS start screen';
+    b.setAttribute('data-en','💻 Show the start screen'); b.setAttribute('data-ar','💻 اعرض شاشة البداية'); b.textContent=osAr()?'💻 اعرض شاشة البداية':'💻 Show the start screen';
     b.onclick=function(){ try{ localStorage.removeItem('ah-os-never'); }catch(e){} if(typeof closeAboutPopup==='function') closeAboutPopup(); osShow(); }; var lk=card.querySelector('.about-popup-links'); if(lk&&lk.nextSibling) card.insertBefore(b,lk.nextSibling); else card.appendChild(b); }
 }
 (function(){
@@ -24899,6 +24899,53 @@ function qtSetup(){
   if(!QT_ON) return;
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',qtSetup); else qtSetup();
   var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__qt){ var g=function(){ var r=sl.apply(this,arguments); try{ qtLabels(); }catch(e){} return r; }; g.__qt=true; window.setLanguage=g; setLanguage=g; }
+})();
+
+
+/* ===== Bookmark names in the page language (nn) ===== */
+var BM_AR={mail:'البريد',chat:'الشات',phone:'المكالمات',meet:'الاجتماعات',appr:'الاعتمادات',erp:'النظام',cal:'التقويم'};
+function bmLab(x){ return isArLang()?(BM_AR[x[0]]||x[3]):x[3]; }
+function bmRelabel(){ var bar=document.getElementById('bmBar'); if(!bar) return; BM_ITEMS.forEach(function(x){ var it=bar.querySelector('[data-bm="'+x[0]+'"]'); if(!it) return; var f=it.querySelector('.bm-full'), s=it.querySelector('.bm-short'); if(f) f.textContent=bmLab(x); if(s) s.textContent=isArLang()?(BM_AR[x[0]]||x[4]):x[4]; }); bar.setAttribute('aria-label',isArLang()?'المفضلة':'Bookmarks'); try{ bmPaint(); }catch(e){} }
+(function(){
+  var run=function(){ try{ bmRelabel(); }catch(e){} };
+  if(document.readyState==='complete') run(); else window.addEventListener('load',function(){ setTimeout(run,0); });
+  var sl=window.setLanguage; if(typeof sl==='function'&&!sl.__nn){ var g=function(){ var r=sl.apply(this,arguments); run(); return r; }; g.__nn=true; window.setLanguage=g; setLanguage=g; }
+})();
+
+
+/* ===== Start screen signature (sg) ===== */
+var SG={name:'Ayman Hegazy',cred:'CMA®',title_en:'Financial Manager · Accounting Manager',title_ar:'Financial Manager · Accounting Manager',
+  tel:'+201068686561',telShow:'01068686561',mail:'ayman.hegazyy@yahoo.com',
+  line_en:'Built by an accountant, for the accountants of tomorrow',line_ar:'اتعمل بإيد محاسب، لمحاسبين المستقبل',
+  li:'https://www.linkedin.com/in/ayman-hegazyy',fb:'https://www.facebook.com/share/1D2LFtmvfJ/'};
+function sgVcf(){ var v=['BEGIN:VCARD','VERSION:3.0','N:Hegazy;Ayman;;;','FN:Ayman Hegazy, CMA','TITLE:Financial Manager / Accounting Manager','TEL;TYPE=CELL:'+SG.tel,'EMAIL;TYPE=INTERNET:'+SG.mail,'URL:'+SG.li,'END:VCARD'].join('\r\n');
+  return 'data:text/vcard;charset=utf-8,'+encodeURIComponent(v); }
+function sgPhoto(){ var i=document.querySelector('#aboutPopupOverlay img'); return i?i.src:''; }
+function sgRender(){
+  var el=document.getElementById('nileOS'); if(!el) return; var ar=osAr(), s=el.querySelector('.os-sign'), c=el.querySelector('.os-card');
+  if(s) s.innerHTML='<b><bdi dir="ltr">'+SG.name+', <em>'+SG.cred+'</em></bdi></b><span class="os-sg-t">'+(ar?SG.title_ar:SG.title_en)+'</span>'+
+    '<span class="os-sg-c"><a href="tel:'+SG.tel+'" aria-label="'+(ar?'اتصل':'Call')+' '+SG.telShow+'">📞 '+SG.telShow+'</a><a href="mailto:'+SG.mail+'" aria-label="'+(ar?'ابعت إيميل':'E-mail')+' '+SG.mail+'">✉️ '+SG.mail+'</a></span>'+
+    '<span class="os-sg-l">'+(ar?SG.line_ar:SG.line_en)+'</span>';
+  if(c){ var ph=sgPhoto();
+    c.querySelector('.os-card-b').innerHTML='<button type="button" class="os-cd-x" aria-label="'+(ar?'قفل':'Close')+'" onclick="sgClose()">×</button>'+(ph?'<img src="'+ph+'" alt="Ayman Hegazy">':'')+
+      '<h4><bdi dir="ltr">'+SG.name+', <em>'+SG.cred+'</em></bdi></h4><p class="os-cd-t">'+(ar?SG.title_ar:SG.title_en)+'</p><ul>'+
+      '<li>📞 <a href="tel:'+SG.tel+'">'+SG.telShow+'</a></li><li>💬 <a href="https://wa.me/'+SG.tel.replace('+','')+'" target="_blank" rel="noopener">WhatsApp</a></li>'+
+      '<li>✉️ <a href="mailto:'+SG.mail+'">'+SG.mail+'</a></li><li>💼 <a href="'+SG.li+'" target="_blank" rel="noopener">LinkedIn</a></li><li>📘 <a href="'+SG.fb+'" target="_blank" rel="noopener">Facebook</a></li></ul>'+
+      '<a class="os-cd-save" href="'+sgVcf()+'" download="Ayman-Hegazy.vcf">'+(ar?'📇 احفظ جهة الاتصال':'📇 Save contact')+'</a>'; }
+  var ic=el.querySelector('.os-ic-card'); if(ic) ic.lastChild.textContent=ar?'كارت أيمن':'Ayman’s card';
+}
+function sgOpen(){ var c=document.querySelector('#nileOS .os-card'); if(!c) return; sgRender(); c.hidden=false; var x=c.querySelector('.os-cd-x'); if(x) x.focus(); }
+function sgClose(){ var c=document.querySelector('#nileOS .os-card'); if(c) c.hidden=true; }
+function sgSetup(){
+  var el=document.getElementById('nileOS'); if(!el||el.querySelector('.os-sign')) return; var sc=el.querySelector('.os-screen'), bar=el.querySelector('.os-bar');
+  var s=document.createElement('div'); s.className='os-sign'; sc.insertBefore(s,bar);
+  var c=document.createElement('div'); c.className='os-card'; c.hidden=true; c.setAttribute('role','dialog'); c.setAttribute('aria-modal','true'); c.setAttribute('aria-label','Ayman Hegazy');
+  c.innerHTML='<div class="os-card-b"></div>'; c.addEventListener('click',function(e){ if(e.target===c) sgClose(); }); sc.appendChild(c);
+  sgRender();
+}
+(function(){
+  /* the start screen re-renders its icons; add the card icon and the signature each time */
+  var orr=window.osRender; if(typeof orr==='function'&&!orr.__sg){ var f=function(){ var r=orr.apply(this,arguments); try{ sgSetup(); var ics=document.querySelector('#nileOS .os-icons'); if(ics&&!ics.querySelector('.os-ic-card')){ var b=document.createElement('button'); b.type='button'; b.className='os-ic os-ic-card'; b.style.setProperty('--os-c','#FFF4DC'); b.innerHTML='<i aria-hidden="true">📇</i>'; b.appendChild(document.createTextNode('')); b.onclick=sgOpen; ics.appendChild(b); } sgRender(); }catch(e){ if(window.console) console.error('sg',e); } return r; }; f.__sg=true; window.osRender=f; osRender=f; }
 })();
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
@@ -36699,6 +36746,39 @@ body.dark-mode .rt-main{color:#0b0f14}
 .fu-from small{display:block;font-size:12.5px;line-height:17px;color:var(--ink)}
 .fu-msg{margin-top:12px}
 .fu-inline .rt-list{margin-top:6px}
+/* ===== Start screen: one button (en) ===== */
+#nileOS .os-enter{display:none !important}
+#nileOS .os-tray{margin-inline-start:auto}
+
+
+/* ===== Start screen signature (sg) ===== */
+/* the open Start menu sits above the signature, and on phones the signature steps aside while it is open */
+#nileOS .os-menu{z-index:3}
+#nileOS .os-menu:not([hidden]) ~ .os-sign{visibility:hidden}
+.os-sign{position:absolute;bottom:64px;inset-inline-end:26px;max-width:min(360px,calc(100% - 40px));text-align:end;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.45);line-height:1.45;z-index:1}
+.os-sign b{display:block;font-size:18px;font-weight:800;letter-spacing:.01em}
+.os-sign b em{font-style:normal;color:#F2B544}
+.os-sign .os-sg-t{display:block;font-size:13px;color:#C9D4E2}
+.os-sign .os-sg-c{display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px;font-size:13px}
+.os-sign a{color:#fff;text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.5);direction:ltr;unicode-bidi:isolate}
+.os-sign a:hover,.os-sign a:focus-visible{border-bottom-style:solid;outline:none;color:#F2B544}
+.os-sign .os-sg-l{display:block;margin-top:8px;font-size:12px;color:#9DB4CF;font-style:italic}
+.os-card{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(5,10,18,.55);padding:16px}
+.os-card[hidden]{display:none}
+.os-card-b{width:min(360px,100%);background:#fff;color:#14283F;border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center;position:relative}
+.os-card-b img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid #F2B544;display:block;margin:0 auto 10px}
+.os-card-b h4{margin:0;font-size:19px;color:#14283F}
+.os-card-b h4 em{font-style:normal;color:#9A6A0A}
+.os-card-b .os-cd-t{margin:4px 0 12px;font-size:13.5px;color:#3D4B5C}
+.os-card-b ul{list-style:none;margin:0 0 14px;padding:0;text-align:start;font-size:14px}
+.os-card-b li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid #E6EAF0}
+.os-card-b li a{color:#14283F;text-decoration:none;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.os-card-b li a:hover{text-decoration:underline}
+.os-cd-save{display:block;width:100%;font:inherit;font-weight:800;font-size:14px;background:#F2B544;color:#2A1D05;border:0;border-radius:10px;padding:11px;cursor:pointer;text-decoration:none;min-height:44px}
+.os-cd-x{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border-radius:50%;border:0;background:#F1F3F6;color:#14283F;font-size:18px;cursor:pointer}
+.os-card-b a:focus-visible,.os-card-b button:focus-visible{outline:3px solid #F2B544;outline-offset:2px}
+@media (max-width:800px){ .os-sign{left:16px !important;right:16px !important;max-width:none;transform:none;text-align:center;bottom:62px} .os-sign .os-sg-c{justify-content:center} .os-sign b{font-size:17px} }
+
 
 /* ===== Quick tools trimmed (qt) ===== */
 details.qt-acc:not(.qt-showall) .mock-tool.qt-more{display:none !important}
