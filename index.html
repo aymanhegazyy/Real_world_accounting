@@ -25152,6 +25152,54 @@ function csuHtml(){ var d=csuLoad(), ar=csuAr();
 function csuRender(){ var b=document.getElementById('csuBox'); if(!b) return; var t=document.querySelector('#csuSecWrap .cs-t'); if(t) t.textContent=csuT('أسّس شركتك من الأول للآخر','Set up your company from A to Z'); b.innerHTML=csuHtml(); }
 (function(){ if(!CSU_ON) return; var tries=0, go=function(){ if(csuMount()||++tries>20) return; setTimeout(go,300); }; var start=function(){ setTimeout(go,0); try{ ahAfter('setLanguage','csu',function(){ csuRender(); }); }catch(e){} }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start(); })();
 
+/* ----- Link: the company you set up is the site's company master data (header fields, legal identity and policies follow the wizard). ----- */
+CSU_ACTS.mix=['🧩','Mixed (multi-activity group)','نشاط مختلط (مجموعة متعددة الأنشطة)'];
+CSU_ACT_ACC.mix=[].concat(CSU_ACT_ACC.trade,CSU_ACT_ACC.mfg,CSU_ACT_ACC.svc,CSU_ACT_ACC.con);
+var CSU_POLDEF={inv:'wa',lock:'lock',mj:'mc',cap:'set',fx:'cbe'};
+function csuEff(){ var d=csuLoad(), pol={}; Object.keys(CSU_POLDEF).forEach(function(k){ pol[k]=(d.pol&&d.pol[k])||CSU_POLDEF[k]; });
+  return {form:d.form||'jsc',act:d.act||'mix',cur:d.cur||'EGP',fye:d.fye||'12',pol:pol,vat:(d.sales==null||d.sales==='')?true:(+d.sales>500000||!!d.importer)}; }
+function csuPolLabel(id,opt){ var q=(typeof CS_Q!=='undefined'?CS_Q:[]).filter(function(x){ return x[0]===id; })[0], o=q&&csuPolOpt(q,opt); return o?{t:csuAr()?o[2]:o[1],bad:o[3]==='bad',fb:csuAr()?o[5]:o[4]}:{t:opt,bad:false,fb:''}; }
+function csuRep(h,a,b){ return h.split(a).join(b); }
+function csuLegalPatch(h){ var e=csuEff(), f=CSU_FORMS[e.form], x=csuAr()?1:0;
+  h=csuRep(h,csT('Illustrative numbers for the training company — not real registrations.','أرقام توضيحية لشركة التدريب — مش أرقام تسجيل حقيقية.'),csT('Legal form, activity and VAT come from your company setup (section 5). Registration numbers are illustrative, not real.','الشكل القانوني والنشاط والقيمة المضافة جايين من تأسيس شركتك (القسم 5). أرقام التسجيل توضيحية ومش حقيقية.'));
+  h=csuRep(h,csT('Egyptian joint-stock company (S.A.E.)','شركة مساهمة مصرية (ش.م.م)'),f.n[x]+' 🔗');
+  if(!e.vat) h=csuRep(h,csT('Registered · standard rate 14% · monthly return','مسجّلة · السعر العام 14% · إقرار شهري'),csT('Not registered yet (expected sales below EGP 500,000) 🔗','مش مسجّلة لسه (المبيعات المتوقعة أقل من 500,000 جنيه) 🔗'));
+  var act=CSU_ACTS[e.act]; h=h.replace('<div class="cs-rows">','<div class="cs-rows">'+csRow(csT('Activity','النشاط'),act[0]+' '+act[x?2:1]+' 🔗',''));
+  return h; }
+function csuPolPatch(h){ var e=csuEff(), inv=csuPolLabel('inv',e.pol.inv), cap=csuPolLabel('cap',e.pol.cap), fx=csuPolLabel('fx',e.pol.fx), lk=csuPolLabel('lock',e.pol.lock), mj=csuPolLabel('mj',e.pol.mj), w=function(o){ return o.t+' 🔗'+(o.bad?' ⚠️':''); };
+  if(e.pol.inv!=='wa'){ h=csuRep(h,csT('Weighted average cost','المتوسط المرجّح'),w(inv)); h=csuRep(h,csT('Smooths price swings; LIFO is not allowed. Changing method later is a policy change, not an estimate.','بيسوّي أثر تقلب الأسعار، وLIFO مش مسموح. تغيير الطريقة بعد كده تغيير سياسة مش تقدير.'),inv.fb); }
+  if(e.pol.cap!=='set'){ h=csuRep(h,csT('Items under EGP 5,000 are expensed','الأصناف الأقل من 5,000 جنيه بتتحمّل مصروف'),w(cap)); h=csuRep(h,csT('Keeps the fixed asset register for things worth tracking.','عشان سجل الأصول يفضل للحاجات اللي تستاهل تتابع.'),cap.fb); }
+  if(e.pol.fx!=='cbe'){ h=csuRep(h,csT('Central Bank of Egypt rate on the transaction date; monetary balances revalued at month end','سعر البنك المركزي يوم المعاملة؛ والأرصدة النقدية بتتقيّم آخر الشهر'),w(fx)); h=csuRep(h,csT('Supplier balances in USD move with the rate even with no new invoice.','أرصدة الموردين بالدولار بتتغير مع السعر حتى من غير فواتير جديدة.'),fx.fb); }
+  var r='<div class="cs-row"><b>'+csT('Rounding','التقريب');
+  h=h.replace(r,csRow(csT('After the month is closed','بعد ما الشهر يتقفل'),w(lk),lk.fb)+csRow(csT('Manual journal entries','القيود اليدوية'),w(mj),mj.fb)+r);
+  return '<p class="cs-note">🔗 '+csT('Marked policies come from the “System policies” step of your company setup (section 5).','السياسات اللي عليها 🔗 جاية من خطوة «سياسات النظام» في تأسيس شركتك (القسم 5).')+'</p>'+h; }
+(function(){ if(!CSU_ON||typeof CS_SECS==='undefined') return; CS_SECS.forEach(function(s){ var f=s[3]; if(s[0]==='csLegal') s[3]=function(){ return csuLegalPatch(f()); }; if(s[0]==='csPol') s[3]=function(){ return csuPolPatch(f()); }; }); })();
+function csuFyText(v){ return v==='6'?csT('July → June','يوليو → يونيو'):csT('January → December','يناير → ديسمبر'); }
+function csuMasterMount(){ var ov=document.getElementById('overview'), act=document.getElementById('cs-activity'); if(!ov||!act) return false;
+  var nm=document.getElementById('cs-name'); if(nm&&!nm.getAttribute('data-csu')){ nm.setAttribute('data-csu','1'); nm.removeAttribute('oninput'); nm.addEventListener('change',function(){ csuSetName(nm.value); }); }
+  if(!act.getAttribute('data-csu')){ act.setAttribute('data-csu','1'); act.removeAttribute('onchange'); act.addEventListener('change',function(){ var d=csuLoad(); d.act=act.value; d.applied=false; csuSave(d); csuRender(); }); }
+  var fi=document.getElementById('cs-fiscal'); if(fi&&fi.tagName==='INPUT'){ var sel=document.createElement('select'); sel.id='cs-fiscal'; sel.setAttribute('data-csu','1'); fi.parentNode.replaceChild(sel,fi); sel.addEventListener('change',function(){ var d=csuLoad(); d.fye=sel.selectedIndex===1?'6':'12'; csuSave(d); csuRender(); }); }
+  var cf=act.closest('.form-grid'); if(cf&&!document.getElementById('cs-trade-cur')){ var fd=document.createElement('div'); fd.className='field'; fd.innerHTML='<label for="cs-trade-cur"></label><select id="cs-trade-cur"><option value="EGP">EGP</option><option value="USD">USD</option><option value="EUR">EUR</option></select>'; cf.appendChild(fd); fd.querySelector('select').addEventListener('change',function(){ var d=csuLoad(); d.cur=this.value; d.applied=false; csuSave(d); csuRender(); }); }
+  if(!document.getElementById('csuFit')){ var g=ov.querySelector('.form-grid'); if(g){ var n=document.createElement('p'); n.id='csuFit'; n.className='csu-fit'; g.parentNode.insertBefore(n,g.nextSibling); } }
+  csuSyncMaster(); return true; }
+function csuSetName(v){ v=String(v||'').replace(/[^\p{L}\p{N} .\-&]/gu,'').replace(/\s+/g,' ').trim().slice(0,40); var m=document.getElementById('csuFit');
+  if(v.length<2){ var nm=document.getElementById('cs-name'); if(nm) nm.value=(window.COMP&&COMP.name)||''; var hm=document.getElementById('csuNameMsg'); if(hm) hm.textContent='⚠️ '+csuT('الاسم لازم يكون حرفين على الأقل؛ رجّعنا الاسم الحالي.','The name needs at least 2 characters; the current name is kept.'); return; }
+  try{ localStorage.setItem('ayman-company-name',v); }catch(e){} try{ window.COMP.name=v; }catch(e){} try{ companyProfile.name=v; csSaveProfile(); }catch(e){}
+  csuSyncMaster(); var h=document.getElementById('csuNameMsg'); if(h) h.textContent='✅ '+csuT('اتحفظ. الاسم الجديد هيظهر في كل الصفحات بعد ما تفتح الموقع تاني.','Saved. The new name shows on every page next time you open the site.'); }
+function csuSyncMaster(){ var e=csuEff(), ar=csuAr(), x=ar?1:0;
+  var nm=document.getElementById('cs-name'); if(nm&&document.activeElement!==nm){ nm.value=(window.COMP&&COMP.name)||''; }
+  if(nm&&!document.getElementById('csuNameMsg')){ var s=document.createElement('small'); s.id='csuNameMsg'; s.className='csu-small'; s.setAttribute('aria-live','polite'); nm.parentNode.appendChild(s); }
+  var act=document.getElementById('cs-activity'); if(act){ act.innerHTML=['trade','mfg','svc','con','mix'].map(function(k){ return '<option value="'+k+'">'+CSU_ACTS[k][0]+' '+CSU_ACTS[k][x?2:1]+'</option>'; }).join(''); act.value=e.act; }
+  var fi=document.getElementById('cs-fiscal'); if(fi&&fi.tagName==='SELECT'){ fi.innerHTML='<option>'+csuFyText('12')+'</option><option>'+csuFyText('6')+'</option>'; fi.selectedIndex=e.fye==='6'?1:0; }
+  var tc=document.getElementById('cs-trade-cur'); if(tc){ tc.value=e.cur; var l=tc.parentNode.querySelector('label'); if(l) l.textContent=csuT('عملة التعامل الأساسية','Main trading currency'); }
+  try{ companyProfile.activity=CSU_ACTS[e.act][1]; companyProfile.fiscalYear=e.fye==='6'?'July → June':'January → December'; csSaveProfile(); }catch(er){}
+  var fit=document.getElementById('csuFit'); if(fit){ var f=CSU_FORMS[e.form]; fit.innerHTML='🔗 '+csuT('البيانات دي مربوطة بتأسيس شركتك (القسم 5 تحت): أي تغيير هنا أو هناك بيظهر في الاتنين.','These fields are linked to your company setup (section 5 below): a change here or there shows in both.')+(e.form!=='jsc'||e.act!=='mix'?' <b>'+csuT('ملحوظة: ','Note: ')+'</b>'+csuT('شركتك دلوقتي '+f.n[1]+' · '+CSU_ACTS[e.act][2]+'. سيناريوهات المكاتب مكتوبة لمجموعة مساهمة متعددة الأنشطة، فهتلاقي مكاتب (زي المقاولات أو التكاليف) أكبر من نشاط شركتك؛ اعتبرها تدريب إضافي.','Your company is now a '+f.n[0]+' · '+CSU_ACTS[e.act][1]+'. The desk scenarios are written for a multi-activity joint stock group, so some desks (such as construction or cost) go beyond your activity; treat them as extra practice.'):''); }
+  try{ if(typeof csRender==='function') csRender(); }catch(er){} }
+(function(){ if(!CSU_ON) return; var _r=csuRender; csuRender=function(){ _r(); csuSyncMaster(); };
+  var tries=0, go=function(){ if(csuMasterMount()||++tries>20) return; setTimeout(go,300); };
+  var start=function(){ setTimeout(go,50); try{ ahAfter('setLanguage','csu2',function(){ csuSyncMaster(); }); }catch(e){} try{ ahAfter('companySettingsRender','csu',function(){ csuSyncMaster(); }); }catch(e){} };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start(); })();
+
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
    SX_ON=false removes it (nothing else changes). Teaching data below is illustrative, not taken from any real contract. */
 const SX_ON=true;
@@ -37013,6 +37061,7 @@ body.dark-mode .csu-steps .cur button span{border-color:#0b1520}
 .csu-pol{margin:6px 0 0;padding-inline-start:18px;line-height:1.8}.csu-fix{color:#b03a2e;font-size:12px}
 body.dark-mode .csu-fix{color:#ff9b8f}
 .csu .cs-q{margin:0 0 12px}
+.csu-fit{font-size:13px;line-height:1.7;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--card);border:1px dashed var(--brand);color:var(--ink)}
 
 .lp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .lp-sum{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px}
