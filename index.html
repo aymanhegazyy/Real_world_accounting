@@ -22904,7 +22904,7 @@ function osClock(){
 function osRender(){
   var el=document.getElementById('nileOS'); if(!el) return; var ar=osAr(), n=osName(), h=new Date().getHours(), last=(typeof hmLast==='function')?hmLast():null;
   el.setAttribute('dir',ar?'rtl':'ltr'); el.setAttribute('lang',ar?'ar':'en');
-  el.querySelector('.os-icons').innerHTML=(typeof BM_ITEMS!=='undefined'?BM_ITEMS:[]).map(function(x){ return '<span class="os-ic" style="--os-c:'+x[2]+'"><i aria-hidden="true">'+x[1]+'</i>'+bmLab(x)+'</span>'; }).join('');
+  el.querySelector('.os-icons').innerHTML=(typeof BM_ITEMS!=='undefined'?BM_ITEMS:[]).filter(function(x){ return x[0]!=='week'; }).map(function(x){ return '<span class="os-ic" style="--os-c:'+x[2]+'"><i aria-hidden="true">'+x[1]+'</i>'+bmLab(x)+'</span>'; }).join('');
   var greet=(h<12?(ar?'صباح الخير':'Good morning'):(h<18?(ar?'نهارك سعيد':'Good afternoon'):(ar?'مساء الخير':'Good evening')))+(n?(ar?' يا ':', ')+hmEsc(n):'')+' 👋';
   var m=el.querySelector('.os-menu');
   m.querySelector('h3').innerHTML=greet;
@@ -24058,7 +24058,7 @@ function wkEntryHtml(t,d){ var p=d.posted[t.id], ar=wkAr(), h='';
   return h; }
 function wkJeTable(L){ return '<table class="wk-dt wk-jt"><thead><tr><th>'+wkT('الحساب','Account')+'</th><th>'+wkT('مدين','Debit')+'</th><th>'+wkT('دائن','Credit')+'</th></tr></thead><tbody>'+L.map(function(l){ return '<tr><td><code dir="ltr">'+l[0]+'</code> '+wkEsc(wkAccName(l[0]))+'</td><td dir="ltr">'+(l[1]?wkF(l[1]):'')+'</td><td dir="ltr">'+(l[2]?wkF(l[2]):'')+'</td></tr>'; }).join('')+'</tbody></table>'; }
 function wkPost(id){ var c=wkCo(), X=wkAll(c), t=X.T.concat(X.A).filter(function(z){ return z.id===id; })[0]; if(!t) return; var d=wkLoad(); if(d.posted[id]) return;
-  d.tries=d.tries||{}; var r=wkCheck(t,wkRows(id)); if(r.ok){ d.posted[id]={t:(d.tries[id]||0)+1,ts:Date.now()}; WK.msg[id]=null; wkSave(d); wkNext(c,X); wkRender(); return; }
+  d.tries=d.tries||{}; var r=wkCheck(t,wkRows(id)); if(r.ok){ d.posted[id]={t:(d.tries[id]||0)+1,ts:Date.now()}; WK.msg[id]=null; wkSave(d); wkNext(c,X); wkRender(); try{ var oc=document.querySelector('#hmDay .wk-chip'); if(oc) oc.remove(); wkChip(); }catch(er){} return; }
   d.tries[id]=(d.tries[id]||0)+1; wkSave(d); WK.msg[id]={ok:0,t:'❌ '+wkFeedback(t,r)}; wkRender(); }
 function wkSolve(id){ var d=wkLoad(); if(d.posted[id]) return; var c=wkCo(), X=wkAll(c); d.tries=d.tries||{}; d.posted[id]={t:(d.tries[id]||0)+1,h:1,ts:Date.now()}; wkSave(d); WK.msg[id]=null; wkNext(c,X); wkRender(); }
 function wkNext(c,X){ var d=wkLoad(), n=X.T.filter(function(t){ return !d.posted[t.id]; })[0]; WK.sel=n?n.id:'close'; }
@@ -24149,6 +24149,19 @@ function wkSetup(){ if(!WK_ON) return; var p=document.getElementById('learn-week
   p.addEventListener('keydown',function(e){ var r=e.target.getAttribute&&e.target.getAttribute('data-wks'); if(r&&e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
   try{ ahAfter('setLanguage','wk',function(){ var pp=document.getElementById('learn-week'); if(pp&&pp.classList.contains('open')) wkRender(); }); }catch(e){} wkRender(); }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(wkSetup,0); }); else setTimeout(wkSetup,0);
+/* ---- entry points: top bar, home chip, sidebar, company page ---- */
+function wkStatus(){ var c=wkCo(), d=wkLoad(); if(!c.ok||!d.started||d.key!==c.key) return {s:'new'}; var X=wkAll(c), n=X.T.filter(function(t){ return d.posted[t.id]; }).length; return d.done?{s:'done'}:{s:'run',n:n,of:X.T.length}; }
+function wkChip(){ var box=document.querySelector('#hmDay .hm-chips'); if(!box||box.querySelector('.wk-chip')) return; var st=wkStatus(), b=document.createElement('button'); b.type='button'; b.className='hm-chip wk-chip'; b.setAttribute('onclick','wkOpen(\'week\')');
+  b.textContent=st.s==='done'?'✅ '+wkT('أسبوع شركتك خلص','Your company week is done'):(st.s==='run'?'📅 '+wkT('أسبوع شركتك: '+st.n+' من '+st.of,'Company week: '+st.n+' of '+st.of):'📅 '+wkT('شغّل أسبوع لشركتك','Run a week of your company'));
+  var lp=box.querySelector('.lp-chip'); box.insertBefore(b,lp?lp.nextSibling:box.firstChild); }
+function wkCoCard(){ var g=document.getElementById('csuFit'); if(!g) return false; var el=document.getElementById('wkCoCard'); if(!el){ el=document.createElement('div'); el.id='wkCoCard'; el.className='wk-cocard'; g.parentNode.insertBefore(el,g.nextSibling); }
+  el.innerHTML='<span>📅 '+wkT('شغّل الشركة دي أسبوع كامل: عمليات بمستنداتها، وقيودك، وتسوية بنكية، وقوائم مالية.','Run this company for a full week: transactions with documents, your entries, a bank reconciliation and statements.')+'</span><button type="button" class="btn btn-primary" onclick="wkOpen(\'week\')">'+wkT('أسبوع في حياة شركتك','A week in your company')+'</button>'; return true; }
+(function(){ if(!WK_ON) return;
+  try{ BM_AR.week='الأسبوع'; var bi=-1; BM_ITEMS.forEach(function(x,i){ if(x[0]==='path') bi=i; }); BM_ITEMS.splice(bi+1,0,['week','📅','#FFF4E5','Week','Week',function(){ wkOpen('week'); }]); }catch(e){}
+  var go=function(){ try{ var pv=document.getElementById('pvSide'); if(pv&&!document.getElementById('wkSide')){ var s=document.createElement('button'); s.className='side-item module-parent'; s.type='button'; s.id='wkSide'; s.style.cssText='margin-top:0;margin-bottom:8px'; s.setAttribute('onclick',"wkOpen('week')"); s.innerHTML='<span data-en="📅 A week in your company" data-ar="📅 أسبوع في حياة شركتك">'+(wkAr()?'📅 أسبوع في حياة شركتك':'📅 A week in your company')+'</span>'; pv.parentNode.insertBefore(s,pv); } }catch(e){}
+    try{ wkChip(); }catch(e){} var tries=0, cc=function(){ if(wkCoCard()||++tries>20) return; setTimeout(cc,300); }; cc();
+    try{ ahAfter('hmDay','wk',function(){ wkChip(); }); ahAfter('setLanguage','wk2',function(){ wkCoCard(); var s=document.querySelector('#wkSide span'); if(s) s.textContent=s.getAttribute(wkAr()?'data-ar':'data-en'); }); }catch(e){} };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,30); }); else setTimeout(go,30); })();
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
    SX_ON=false removes it (nothing else changes). Teaching data below is illustrative, not taken from any real contract. */
@@ -32461,6 +32474,8 @@ body.dark-mode .wk-doc .wk-dt th{background:#f1ecdc !important}
 body.dark-mode .wk-doc .wk-dt td{background:#fffef9 !important}
 body.dark-mode .wk-doc .wk-dh span{color:#5a4a1d !important}body.dark-mode .wk-doc .wk-note{color:#a3300f !important}body.dark-mode .wk-doc .wk-wm{color:#8a7f5f !important}
 .wk-docs1{display:grid;grid-template-columns:1fr;gap:10px}
+.wk-cocard{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--brand);background:var(--card);font-size:13.5px;line-height:1.6;color:var(--ink)}
+.wk-cocard span{flex:1;min-width:200px}.wk-cocard .btn-primary{background-color:#1e3a5f !important}
 
 .ah-anim-off,.ah-anim-off::before,.ah-anim-off::after{animation-play-state:paused !important}
 .csu-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
