@@ -18397,7 +18397,7 @@ function coDeskName(k){ const d=MB_DESKS.find(x=>x.k===k), ar=cycleAr(); return 
 function coRender(){
   const body=document.getElementById('co-body'), tabs=document.getElementById('co-tabs'); if(!body||!tabs) return;
   const ar=cycleAr(), D=CO_DATA;
-  const T=[['co','🏢','Company','الشركة'],['who','👥','Who’s who','مين هو مين'],['ext','🤝','Customers & suppliers','العملاء والموردين'],['dom','🔐','Domains','الدومينات']];
+  const T=[['co','🏢','Company','الشركة'],['setup','🏗️','Set up your company','أسّس شركتك'],['who','👥','Who’s who','مين هو مين'],['ext','🤝','Customers & suppliers','العملاء والموردين'],['dom','🔐','Domains','الدومينات']];
   tabs.innerHTML=T.map(t=>'<button type="button" class="co-tab'+(CO.tab===t[0]?' on':'')+'" onclick="coTab(\''+t[0]+'\')">'+t[1]+' '+(ar?t[3]:t[2])+'</button>').join('');
   let h='';
   if(CO.tab==='co'){
@@ -18418,7 +18418,7 @@ function coRender(){
       +(x.fake?'<div class="co-row fake"><b>⚠️ '+(ar?'تقليد ظهر في الإيميلات':'Lookalike seen in emails')+'</b><code dir="ltr">'+x.fake+'</code></div>':'')
       +'<div class="co-deskrow">'+x.d.map(k=>'<button type="button" class="co-deskchip" onclick="showPanel(\''+k+'-home\')">'+coDeskName(k)+'</button>').join('')+'</div></div>').join('');
     h+=sec('cust','Customers','العملاء')+sec('sup','Suppliers','الموردين')+sec('par','Partners','الشركاء');
-  } else {
+  } else if(CO.tab==='setup'){ h+=(typeof csuHtml==='function'?csuHtml():''); } else {
     h+='<div class="co-card"><strong class="co-h">🔐 '+(ar?'القاعدة':'The rule')+'</strong><p>'+(ar?'الدومين الوحيد بتاعنا هو ':'The only domain that is ours is ')+'<code dir="ltr">'+window.COMP.domain+'.com</code>'+(ar?'. أي حاجة تانية — حتى لو فيها اسمنا — مش بتاعتنا.':'. Anything else — even with our name in it — is not ours.')+'</p><p class="co-note">'+(ar?'دي الدومينات المقلّدة اللي ظهرت لك في الإيميلات:':'These are the lookalike domains that appeared in your mailboxes:')+'</p></div>'
       +D.fakes.map(f=>'<div class="co-card fake"><code dir="ltr" class="co-dom">'+f.dom+'</code><div class="co-row"><b>'+(ar?'بيدّعي':'Pretends to be')+'</b>'+(ar?f.wa:f.we)+'</div><div class="co-row"><b>'+(ar?'العلامة':'The tell')+'</b>'+(ar?f.ta:f.te)+'</div></div>').join('');
   }
@@ -24793,7 +24793,7 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 
 const LP_DAYS=[
  {w:1,t:['Accounting basics','أساسيات المحاسبة'],g:['Refresh the basic business formulas, the chart of accounts and key terms.','راجع المعادلات التجارية الأساسية ودليل الحسابات والمصطلحات المهمة.'],k:['p:learn-basics','p:coa','p:learn-glossary'],q:['Can you explain the difference between markup and margin?','تقدر تشرح الفرق بين نسبة الإضافة وهامش الربح؟']},
- {w:1,t:['Meet the company','اتعرّف على الشركة'],g:['Know the company, its departments and who does what.','اعرف الشركة وأقسامها ومين بيعمل إيه.'],k:['f:coOpen','p:departments','p:overview'],q:['Can you name the departments and who you report to?','تقدر تسمّي الأقسام وإنت بتتبع مين؟']},
+ {w:1,t:['Set up the company','أسّس الشركة'],g:['Set up your company step by step, then meet the people and see the chart of accounts.','أسّس شركتك خطوة بخطوة، وبعدين اتعرّف على الناس وشوف دليل الحسابات.'],k:['f:csuOpen','f:coOpen','p:coa'],q:['What changes in equity between a joint stock company and a general partnership?','إيه اللي بيتغيّر في حقوق الملكية بين شركة مساهمة وشركة تضامن؟']},
  {w:1,t:['Policies and approval limits','السياسات وحدود الاعتماد'],g:['Learn the SOPs and the authority matrix by heart.','احفظ الإجراءات ومصفوفة الصلاحيات.'],k:['p:learn-sops','f:apprOpen','p:learn-escalation'],q:['Who approves a manual journal of EGP 150,000?','مين يعتمد قيد يدوي بـ 150,000 جنيه؟']},
  {w:1,t:['Segregation of duties and ethics','فصل المهام والأخلاقيات'],g:['See why one person never does a whole process alone.','افهم ليه شخص واحد عمره ما يعمل عملية كاملة لوحده.'],k:['p:learn-sod','p:learn-ethics','p:learn-mymistake'],q:['Which three duties must be kept apart in payments?','أنهي 3 مهام لازم يتفصلوا في المدفوعات؟']},
  {w:1,t:['Receivables: learn','العملاء: اتعلم'],g:['Understand invoicing, credit limits and collections.','افهم الفوترة وحدود الائتمان والتحصيل.'],k:['p:ar-home','p:ar-learn-flow'],q:['What happens to an order above the credit limit?','إيه اللي بيحصل لطلبية فوق حد الائتمان؟']},
@@ -24843,7 +24843,7 @@ function lpPassCount(d){ d=d||lpLoad(); return LP_DESKS.filter(function(k){ retu
 function lpDaysDone(d){ d=d||lpLoad(); return LP_DAYS.filter(function(x,i){ return d.days[i+1]; }).length; }
 function lpCurDay(d){ d=d||lpLoad(); for(var i=0;i<LP_DAYS.length;i++){ if(!d.days[i+1]) return i+1; } return LP_DAYS.length; }
 var LP_PG={'home':['Desk overview','نظرة على المكتب'],'learn-flow':['Learn','اتعلم'],'training-flow':['Practice','اتدرب'],'spot-error':['Spot the error','اكتشف الغلط'],'fraud':['Fraud cases','حالات احتيال'],'fraud-cash':['Cash fraud cases','احتيال النقدية'],'fraud-bank':['Bank fraud cases','احتيال البنك'],'ifrs-flow':['IFRS view','منظور المعايير'],'quiz':['Mastery Quiz','اختبار الإتقان']};
-var LP_FN={coOpen:['Company profile','ملف الشركة'],apprOpen:['Waiting for your approval','مستني اعتمادك'],calOpen:['Close calendar','تقويم الإقفال'],lpTabExams:['Desk exams','اختبارات المكاتب'],lpTabCert:['Your certificate','شهادتك']};
+var LP_FN={csuOpen:['Set up your company (wizard)','أسّس شركتك (معالج)'],coOpen:['Company profile','ملف الشركة'],apprOpen:['Waiting for your approval','مستني اعتمادك'],calOpen:['Close calendar','تقويم الإقفال'],lpTabExams:['Desk exams','اختبارات المكاتب'],lpTabCert:['Your certificate','شهادتك']};
 function lpTaskLabel(t){ var ar=lpAr(), ty=t.slice(0,1), v=t.slice(2);
   if(ty==='x') return '🎓 '+lpT('الاختبار النهائي: ','Final exam: ')+lpDeskName(v);
   if(ty==='f'){ var f=LP_FN[v]; return f?f[ar?1:0]:v; }
@@ -24985,6 +24985,162 @@ function lpChip(){ var box=document.querySelector('#hmDay .hm-chips'); if(!box||
 function lpSetup(){ if(!LP_ON) return; try{ ahAfter('hmDay','lp',function(){ lpChip(); }); ahAfter('setLanguage','lp',function(){ var p=document.getElementById('learn-path'); if(p&&p.classList.contains('open')) lpRender(); try{ var b=document.querySelector('#bmBar [data-bm="path"]'); if(b){ b.querySelector('.bm-full').textContent=bmLab(['path','','','Path']); var s=b.querySelector('.bm-short'); if(s) s.textContent=bmLab(['path','','','Path']); } }catch(e){} }); }catch(e){} try{ lpChip(); }catch(e){} try{ lpRender(); }catch(e){} }
 if(LP_ON){ try{ BM_AR.path='المسار'; var _bi=-1; BM_ITEMS.forEach(function(x,i){ if(x[0]==='co') _bi=i; }); BM_ITEMS.splice(_bi+1,0,['path','🎓','#E8F0FE','Path','Path',function(){ lpOpen('path'); }]); }catch(e){} }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(lpSetup,0); }); else setTimeout(lpSetup,0);
+
+/* ===== Company setup wizard (csu): legal form, owners and capital, activity, tax registration, currency and year-end, bank account, setup file.
+   Effects: opening entry and opening balance sheet; equity accounts by legal form and accounts by activity in the chart of accounts (on Apply, with undo).
+   Legal facts as reviewed in December 2026 (Companies Law 159/1981 as amended by Law 4/2018; VAT Law 67/2016); teaching summary, not legal advice.
+   Stored in ah-csu (included in the progress backup). CSU_ON=false removes it. */
+var CSU_ON=true, CSU_KEY='ah-csu', CSU_STEPS=7;
+var CSU_FORMS={
+ jsc:{i:'🏛️',n:['Joint stock company (S.A.E.)','شركة مساهمة مصرية'],own:[3,0],min:250000,
+   li:['Limited to each shareholder\'s shares.','محدودة بقيمة أسهم كل مساهم.'],
+   ow:['At least 3 founders.','3 مؤسسين على الأقل.'],
+   cap:['Issued capital at least EGP 250,000 (closed company). At least 10% paid on subscription, 25% within 3 months.','رأس مال مُصدر 250,000 جنيه على الأقل (شركة مغلقة). يتدفع 10% على الأقل عند الاكتتاب، و25% خلال 3 شهور.'],
+   mg:['Board of directors and general assembly.','مجلس إدارة وجمعية عامة.'],
+   rs:['Legal reserve: at least 5% of net profit each year, until it reaches half of issued capital (Art. 40).','احتياطي قانوني: 5% على الأقل من صافي الربح كل سنة، لحد ما يوصل لنص رأس المال المُصدر (مادة 40).'],
+   law:['Companies Law 159/1981','قانون الشركات 159 لسنة 1981'],fit:1},
+ llc:{i:'🏢',n:['Limited liability company (LLC)','شركة ذات مسؤولية محدودة'],own:[2,50],min:0,
+   li:['Limited to each partner\'s quotas.','محدودة بقيمة حصص كل شريك.'],
+   ow:['2 to 50 partners.','من 2 لـ 50 شريك.'],
+   cap:['No statutory minimum capital; quotas fully paid at incorporation.','مفيش حد أدنى لرأس المال في القانون؛ الحصص بتتدفع بالكامل عند التأسيس.'],
+   mg:['One or more managers and a general assembly of partners.','مدير أو أكتر، وجمعية عامة للشركاء.'],
+   rs:['The Art. 40 legal reserve is written for joint stock companies; an LLC sets reserves in its articles.','الاحتياطي القانوني في مادة 40 مكتوب لشركات المساهمة؛ الشركة ذات المسؤولية المحدودة بتحدد احتياطياتها في عقد الشركة.'],
+   law:['Companies Law 159/1981','قانون الشركات 159 لسنة 1981'],fit:1},
+ opc:{i:'👤',n:['One-person company (OPC)','شركة الشخص الواحد'],own:[1,1],min:1000,
+   li:['Limited to the company\'s capital (owner\'s personal assets protected).','محدودة برأس مال الشركة (أموال المالك الشخصية محمية).'],
+   ow:['One owner (a person or a company).','مالك واحد (شخص أو شركة).'],
+   cap:['Minimum EGP 1,000 under the executive regulations, fully paid at incorporation.','حد أدنى 1,000 جنيه حسب اللائحة التنفيذية، ويتدفع بالكامل عند التأسيس.'],
+   mg:['A manager (the owner or someone appointed).','مدير (المالك أو حد بيعيّنه).'],
+   rs:['Reserves as set in the articles.','الاحتياطيات حسب نظام الشركة.'],
+   law:['Companies Law 159/1981, added by Law 4/2018','قانون الشركات 159 لسنة 1981، مضافة بالقانون 4 لسنة 2018'],fit:2},
+ sole:{i:'🧑‍💼',n:['Sole proprietorship','منشأة فردية'],own:[1,1],min:0,
+   li:['Unlimited: the owner\'s personal assets answer for the business debts.','غير محدودة: أموال المالك الشخصية مسؤولة عن ديون النشاط.'],
+   ow:['One natural person.','شخص طبيعي واحد.'],
+   cap:['No minimum capital.','مفيش حد أدنى لرأس المال.'],
+   mg:['The owner manages.','المالك بيدير بنفسه.'],
+   rs:['No legal reserve; owner\'s drawings reduce owner\'s equity.','مفيش احتياطي قانوني؛ والمسحوبات الشخصية بتقلّل حقوق المالك.'],
+   law:['Commercial Law 17/1999; Commercial Register','قانون التجارة 17 لسنة 1999؛ السجل التجاري'],fit:0},
+ gp:{i:'🤝',n:['General partnership','شركة تضامن'],own:[2,0],min:0,
+   li:['Unlimited and joint: every partner answers for all the firm\'s debts.','غير محدودة وبالتضامن: كل شريك مسؤول عن كل ديون الشركة.'],
+   ow:['At least 2 partners.','شريكين على الأقل.'],
+   cap:['No minimum capital.','مفيش حد أدنى لرأس المال.'],
+   mg:['The partners, or a managing partner.','الشركاء، أو شريك مدير.'],
+   rs:['Profit goes to partners\' current accounts per the partnership deed.','الأرباح بتروح لحسابات الشركاء الجارية حسب عقد الشركة.'],
+   law:['Commercial Law 17/1999; Commercial Register','قانون التجارة 17 لسنة 1999؛ السجل التجاري'],fit:0},
+ lp:{i:'⚖️',n:['Limited partnership','شركة توصية بسيطة'],own:[2,0],min:0,
+   li:['General partners: unlimited. Limited partners: up to their contribution.','الشركاء المتضامنين: غير محدودة. الشركاء الموصين: في حدود حصصهم.'],
+   ow:['At least one general and one limited partner.','شريك متضامن واحد وشريك موصي واحد على الأقل.'],
+   cap:['No minimum capital.','مفيش حد أدنى لرأس المال.'],
+   mg:['General partners only; limited partners do not manage.','الشركاء المتضامنين بس؛ الموصي ما بيديرش.'],
+   rs:['Profit goes to partners\' current accounts per the partnership deed.','الأرباح بتروح لحسابات الشركاء الجارية حسب عقد الشركة.'],
+   law:['Commercial Law 17/1999; Commercial Register','قانون التجارة 17 لسنة 1999؛ السجل التجاري'],fit:0}
+};
+var CSU_ACTS={trade:['🛒','Trading','تجاري'],mfg:['🏭','Manufacturing','صناعي'],svc:['🧑‍💻','Services','خدمي'],con:['🏗️','Construction','مقاولات']};
+var CSU_ACT_ACC={
+ trade:[['131000','Goods in Transit','Asset','Imported goods shipped but not yet received'],['415000','Sales Returns & Allowances','Revenue','Contra-revenue for returns and price allowances'],['535000','Selling & Distribution Expenses','Expense','Transport, commissions and marketing']],
+ mfg:[['132000','Raw Materials','Asset','Materials waiting for production'],['133000','Work in Progress','Asset','Production not yet finished'],['134000','Finished Goods','Asset','Finished production ready for sale'],['515000','Production Overheads','Expense','Factory overheads collected by cost centre'],['516000','Direct Labour','Expense','Wages of production workers']],
+ svc:[['125000','Unbilled Revenue (Contract Assets)','Asset','Work done but not yet invoiced'],['225000','Deferred Revenue (Contract Liabilities)','Liability','Customer payments for services not yet delivered'],['420000','Service Revenue','Revenue','Revenue from services'],['512000','Cost of Services','Expense','Direct costs of delivering services']],
+ con:[['126000','Retention Receivable','Asset','Amounts the client holds back until the defects period ends'],['127000','Contract Assets — Work Done Not Certified','Asset','Work performed ahead of certificates'],['226000','Contract Liabilities — Client Advances','Liability','Advances received from clients'],['227000','Retention Payable — Subcontractors','Liability','Amounts held back from subcontractors'],['430000','Contract Revenue','Revenue','Revenue from construction contracts'],['513000','Contract Costs','Expense','Project costs collected by project']]
+};
+var CSU_FX_ACC=[['111000','Bank — Foreign Currency Account','Asset','Bank balance held in foreign currency'],['450000','Foreign Exchange Gains','Revenue','Realised and unrealised FX gains (IAS 21)'],['545000','Foreign Exchange Losses','Expense','Realised and unrealised FX losses (IAS 21)']];
+function csuAr(){ return isArLang(); }
+function csuT(a,e){ return csuAr()?a:e; }
+function csuEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function csuFmt(n){ return (Math.round(+n||0)).toLocaleString('en-US'); }
+function csuLoad(){ var d=null; try{ d=JSON.parse(localStorage.getItem(CSU_KEY)||'null'); }catch(e){} if(!d||typeof d!=='object') d={}; d.step=d.step||1; d.partners=d.partners||[]; if(d.paidPct==null) d.paidPct=25; d.cur=d.cur||'EGP'; d.fye=d.fye||'12'; return d; }
+function csuSave(d){ try{ localStorage.setItem(CSU_KEY,JSON.stringify(d)); }catch(e){} }
+function csuOpen(){ try{ CO.tab='setup'; }catch(e){} if(typeof coOpen==='function') coOpen(); }
+function csuPartnerDefault(){ var n=''; try{ n=(localStorage.getItem('ayman-student-name')||'').trim(); }catch(e){} return /^student$/i.test(n)?'':n; }
+function csuSet(k,v){ var d=csuLoad(); d[k]=v; if(k==='form'){ var f=CSU_FORMS[v]; if(!d.partners.length) d.partners=[{n:csuPartnerDefault(),a:0,t:'g'}]; if(f.own[1]===1) d.partners=d.partners.slice(0,1); } d.applied=false; csuSave(d); csuRender(); }
+function csuGo(s){ var d=csuLoad(), err=''; for(var k=d.step;k<s&&!err;k++){ err=csuCheck(d,k); if(err&&k!==d.step){ d.step=k; csuSave(d); csuRender(); setTimeout(function(){ var m=document.getElementById('csuErr'); if(m) m.textContent='⚠️ '+err; },0); return; } } if(err){ var m=document.getElementById('csuErr'); if(m) m.textContent='⚠️ '+err; return; } d.step=Math.max(1,Math.min(CSU_STEPS,s)); csuSave(d); csuRender(); try{ document.getElementById('co-body').scrollIntoView({block:'start'}); }catch(e){} }
+function csuPartner(i,k,v){ var d=csuLoad(), p=d.partners[i]; if(!p) return; if(k==='a') v=Math.max(0,Math.round(+String(v).replace(/[^\d.]/g,'')||0)); if(k==='n') v=String(v).replace(/[<>]/g,'').slice(0,40); p[k]=v; d.applied=false; csuSave(d); csuRender(); }
+function csuAddPartner(){ var d=csuLoad(), f=CSU_FORMS[d.form]; if(!f||(f.own[1]&&d.partners.length>=f.own[1])) return; d.partners.push({n:'',a:0,t:d.form==='lp'&&!d.partners.some(function(p){ return p.t==='l'; })?'l':'g'}); csuSave(d); csuRender(); }
+function csuDelPartner(i){ var d=csuLoad(); if(d.partners.length<=1) return; d.partners.splice(i,1); csuSave(d); csuRender(); }
+function csuCap(d){ return d.partners.reduce(function(s,p){ return s+(+p.a||0); },0); }
+function csuPaid(d){ var c=csuCap(d); return d.form==='jsc'?Math.round(c*(d.paidPct/100)):c; }
+function csuCheck(d,step){ var f=CSU_FORMS[d.form];
+  if(step===1&&!f) return csuT('اختار شكل قانوني الأول.','Choose a legal form first.');
+  if(step===2){ var n=d.partners.length, cap=csuCap(d);
+    if(d.partners.some(function(p){ return !String(p.n||'').trim(); })) return csuT('اكتب اسم كل شريك.','Type a name for every owner.');
+    if(d.partners.some(function(p){ return !(+p.a>0); })) return csuT('كل شريك لازم يكون له مبلغ أكبر من صفر.','Every owner needs an amount above zero.');
+    if(n<f.own[0]) return csuT('العدد أقل من المطلوب لهذا الشكل: ','Too few owners for this form: ')+f.ow[csuAr()?1:0];
+    if(f.own[1]&&n>f.own[1]) return csuT('العدد أكبر من المسموح: ','Too many owners: ')+f.ow[csuAr()?1:0];
+    if(d.form==='lp'&&(!d.partners.some(function(p){ return p.t==='g'; })||!d.partners.some(function(p){ return p.t==='l'; }))) return csuT('التوصية البسيطة محتاجة شريك متضامن وشريك موصي على الأقل.','A limited partnership needs at least one general and one limited partner.');
+    if(f.min&&cap<f.min) return csuT('رأس المال أقل من الحد الأدنى: ','Capital is below the minimum: ')+csuFmt(f.min)+csuT(' جنيه',' EGP');
+    if(d.form==='jsc'&&(d.paidPct<10||d.paidPct>100)) return csuT('المدفوع عند الاكتتاب لازم يكون 10% على الأقل.','At least 10% must be paid on subscription.'); }
+  if(step===3&&!CSU_ACTS[d.act]) return csuT('اختار النشاط.','Choose the activity.');
+  if(step===4&&!(+d.sales>=0&&d.sales!==''&&d.sales!=null)) return csuT('اكتب المبيعات المتوقعة في السنة (ممكن صفر).','Type the expected annual sales (zero is fine).');
+  if(step===6&&d.bankAns!=='cfo_gm') return csuT('اختار الإجابة الصح عشان تكمّل.','Choose the right answer to continue.');
+  return ''; }
+function csuEquity(d){ var f=d.form, P=d.partners, A=[];
+  if(f==='jsc') A=[['310000','Issued Share Capital','Equity','Issued capital of the joint stock company'],['311000','Subscribed Capital Unpaid','Equity','Contra-equity: called but unpaid share capital'],['320000','Share Premium','Equity','Amounts received above nominal share value'],['330000','Legal Reserve','Equity','At least 5% of net profit until half of issued capital (Art. 40)'],['340000','Other Reserves','Equity','Reserves set by the general assembly'],['350000','Retained Earnings — Current Year','Equity','Current-year profit or loss pending closing'],['360000',"Previous Years' Earnings",'Equity','Accumulated prior-year profits or losses'],['370000','Dividends Declared','Equity','Distributions to shareholders; contra-equity'],['380000','Treasury Shares','Equity','Repurchased shares; contra-equity']];
+  else if(f==='llc') A=[['310000',"Partners' Capital (Quotas)",'Equity','Quotas paid in by the partners'],['330000','Reserves per Articles','Equity','Reserves set by the articles of association'],['350000','Retained Earnings — Current Year','Equity','Current-year profit or loss pending closing'],['360000',"Previous Years' Earnings",'Equity','Accumulated prior-year profits or losses'],['370000','Profit Distributions to Partners','Equity','Distributions to partners; contra-equity']];
+  else if(f==='opc') A=[['310000',"Company Capital (Owner)",'Equity','Capital paid in by the single owner'],['330000','Reserves per Articles','Equity','Reserves set by the articles'],['350000','Retained Earnings — Current Year','Equity','Current-year profit or loss pending closing'],['360000',"Previous Years' Earnings",'Equity','Accumulated prior-year profits or losses'],['370000','Distributions to Owner','Equity','Distributions to the owner; contra-equity']];
+  else if(f==='sole') A=[['310000',"Owner's Capital",'Equity','Capital the owner put into the business'],['315000',"Owner's Drawings",'Equity','Personal withdrawals by the owner; contra-equity'],['350000','Profit — Current Year','Equity','Current-year profit or loss, closed to owner\'s capital']];
+  else { P.forEach(function(p,i){ var tag=f==='lp'?(p.t==='l'?' (limited)':' (general)'):''; A.push(['3'+String(1+i)+'1000','Capital — '+(p.n||('Partner '+(i+1)))+tag,'Equity','Capital contributed by this partner']); A.push(['3'+String(1+i)+'2000','Current Account — '+(p.n||('Partner '+(i+1))),'Equity','Profit shares and drawings of this partner']); });
+    A.push(['390000','Profit & Loss Appropriation','Equity','Splits the year\'s profit between partners per the deed']); }
+  return A; }
+function csuNewCOA(d){ var base=(typeof companyCOA!=='undefined'?companyCOA:[]).filter(function(a){ return String(a.code).charAt(0)!=='3'; }).map(function(a){ return {code:a.code,name:a.name,type:a.type,purpose:a.purpose}; });
+  var add=csuEquity(d).concat(CSU_ACT_ACC[d.act]||[]).concat(d.cur!=='EGP'?CSU_FX_ACC:[]), added=[];
+  add.forEach(function(x){ var ex=base.filter(function(a){ return a.code===x[0]; })[0]; if(ex){ if(String(x[0]).charAt(0)==='3'){ ex.name=x[1]; ex.purpose=x[3]; } return; } base.push({code:x[0],name:x[1],type:x[2],purpose:x[3]}); added.push(x[0]); });
+  base.sort(function(a,b){ return String(a.code).localeCompare(String(b.code)); }); return {coa:base,added:added}; }
+function csuApply(){ var d=csuLoad(); if(csuCheck(d,2)||!CSU_ACTS[d.act]) return; try{ localStorage.setItem('ah-csu-coa-undo',JSON.stringify(companyCOA)); }catch(e){}
+  companyCOA=csuNewCOA(d).coa; try{ csSaveCOA(); }catch(e){} try{ companyProfile.activity=CSU_ACTS[d.act][1]+' — '+CSU_FORMS[d.form].n[0]; companyProfile.fiscalYear=d.fye==='6'?'July → June':'January → December'; csSaveProfile(); }catch(e){}
+  try{ coaRender(); }catch(e){} d.applied=true; d.done=d.done||Date.now(); csuSave(d); csuRender(); }
+function csuUndo(){ var u=null; try{ u=JSON.parse(localStorage.getItem('ah-csu-coa-undo')||'null'); }catch(e){} if(!Array.isArray(u)) return; companyCOA=u; try{ csSaveCOA(); coaRender(); }catch(e){} try{ localStorage.removeItem('ah-csu-coa-undo'); }catch(e){} var d=csuLoad(); d.applied=false; csuSave(d); csuRender(); }
+function csuEntry(d){ var cap=csuCap(d), paid=csuPaid(d), L=[], ar=csuAr();
+  L.push([csuT('البنك — حساب جاري','Bank — current account'),paid,0]);
+  if(d.form==='jsc'){ if(cap>paid) L.push([csuT('رأس مال مكتتب غير مدفوع','Subscribed capital unpaid'),cap-paid,0]); L.push([csuT('رأس المال المُصدر','Issued share capital'),0,cap]); }
+  else if(d.form==='llc') L.push([csuT('رأس المال (حصص الشركاء)',"Partners' capital (quotas)"),0,cap]);
+  else if(d.form==='opc') L.push([csuT('رأس مال الشركة','Company capital'),0,cap]);
+  else if(d.form==='sole') L.push([csuT('رأس مال المالك',"Owner's capital"),0,cap]);
+  else d.partners.forEach(function(p,i){ L.push([csuT('رأس مال الشريك — ','Capital — ')+(p.n||'#'+(i+1))+(d.form==='lp'?(p.t==='l'?csuT(' (موصي)',' (limited)'):csuT(' (متضامن)',' (general)')):''),0,+p.a||0]); });
+  return L; }
+function csuEntryHtml(d){ var L=csuEntry(d), dr=0, cr=0, h='<table class="csu-je"><thead><tr><th>'+csuT('الحساب','Account')+'</th><th>'+csuT('مدين','Debit')+'</th><th>'+csuT('دائن','Credit')+'</th></tr></thead><tbody>';
+  L.forEach(function(l){ dr+=l[1]; cr+=l[2]; h+='<tr><td>'+csuEsc(l[0])+'</td><td dir="ltr">'+(l[1]?csuFmt(l[1]):'')+'</td><td dir="ltr">'+(l[2]?csuFmt(l[2]):'')+'</td></tr>'; });
+  h+='</tbody><tfoot><tr><td>'+csuT('الإجمالي','Total')+'</td><td dir="ltr">'+csuFmt(dr)+'</td><td dir="ltr">'+csuFmt(cr)+'</td></tr></tfoot></table><p class="csu-chk '+(dr===cr?'ok':'no')+'">'+(dr===cr?'✓ '+csuT('المدين = الدائن','Debit = Credit'):'✗ '+csuT('القيد مش متوازن','Entry does not balance'))+'</p>'; return h; }
+function csuBsHtml(d){ var cap=csuCap(d), paid=csuPaid(d), unpaid=cap-paid;
+  var eq=d.form==='jsc'?[[csuT('رأس المال المُصدر','Issued share capital'),cap]].concat(unpaid?[[csuT('ناقص: رأس مال مكتتب غير مدفوع','Less: subscribed capital unpaid'),-unpaid]]:[]):(d.form==='gp'||d.form==='lp'?d.partners.map(function(p,i){ return [csuT('رأس مال ','Capital — ')+(p.n||'#'+(i+1)),+p.a||0]; }):[[d.form==='sole'?csuT('رأس مال المالك',"Owner's capital"):csuT('رأس المال','Capital'),cap]]);
+  var te=eq.reduce(function(s,x){ return s+x[1]; },0);
+  return '<div class="csu-bs"><div><b>'+csuT('الأصول','Assets')+'</b><p><span>'+csuT('نقدية بالبنك','Cash at bank')+'</span><span dir="ltr">'+csuFmt(paid)+'</span></p><p class="t"><span>'+csuT('إجمالي الأصول','Total assets')+'</span><span dir="ltr">'+csuFmt(paid)+'</span></p></div><div><b>'+csuT('حقوق الملكية','Equity')+'</b>'+eq.map(function(x){ return '<p><span>'+csuEsc(x[0])+'</span><span dir="ltr">'+(x[1]<0?'('+csuFmt(-x[1])+')':csuFmt(x[1]))+'</span></p>'; }).join('')+'<p class="t"><span>'+csuT('إجمالي حقوق الملكية','Total equity')+'</span><span dir="ltr">'+csuFmt(te)+'</span></p></div></div><p class="csu-chk '+(te===paid?'ok':'no')+'">'+(te===paid?'✓ '+csuT('الأصول = حقوق الملكية + الالتزامات','Assets = Equity + Liabilities'):'✗')+'</p>'; }
+function csuFxHtml(d){ if(d.cur==='EGP') return '';
+  var c=d.cur, s=c==='USD'?'$':'€', r1=c==='USD'?48:52, r2=c==='USD'?49.5:53.2, amt=10000, e1=amt*r1, e2=amt*r2, diff=e2-e1;
+  return '<div class="csu-note"><b>📘 '+csuT('درس صغير: فروق العملة (IAS 21)','Mini lesson: foreign exchange (IAS 21)')+'</b><p>'+csuT('الدفاتر بتتمسك بالجنيه (عملة التعامل الرئيسية للشركة في مصر)، وأي عملية بـ'+c+' بتتسجّل بسعر يوم العملية. مثال بأسعار توضيحية:','The books are kept in EGP (the functional currency in Egypt); every '+c+' transaction is recorded at the rate on its date. Example with illustrative rates:')+'</p><ol><li>'+csuT('اشترينا بضاعة بـ '+s+csuFmt(amt)+' على الحساب، والسعر '+r1+' ← المورد دائن بـ '+csuFmt(e1)+' جنيه.','Bought goods for '+s+csuFmt(amt)+' on credit at '+r1+' → supplier credited EGP '+csuFmt(e1)+'.')+'</li><li>'+csuT('دفعنا بعد شهر والسعر بقى '+r2+' ← دفعنا '+csuFmt(e2)+' جنيه.','Paid a month later at '+r2+' → paid EGP '+csuFmt(e2)+'.')+'</li><li>'+csuT('الفرق '+csuFmt(diff)+' جنيه: من ح/ الموردين '+csuFmt(e1)+' + من ح/ خسائر فروق العملة '+csuFmt(diff)+' إلى ح/ البنك '+csuFmt(e2)+'.','The EGP '+csuFmt(diff)+' difference: Dr Suppliers '+csuFmt(e1)+' + Dr FX losses '+csuFmt(diff)+', Cr Bank '+csuFmt(e2)+'.')+'</li></ol><p class="csu-small">'+csuT('الأسعار توضيحية للتعليم. لو المورد لسه ما اتدفعش في آخر الفترة، الرصيد بيتعاد تقييمه بسعر الإقفال.','Rates are illustrative. If the supplier is still unpaid at period end, the balance is retranslated at the closing rate.')+'</p></div>'; }
+function csuFormCard(k,sel){ var f=CSU_FORMS[k], ar=csuAr();
+  return '<button type="button" class="csu-form'+(sel?' on':'')+'" aria-pressed="'+sel+'" onclick="csuSet(\'form\',\''+k+'\')"><span class="csu-fi" aria-hidden="true">'+f.i+'</span><b>'+f.n[ar?1:0]+'</b><small>'+f.li[ar?1:0]+'</small></button>'; }
+function csuFormInfo(f){ var ar=csuAr(), x=ar?1:0;
+  return '<div class="csu-info"><h5>'+f.i+' '+f.n[x]+'</h5><dl><dt>'+csuT('المسؤولية','Liability')+'</dt><dd>'+f.li[x]+'</dd><dt>'+csuT('الملّاك','Owners')+'</dt><dd>'+f.ow[x]+'</dd><dt>'+csuT('رأس المال','Capital')+'</dt><dd>'+f.cap[x]+'</dd><dt>'+csuT('الإدارة','Management')+'</dt><dd>'+f.mg[x]+'</dd><dt>'+csuT('الاحتياطيات والأرباح','Reserves and profit')+'</dt><dd>'+f.rs[x]+'</dd><dt>'+csuT('القانون','Law')+'</dt><dd>'+f.law[x]+'</dd></dl>'+(f.fit===1?'':'<p class="csu-warn">ℹ️ '+(f.fit===2?csuT('تمارين الموقع مبنية على شركة متوسطة فيها مجلس إدارة ومدير عام ومدير مالي. شركة الشخص الواحد ممكن تكون كده، بس غالباً أصغر.','The site\'s exercises assume a mid-size company with a board, a GM and a CFO. A one-person company can work that way, but is usually smaller.'):csuT('تمارين الموقع مبنية على شركة مساهمة أو ذات مسؤولية محدودة فيها مجلس إدارة ومدير عام ومدير مالي. الشكل ده هتتعلم منه هنا الفرق في التأسيس وحقوق الملكية، لكن باقي الموقع هيفضل بنفس الهيكل.','The site\'s exercises assume a joint stock or limited liability company with a board, a GM and a CFO. You will learn this form\'s setup and equity here, but the rest of the site keeps that structure.'))+'</p>')+'</div>'; }
+function csuStepHtml(d){ var ar=csuAr(), x=ar?1:0, f=CSU_FORMS[d.form], h='';
+  if(d.step===1){ h+='<h4>'+csuT('1. اختار الشكل القانوني','1. Choose the legal form')+'</h4><p class="csu-lead">'+csuT('الشكل القانوني بيحدد مين مسؤول عن الديون، وأقل رأس مال، ومين بيدير، وشكل حقوق الملكية في الدفاتر.','The legal form decides who answers for debts, the minimum capital, who manages, and how equity looks in the books.')+'</p><div class="csu-forms">'+Object.keys(CSU_FORMS).map(function(k){ return csuFormCard(k,d.form===k); }).join('')+'</div>'+(f?csuFormInfo(f):''); }
+  else if(d.step===2){ var cap=csuCap(d), lpT=d.form==='lp';
+    h+='<h4>'+csuT('2. الشركاء ورأس المال','2. Owners and capital')+'</h4><p class="csu-lead">'+f.ow[x]+' '+f.cap[x]+'</p><div class="csu-partners">';
+    d.partners.forEach(function(p,i){ h+='<div class="csu-p"><input class="csu-in" aria-label="'+csuT('اسم الشريك','Owner name')+' '+(i+1)+'" placeholder="'+csuT('الاسم','Name')+'" value="'+csuEsc(p.n)+'" onchange="csuPartner('+i+',\'n\',this.value)"><input class="csu-in csu-num" inputmode="numeric" dir="ltr" aria-label="'+csuT('المبلغ بالجنيه','Amount in EGP')+' '+(i+1)+'" placeholder="0" value="'+(p.a?csuFmt(p.a):'')+'" onchange="csuPartner('+i+',\'a\',this.value)">'+(lpT?'<select class="csu-in" aria-label="'+csuT('نوع الشريك','Partner type')+'" onchange="csuPartner('+i+',\'t\',this.value)"><option value="g"'+(p.t==='g'?' selected':'')+'>'+csuT('متضامن','General')+'</option><option value="l"'+(p.t==='l'?' selected':'')+'>'+csuT('موصي','Limited')+'</option></select>':'')+(d.partners.length>1?'<button type="button" class="btn csu-x" aria-label="'+csuT('احذف','Remove')+'" onclick="csuDelPartner('+i+')">✕</button>':'')+'</div>'; });
+    h+='</div>'+((!f.own[1]||d.partners.length<f.own[1])?'<button type="button" class="btn" onclick="csuAddPartner()">＋ '+csuT('ضيف شريك','Add owner')+'</button>':'');
+    if(d.form==='jsc') h+='<label class="csu-lab">'+csuT('نسبة المدفوع عند الاكتتاب','Paid on subscription')+' <select class="csu-in" onchange="csuSet(\'paidPct\',+this.value)">'+[10,25,50,100].map(function(v){ return '<option value="'+v+'"'+(d.paidPct===v?' selected':'')+'>'+v+'%</option>'; }).join('')+'</select></label>';
+    h+='<p class="csu-total">'+csuT('رأس المال: ','Capital: ')+'<b dir="ltr">'+csuFmt(cap)+'</b> '+csuT('جنيه','EGP')+(d.form==='jsc'?' · '+csuT('المدفوع: ','Paid: ')+'<b dir="ltr">'+csuFmt(csuPaid(d))+'</b>':'')+'</p>';
+    if(!csuCheck(d,2)) h+='<h5>'+csuT('قيد التأسيس','Opening entry')+'</h5>'+csuEntryHtml(d); }
+  else if(d.step===3){ h+='<h4>'+csuT('3. النشاط','3. Activity')+'</h4><p class="csu-lead">'+csuT('النشاط بيحدد الحسابات اللي هتتضاف لدليل الحسابات.','The activity decides which accounts are added to the chart of accounts.')+'</p><div class="csu-forms">'+Object.keys(CSU_ACTS).map(function(k){ var a=CSU_ACTS[k]; return '<button type="button" class="csu-form'+(d.act===k?' on':'')+'" aria-pressed="'+(d.act===k)+'" onclick="csuSet(\'act\',\''+k+'\')"><span class="csu-fi" aria-hidden="true">'+a[0]+'</span><b>'+a[ar?2:1]+'</b></button>'; }).join('')+'</div>';
+    if(d.act) h+='<div class="csu-info"><h5>'+csuT('الحسابات اللي هتتضاف','Accounts to be added')+'</h5><ul class="csu-acc">'+CSU_ACT_ACC[d.act].map(function(a){ return '<li><code dir="ltr">'+a[0]+'</code> '+csuEsc(a[1])+' <small>('+csuEsc(a[3])+')</small></li>'; }).join('')+'</ul></div>'; }
+  else if(d.step===4){ var s=+d.sales||0, must=s>500000||d.importer;
+    h+='<h4>'+csuT('4. التسجيل الضريبي','4. Tax registration')+'</h4><ul class="csu-list"><li>🪪 '+csuT('البطاقة الضريبية: لازمة لأي نشاط قبل ما يبدأ.','Tax card: required for every business before it starts.')+'</li><li>🧾 '+csuT('الفاتورة الإلكترونية: مبيعات الشركات (B2B) بتطلع إلكتروني حسب إعداد الشركة في الموقع.','E-invoicing: B2B sales are issued electronically, as in the site\'s company setup.')+'</li></ul>';
+    h+='<label class="csu-lab">'+csuT('المبيعات المتوقعة في السنة (جنيه)','Expected annual sales (EGP)')+' <input class="csu-in csu-num" inputmode="numeric" dir="ltr" value="'+(d.sales!=null&&d.sales!==''?csuFmt(d.sales):'')+'" onchange="csuSet(\'sales\',Math.max(0,Math.round(+this.value.replace(/[^\\d.]/g,\'\')||0)))"></label><label class="csu-chkl"><input type="checkbox"'+(d.importer?' checked':'')+' onchange="csuSet(\'importer\',this.checked)"> '+csuT('الشركة هتستورد سلع خاضعة للضريبة','The company will import taxable goods')+'</label>';
+    if(d.sales!=null&&d.sales!=='') h+='<div class="csu-res '+(must?'must':'opt')+'">'+(must?'✅ '+csuT('التسجيل في ضريبة القيمة المضافة إجباري','VAT registration is mandatory')+': '+(d.importer?csuT('المستورد للسلع الخاضعة بيتسجّل من أول النشاط مهما كان حجم مبيعاته.','importers of taxable goods register from the start, whatever their sales.'):csuT('المبيعات المتوقعة فوق 500,000 جنيه في 12 شهر، والتسجيل خلال 30 يوم من الوصول للحد.','expected sales exceed EGP 500,000 over 12 months; register within 30 days of reaching the threshold.')):'ℹ️ '+csuT('تحت حد التسجيل الإجباري (500,000 جنيه في 12 شهر). التسجيل الاختياري ممكن بشروط. راقب المبيعات: أول ما توصل للحد، سجّل خلال 30 يوم.','Below the mandatory threshold (EGP 500,000 over 12 months). Voluntary registration is possible under conditions. Watch sales: once you reach the threshold, register within 30 days.'))+'</div>'; }
+  else if(d.step===5){ h+='<h4>'+csuT('5. العملة والسنة المالية','5. Currency and financial year')+'</h4><p class="csu-lead">'+csuT('الدفاتر بتتمسك بالجنيه المصري. اختار عملة التعامل الأساسية مع العملاء والموردين:','The books are kept in Egyptian pounds. Choose the main trading currency with customers and suppliers:')+'</p><div class="csu-seg" role="radiogroup">'+[['EGP','🇪🇬',csuT('جنيه مصري','Egyptian pound')],['USD','🇺🇸',csuT('دولار (استيراد/تصدير)','US dollar (import/export)')],['EUR','🇪🇺',csuT('يورو (استيراد/تصدير)','Euro (import/export)')]].map(function(c){ return '<button type="button" role="radio" aria-checked="'+(d.cur===c[0])+'" class="csu-segb'+(d.cur===c[0]?' on':'')+'" onclick="csuSet(\'cur\',\''+c[0]+'\')">'+c[1]+' '+c[2]+'</button>'; }).join('')+'</div>'+csuFxHtml(d);
+    h+='<p class="csu-lead">'+csuT('نهاية السنة المالية:','Financial year end:')+'</p><div class="csu-seg" role="radiogroup">'+[['12',csuT('31 ديسمبر','31 December')],['6',csuT('30 يونيو','30 June')]].map(function(c){ return '<button type="button" role="radio" aria-checked="'+(d.fye===c[0])+'" class="csu-segb'+(d.fye===c[0]?' on':'')+'" onclick="csuSet(\'fye\',\''+c[0]+'\')">'+c[1]+'</button>'; }).join('')+'</div>'; }
+  else if(d.step===6){ var opts=[['tr',csuT('محاسب الخزينة','The treasury accountant')],['cfo',csuT('المدير المالي التنفيذي لوحده','The CFO alone')],['cfo_gm',csuT('المدير المالي التنفيذي والمدير العام مع بعض','The CFO and the GM jointly')],['any',csuT('أي مفوّض بالتوقيع','Any authorised signatory')]];
+    h+='<h4>'+csuT('6. فتح الحساب البنكي','6. Opening the bank account')+'</h4><p class="csu-lead">'+(d.form==='jsc'||d.form==='opc'?csuT('رأس المال النقدي بيتودع في البنك والبنك بيدي شهادة إيداع بتتقدّم مع أوراق التأسيس. ','Cash capital is deposited in a bank, which issues a deposit certificate filed with the incorporation papers. '):'')+csuT('سؤال من مصفوفة الصلاحيات في الموقع: مين يوافق على فتح حساب بنكي جديد؟','A question from the site\'s authority matrix: who approves opening a new bank account?')+'</p><div class="csu-opts">'+opts.map(function(o){ var on=d.bankAns===o[0], cls='csu-opt'+(on?(o[0]==='cfo_gm'?' right':' wrong'):''); return '<button type="button" class="'+cls+'" aria-pressed="'+on+'" onclick="csuSet(\'bankAns\',\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div>';
+    if(d.bankAns) h+='<p class="csu-fb '+(d.bankAns==='cfo_gm'?'ok':'no')+'">'+(d.bankAns==='cfo_gm'?'✅ '+csuT('صح: حسب مصفوفة الصلاحيات، فتح أو قفل حساب بنكي محتاج موافقة المدير المالي التنفيذي والمدير العام مع بعض.','Right: under the authority matrix, opening or closing a bank account needs the CFO and the GM jointly.'):'❌ '+csuT('مش ده. فتح الحساب قرار حساس، وفيه خطر احتيال، فالمصفوفة بتطلب موافقة اتنين مع بعض. جرّب تاني.','Not that one. Opening an account is sensitive and carries fraud risk, so the matrix requires two approvers jointly. Try again.'))+'</p>'; }
+  else if(d.step===7){ var nc=csuNewCOA(d);
+    h+='<h4>'+csuT('7. ملف التأسيس','7. Setup file')+'</h4><div class="csu-file" id="csuFile"><div class="csu-fh"><b>'+csuEsc((window.COMP&&COMP.name)||'')+'</b><span>'+f.n[x]+' · '+CSU_ACTS[d.act][ar?2:1]+'</span></div><dl class="csu-sum"><dt>'+csuT('الملّاك','Owners')+'</dt><dd>'+d.partners.map(function(p){ return csuEsc(p.n)+' ('+csuFmt(p.a)+')'+(d.form==='lp'?(p.t==='l'?csuT(' موصي',' limited'):csuT(' متضامن',' general')):''); }).join('، ')+'</dd><dt>'+csuT('رأس المال','Capital')+'</dt><dd><span dir="ltr">'+csuFmt(csuCap(d))+'</span> '+csuT('جنيه','EGP')+(d.form==='jsc'?' · '+csuT('مدفوع ','paid ')+'<span dir="ltr">'+d.paidPct+'%</span>':'')+'</dd><dt>'+csuT('ضريبة القيمة المضافة','VAT')+'</dt><dd>'+((+d.sales>500000||d.importer)?csuT('تسجيل إجباري','Mandatory registration'):csuT('تحت الحد الإجباري','Below the mandatory threshold'))+'</dd><dt>'+csuT('عملة التعامل','Trading currency')+'</dt><dd>'+d.cur+(d.cur!=='EGP'?csuT(' (الدفاتر بالجنيه)',' (books in EGP)'):'')+'</dd><dt>'+csuT('نهاية السنة المالية','Year end')+'</dt><dd>'+(d.fye==='6'?csuT('30 يونيو','30 June'):csuT('31 ديسمبر','31 December'))+'</dd><dt>'+csuT('الحساب البنكي','Bank account')+'</dt><dd>'+csuT('بموافقة المدير المالي التنفيذي والمدير العام','Approved by the CFO and the GM jointly')+'</dd></dl>';
+    h+='<h5>'+csuT('قيد التأسيس','Opening entry')+'</h5>'+csuEntryHtml(d)+'<h5>'+csuT('الميزانية الافتتاحية','Opening balance sheet')+'</h5>'+csuBsHtml(d)+'</div>';
+    h+='<h5>'+csuT('التغييرات في دليل الحسابات','Changes to the chart of accounts')+'</h5><ul class="csu-acc">'+csuEquity(d).map(function(a){ return '<li><code dir="ltr">'+a[0]+'</code> '+csuEsc(a[1])+' <small>'+csuT('(حقوق ملكية)','(equity)')+'</small></li>'; }).join('')+nc.added.filter(function(c){ return c.charAt(0)!=='3'; }).map(function(c){ var a=nc.coa.filter(function(z){ return z.code===c; })[0]; return '<li><code dir="ltr">'+c+'</code> '+csuEsc(a.name)+' <small>'+csuT('(جديد)','(new)')+'</small></li>'; }).join('')+'</ul><p class="csu-small">'+csuT('حسابات حقوق الملكية القديمة (اللي كودها بيبدأ بـ 3) هتتبدل بحسابات الشكل القانوني اللي اخترته. باقي حساباتك هتفضل زي ما هي، وتقدر ترجّع الدليل القديم.','Existing equity accounts (codes starting with 3) are replaced by those of your legal form. Your other accounts stay as they are, and you can restore the old chart.')+'</p>';
+    h+='<div class="csu-actions">'+(d.applied?'<span class="csu-fb ok">✅ '+csuT('اتطبّق على دليل الحسابات.','Applied to the chart of accounts.')+'</span><button type="button" class="btn" onclick="showPanel(\'coa\')">📒 '+csuT('افتح دليل الحسابات','Open the chart of accounts')+'</button><button type="button" class="btn" onclick="csuUndo()">↩ '+csuT('رجّع الدليل القديم','Restore the old chart')+'</button>':'<button type="button" class="btn btn-primary" onclick="csuApply()">✅ '+csuT('طبّق على دليل الحسابات','Apply to the chart of accounts')+'</button>')+'</div>'; }
+  return h; }
+function csuHtml(){ var d=csuLoad(), ar=csuAr();
+  var names=[csuT('الشكل','Form'),csuT('الملّاك','Owners'),csuT('النشاط','Activity'),csuT('الضرائب','Tax'),csuT('العملة','Currency'),csuT('البنك','Bank'),csuT('الملف','File')];
+  var h='<div class="csu"><div class="co-card"><strong class="co-h">🏗️ '+csuT('أسّس شركتك من الأول للآخر','Set up your company from A to Z')+'</strong><p>'+csuT('7 خطوات، وكل قرار ليه أثر محاسبي: قيد التأسيس، والميزانية الافتتاحية، ودليل الحسابات.','Seven steps, each with an accounting effect: the opening entry, the opening balance sheet and the chart of accounts.')+'</p><ol class="csu-steps">'+names.map(function(n,i){ var s=i+1, cls=s===d.step?'cur':(s<d.step?'done':''); return '<li class="'+cls+'"><button type="button" onclick="csuGo('+s+')" '+(s===d.step?'aria-current="step"':'')+'><span>'+(s<d.step?'✓':s)+'</span>'+n+'</button></li>'; }).join('')+'</ol></div><div class="co-card csu-body">'+csuStepHtml(d)+'<p id="csuErr" class="csu-err" aria-live="polite"></p><div class="csu-nav">'+(d.step>1?'<button type="button" class="btn" onclick="csuGo('+(d.step-1)+')">'+(ar?'→ ':'← ')+csuT('السابق','Back')+'</button>':'<span></span>')+(d.step<CSU_STEPS?'<button type="button" class="btn btn-primary" onclick="csuGo('+(d.step+1)+')">'+csuT('التالي','Next')+(ar?' ←':' →')+'</button>':'')+'</div></div><p class="csu-small">'+csuT('ملخص تعليمي حسب مراجعة ديسمبر 2026 لقانون الشركات 159 لسنة 1981 وتعديلاته (القانون 4 لسنة 2018) وقانون القيمة المضافة 67 لسنة 2016، ومش استشارة قانونية. راجع الهيئة العامة للاستثمار قبل التأسيس الفعلي.','Teaching summary as reviewed in December 2026 (Companies Law 159/1981 as amended by Law 4/2018; VAT Law 67/2016); not legal advice. Check with GAFI before a real incorporation.')+'</p></div>';
+  return h; }
+function csuRender(){ try{ if(CO.tab==='setup') coRender(); }catch(e){} }
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
    SX_ON=false removes it (nothing else changes). Teaching data below is illustrative, not taken from any real contract. */
@@ -36783,6 +36939,65 @@ body.dark-mode .rt-main{color:#0b0f14}
 .fu-from small{display:block;font-size:12.5px;line-height:17px;color:var(--ink)}
 .fu-msg{margin-top:12px}
 .fu-inline .rt-list{margin-top:6px}
+.csu-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.csu-steps button{display:flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;border:1.5px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;min-height:36px}
+.csu-steps button span{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;border:1px solid var(--line-strong)}
+.csu-steps .cur button{border-color:var(--brand);background:var(--brand);color:#fff}.csu-steps .cur button span{border-color:#fff}
+.csu-steps .done button span{background:var(--success,#1e7a4c);border-color:var(--success,#1e7a4c);color:#fff}
+.csu-body h4{margin:0 0 6px;font-size:17px;color:var(--ink)}.csu-body h5{margin:14px 0 6px;font-size:14px;color:var(--ink)}
+.csu-lead{font-size:13.5px;line-height:1.7;color:var(--muted);margin:0 0 10px}
+.csu-forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:0 0 10px}
+.csu-form{display:flex;flex-direction:column;gap:4px;text-align:start;font:inherit;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:44px}
+.csu-form:hover{border-color:var(--brand)}.csu-form.on{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent);background:#eaf1f8}
+body.dark-mode .csu-form.on{background:#1d2b3a}
+.csu-fi{font-size:22px}.csu-form b{font-size:14px}.csu-form small{font-size:12px;color:var(--muted);line-height:1.5}
+.csu-info{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);margin:6px 0}
+.csu-info h5{margin:0 0 8px}.csu-info dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;margin:0;font-size:13.5px;line-height:1.6}
+.csu-info dt{font-weight:700;color:var(--ink)}.csu-info dd{margin:0;color:var(--ink)}
+@media (max-width:600px){.csu-info dl{grid-template-columns:1fr}.csu-info dd{margin-bottom:6px}}
+.csu-warn{margin:10px 0 0;font-size:13px;line-height:1.7;background:var(--warning-soft,#fff6df);border-radius:10px;padding:8px 10px;color:var(--ink)}
+body.dark-mode .csu-warn{background:#3a3218}
+.csu-partners{display:flex;flex-direction:column;gap:8px;margin:0 0 8px}
+.csu-p{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.csu-in{font:inherit;font-size:15px;padding:9px 11px;border-radius:10px;border:1.5px solid var(--line-strong);background:var(--paper);color:var(--ink);min-height:42px}
+.csu-p .csu-in:first-child{flex:2;min-width:150px}.csu-num{width:150px;max-width:100%}
+.csu-x{min-width:42px;min-height:42px}
+.csu-lab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;font-weight:700;margin:10px 0}
+.csu-chkl{display:flex;gap:8px;align-items:center;font-size:13.5px;margin:0 0 10px}
+.csu-total{font-size:14px;margin:10px 0}
+.csu-je{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--paper)}
+.csu-je th,.csu-je td{border:1px solid var(--line);padding:7px 9px;text-align:start}.csu-je td:not(:first-child),.csu-je th:not(:first-child){text-align:end;width:28%}
+.csu-je thead th,.csu-je tfoot td{font-weight:800;background:var(--card)}
+.csu-chk{font-size:13px;font-weight:700;margin:6px 0}.csu-chk.ok{color:var(--success,#1e7a4c)}.csu-chk.no{color:#b03a2e}
+body.dark-mode .csu-chk.ok{color:#6fd3a0}
+.csu-bs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.csu-bs>div{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper)}
+.csu-bs p{display:flex;justify-content:space-between;gap:8px;margin:4px 0;font-size:13.5px}.csu-bs p.t{border-top:1px solid var(--line);padding-top:6px;font-weight:800}
+@media (max-width:600px){.csu-bs{grid-template-columns:1fr}}
+.csu-acc{margin:0;padding-inline-start:18px;font-size:13.5px;line-height:1.9}.csu-acc small{color:var(--muted)}
+.csu-list{margin:0 0 10px;padding-inline-start:18px;font-size:13.5px;line-height:1.8}
+.csu-res{border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.7}.csu-res.must{background:var(--success-soft,#eaf6ef);border:1px solid var(--success,#1e7a4c)}.csu-res.opt{background:var(--warning-soft,#fff6df);border:1px solid var(--warning,#b7791f)}
+body.dark-mode .csu-res.must{background:#173a2a}body.dark-mode .csu-res.opt{background:#3a3218}
+.csu-seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.csu-segb{font:inherit;font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line-strong);background:var(--paper);color:var(--ink);cursor:pointer;min-height:40px}
+.csu-segb.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.csu-note{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);margin:0 0 12px;font-size:13.5px;line-height:1.7}
+.csu-note p{margin:6px 0}.csu-note ol{margin:6px 0;padding-inline-start:20px}
+.csu-opts{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
+.csu-opt{text-align:start;font:inherit;font-size:13.5px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-height:42px}
+.csu-opt.right{border-color:var(--success,#1e7a4c);background:var(--success-soft,#eaf6ef)}.csu-opt.wrong{border-color:#c0392b;background:#fbeaea}
+body.dark-mode .csu-opt.right{background:#173a2a;color:#e3f6ec}body.dark-mode .csu-opt.wrong{background:#3a2022;color:#f6e3e3}
+.csu-fb{font-size:13.5px;line-height:1.7;margin:4px 0}.csu-fb.ok{color:var(--success,#1e7a4c)}.csu-fb.no{color:#b03a2e}
+body.dark-mode .csu-fb.ok{color:#6fd3a0}body.dark-mode .csu-fb.no{color:#ff9b8f}
+.csu-file{border:2px solid var(--line-strong);border-radius:12px;padding:14px;background:var(--card)}
+.csu-fh{display:flex;flex-direction:column;gap:2px;margin:0 0 10px}.csu-fh b{font-size:17px}.csu-fh span{font-size:13px;color:var(--muted)}
+.csu-sum{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:13.5px}.csu-sum dt{font-weight:700}.csu-sum dd{margin:0}
+@media (max-width:600px){.csu-sum{grid-template-columns:1fr}.csu-sum dd{margin-bottom:6px}}
+.csu-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+.csu-nav{display:flex;justify-content:space-between;gap:8px;margin:14px 0 0}
+.csu-err{color:#b03a2e;font-size:13.5px;font-weight:700;min-height:1em;margin:10px 0 0}
+body.dark-mode .csu-err{color:#ff9b8f}
+.csu-small{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+
 .lp-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
 .lp-sum{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px}
 .lp-stat{display:flex;flex-direction:column;min-width:110px}.lp-stat b{font-size:20px;color:var(--ink)}.lp-stat span{font-size:12.5px;color:var(--muted)}
