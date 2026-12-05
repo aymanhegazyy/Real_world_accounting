@@ -23880,7 +23880,7 @@ function wkSave(d){ try{ localStorage.setItem(WK_KEY,JSON.stringify(d)); }catch(
 function wkCo(){ var d=csuLoad(), e=csuEff(), ok=!!(d.form&&!csuCheck(d,1)&&!csuCheck(d,2)&&CSU_ACTS[d.act]);
   var c={ok:ok,d:d,vat:e.vat,cur:e.cur,form:d.form,act:d.act==='mix'?'trade':d.act,actRaw:d.act,paid:ok?csuPaid(d):0,cap:ok?csuCap(d):0,name:(window.COMP&&COMP.name)||''};
   c.key=[c.form,c.paid,c.cap,c.act,c.vat?1:0,c.cur,(d.partners||[]).map(function(p){ return p.n+':'+p.a+':'+p.t; }).join('|')].join('/'); return c; }
-function wkDates(c){ var y=new Date().getFullYear()+1, m=c.d.fye==='6'?6:0, d=new Date(y,m,1); while(d.getDay()!==0) d.setDate(d.getDate()+1); var out=[]; for(var i=0;i<5;i++){ var x=new Date(d); x.setDate(d.getDate()+i); out.push(x); } return out; }
+function wkDates(c){ var ws=wkLoad().wstart, d; if(ws){ var q=ws.split('-'); d=new Date(+q[0],+q[1]-1,+q[2]); } else { var t=new Date(); d=new Date(t.getFullYear(),t.getMonth(),t.getDate()); while(d.getDay()!==0) d.setDate(d.getDate()+1); } var out=[]; for(var i=0;i<5;i++){ var x=new Date(d); x.setDate(d.getDate()+i); out.push(x); } return out; }
 function wkDate(c,i){ var x=wkDates(c)[i]; return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)+'-'+('0'+x.getDate()).slice(-2); }
 function wkDayName(i){ return [wkT('الأحد','Sunday'),wkT('الاتنين','Monday'),wkT('التلات','Tuesday'),wkT('الأربع','Wednesday'),wkT('الخميس','Thursday')][i]; }
 function wkOpening(c){ var L=[['112000',c.paid,0]];
@@ -24093,7 +24093,7 @@ function wkMatchHtml(c,d){ var ar=wkAr(), x=ar?1:0, done=WK_MATCH.filter(functio
     h+='</div>'; }); return h; }
 /* ---- page ---- */
 function wkOpen(tab){ if(tab) WK.tab=tab; wkRender(); try{ showPanel('learn-week'); window.scrollTo(0,0); }catch(e){} }
-function wkStart(){ var c=wkCo(); if(!c.ok||c.paid<WK_MIN) return; var X=wkAll(c), d=wkLoad(); d.key=c.key; d.started=Date.now(); d.added=wkEnsure(c,X); d.posted={}; d.tries={}; d.sheet={}; d.sheetChecked=false; d.recon=false; d.done=false; wkSave(d); WK.rows={}; WK.msg={}; WK.sel=X.T[0].id; wkRender(); }
+function wkStart(){ var c=wkCo(); if(!c.ok||c.paid<WK_MIN) return; var X=wkAll(c), d=wkLoad(); d.key=c.key; d.started=Date.now(); var t0=new Date(), s0=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()); while(s0.getDay()!==0) s0.setDate(s0.getDate()+1); d.wstart=s0.getFullYear()+'-'+(s0.getMonth()+1)+'-'+s0.getDate(); d.added=wkEnsure(c,X); d.posted={}; d.tries={}; d.sheet={}; d.sheetChecked=false; d.recon=false; d.done=false; wkSave(d); WK.rows={}; WK.msg={}; WK.sel=X.T[0].id; wkRender(); }
 function wkReady(){ var d=csuLoad(); if(d.form) return; d.form='jsc'; d.partners=[{n:csuPartnerDefault()||'Founder 1',a:200000,t:'g'},{n:'Founder 2',a:200000,t:'g'},{n:'Founder 3',a:100000,t:'g'}]; d.paidPct=100; d.act='trade'; d.sales=2000000; d.bankAns='cfo_gm'; d.pol={inv:'wa',lock:'lock',mj:'mc',cap:'set',fx:'cbe'}; d.step=8; csuSave(d); try{ csuRender(); }catch(e){} wkRender(); }
 function wkRender(){ var box=document.getElementById('wk-body'); if(!box) return; var c=wkCo(), d=wkLoad(), ar=wkAr(), x=ar?1:0;
   var tabs=[['week','📅',wkT('الأسبوع','The week')],['books','📒',wkT('الدفاتر','The books')],['match','🔍',wkT('تمارين المطابقة','Matching exercises')]];
@@ -24101,7 +24101,7 @@ function wkRender(){ var box=document.getElementById('wk-body'); if(!box) return
   if(WK.tab==='match'){ box.innerHTML=h+wkMatchHtml(c,d); return; }
   if(!c.ok){ box.innerHTML=h+'<div class="wk-card"><p>🏗️ '+wkT('الأسبوع بيشتغل على الشركة اللي بتأسسها في «أسّس شركتك». أسّس شركتك الأول، أو ابدأ بشركة جاهزة (شركة مساهمة تجارية، رأس مال 500,000 جنيه).','The week runs on the company you set up in “Set up your company”. Set it up first, or start with a ready-made company (a trading joint stock company with EGP 500,000 capital).')+'</p><div class="wk-actions"><button type="button" class="btn btn-primary" data-wk="setup">🏗️ '+wkT('أسّس شركتك','Set up your company')+'</button><button type="button" class="btn" data-wk="ready">⚡ '+wkT('ابدأ بشركة جاهزة','Use a ready-made company')+'</button></div></div>'; return; }
   if(c.paid<WK_MIN){ box.innerHTML=h+'<div class="wk-card"><p>⚠️ '+wkT('رأس المال المدفوع ('+wkF(c.paid)+' جنيه) صغير على إن الشركة تشتغل أسبوع. زوّده في «أسّس شركتك» لـ '+wkF(WK_MIN)+' جنيه على الأقل.','The paid-in capital (EGP '+wkF(c.paid)+') is too small to run a week. Raise it to at least EGP '+wkF(WK_MIN)+' in “Set up your company”.')+'</p><button type="button" class="btn btn-primary" data-wk="setup">🏗️ '+wkT('أسّس شركتك','Set up your company')+'</button></div>'; return; }
-  var X=wkAll(c), f=CSU_FORMS[c.form], co='<div class="wk-co"><b>'+wkEsc(c.name)+'</b><span>'+f.i+' '+f.n[x]+' · '+CSU_ACTS[c.actRaw][0]+' '+CSU_ACTS[c.actRaw][x?2:1]+' · '+(c.vat?wkT('مسجّلة في القيمة المضافة','VAT registered'):wkT('مش مسجّلة في القيمة المضافة','not VAT registered'))+' · '+c.cur+'</span><span>'+wkT('رصيد البنك الافتتاحي','Opening bank balance')+': <b dir="ltr">'+wkF(c.paid)+'</b></span></div>';
+  var X=wkAll(c), f=CSU_FORMS[c.form], ds0=wkDates(c), co='<p class="wk-calnote">📅 '+wkT('ده <b>شغلك العملي</b>: إنت المحاسب وبتسجّل بنفسك. أيام الأسبوع ده (','This is your <b>hands-on work</b>: you are the accountant and you post the entries. This week\'s days (')+'<bdi dir="ltr">'+wkDate(c,0)+' → '+wkDate(c,4)+'</bdi>'+wkT(') ظاهرة كمان في ',') also show in ')+'<button type="button" class="wk-linkbtn" data-wk="tocal">📆 '+wkT('التقويم','the calendar')+'</button>'+wkT(' جنب مواعيد الإدارة المالية.',' next to the finance team\'s schedule.')+'</p><div class="wk-co"><b>'+wkEsc(c.name)+'</b><span>'+f.i+' '+f.n[x]+' · '+CSU_ACTS[c.actRaw][0]+' '+CSU_ACTS[c.actRaw][x?2:1]+' · '+(c.vat?wkT('مسجّلة في القيمة المضافة','VAT registered'):wkT('مش مسجّلة في القيمة المضافة','not VAT registered'))+' · '+c.cur+'</span><span>'+wkT('رصيد البنك الافتتاحي','Opening bank balance')+': <b dir="ltr">'+wkF(c.paid)+'</b></span></div>';
   if(!d.started){ box.innerHTML=h+co+'<div class="wk-card"><p>📅 '+wkT('هتشتغل محاسب الشركة دي 5 أيام عمل (الأحد للخميس). كل يوم فيه عمليات حقيقية بمستنداتها، وإنت بتسجّل القيود بنفسك من دليل الحسابات. آخر الأسبوع: تسوية بنكية في شيت، وقيود تسوية، وميزان مراجعة، وقوائم مالية من قيودك إنت.','You will be this company\'s accountant for 5 working days (Sunday to Thursday). Each day brings real transactions with their documents, and you post the entries yourself from the chart of accounts. At the end of the week: a bank reconciliation in a sheet, adjusting entries, a trial balance and financial statements built from your own entries.')+'</p><p class="wk-small">'+wkT('هنضيف لدليل حساباتك الحسابات التفصيلية اللي الأسبوع محتاجها (زي البنك وضريبة المدخلات والمخرجات)، لو مش موجودة.','We will add the detailed accounts the week needs (such as the bank and input/output VAT) to your chart of accounts if they are missing.')+'</p><button type="button" class="btn btn-primary" data-wk="start">▶ '+wkT('ابدأ الأسبوع','Start the week')+'</button></div>'; return; }
   if(d.key!==c.key){ box.innerHTML=h+co+'<div class="wk-card"><p>🔄 '+wkT('بيانات شركتك اتغيّرت بعد ما بدأت الأسبوع (الشكل أو رأس المال أو النشاط أو الضريبة أو العملة)، فالعمليات اتغيّرت. ابدأ الأسبوع من جديد.','Your company details changed after you started the week (form, capital, activity, VAT or currency), so the transactions changed. Start the week again.')+'</p><button type="button" class="btn btn-primary" data-wk="start">▶ '+wkT('ابدأ من جديد','Start again')+'</button></div>'; return; }
   if(WK.tab==='books'){ var tb=wkTB(c,d,X); box.innerHTML=h+co+'<h4 class="wk-h">'+wkT('دفتر اليومية','Journal')+'</h4><div class="wk-j"><div class="wk-jh">'+wkDate(c,0)+' · '+wkT('قيد افتتاحي (من ملف التأسيس)','Opening entry (from the setup file)')+'</div>'+wkJeTable(wkOpening(c))+X.T.concat(X.A).filter(function(t){ return d.posted[t.id]; }).map(function(t){ return '<div class="wk-jh">'+wkDate(c,t.adj?4:t.d)+' · '+wkEsc(t.t[x])+'</div>'+wkJeTable(t.L); }).join('')+'</div><h4 class="wk-h">'+wkT('ميزان المراجعة','Trial balance')+'</h4>'+tb.html; return; }
@@ -24138,6 +24138,7 @@ function wkClick(e){ var b=e.target.closest('[data-wk]'); if(!b||!document.getEl
   else if(a==='addrow'||a==='delrow'||a==='post'||a==='solve'){ var tid=b.closest('[data-tid]').getAttribute('data-tid'), rows=wkRows(tid);
     if(a==='addrow'){ rows.push({c:'',dr:'',cr:''}); wkRender(); } else if(a==='delrow'){ if(rows.length>2){ rows.splice(+b.getAttribute('data-i'),1); wkRender(); } } else if(a==='post') wkPost(tid); else wkSolve(tid); }
   else if(a==='sheetcheck'){ var d=wkLoad(), c=wkCo(), X=wkAll(c); d.sheetChecked=true; var r=wkSheetCheck(c,d,X); if(r.ok) d.recon=true; wkSave(d); wkRender(); }
+  else if(a==='tocal'){ wkToCal(); }
   else if(a==='mopen'){ WK.mopen=WK.mopen===id?null:id; wkRender(); }
   else if(a==='mpick'){ var d2=wkLoad(); d2.match[id]=b.getAttribute('data-o'); wkSave(d2); wkRender(); } }
 function wkInput(e){ var el=e.target, tid=el.closest&&el.closest('[data-tid]');
@@ -24162,6 +24163,23 @@ function wkCoCard(){ var g=document.getElementById('csuFit'); if(!g) return fals
     try{ wkChip(); }catch(e){} var tries=0, cc=function(){ if(wkCoCard()||++tries>20) return; setTimeout(cc,300); }; cc();
     try{ ahAfter('hmDay','wk',function(){ wkChip(); }); ahAfter('setLanguage','wk2',function(){ wkCoCard(); var s=document.querySelector('#wkSide span'); if(s) s.textContent=s.getAttribute(wkAr()?'data-ar':'data-en'); }); }catch(e){} };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,30); }); else setTimeout(go,30); })();
+
+/* ---- link with the company calendar: the week's days appear as calendar dates; each opens its transactions ---- */
+function wkOpenTx(id){ WK.tab='week'; WK.sel=id; wkOpen(); }
+function wkToCal(){ try{ var ds=wkDates(wkCo()); CAL={y:ds[0].getFullYear(),m:ds[0].getMonth(),sel:calKey(ds[0])}; calRender(); showPanel('learn-calendar'); window.scrollTo(0,0); }catch(e){} }
+function wkCalEvents(day){ var c=wkCo(); if(!c.ok||c.paid<WK_MIN) return []; var d=wkLoad(), out=[], k=calKey(day);
+  if(!d.started||d.key!==c.key){ var t=new Date(), n=new Date(t.getFullYear(),t.getMonth(),t.getDate()); while(n.getDay()!==0) n.setDate(n.getDate()+1); if(calKey(n)===k) out.push({kind:'wk',i:'📅',e:'Start a week of your company',a:'ابدأ أسبوع شركتك',d:[],wk:'start'}); return out; }
+  var X=wkAll(c), ds=wkDates(c);
+  for(var i=0;i<5;i++){ if(calKey(ds[i])!==k) continue; var tx=X.T.filter(function(t){ return t.d===i; }), done=tx.every(function(t){ return d.posted[t.id]; }), nxt=tx.filter(function(t){ return !d.posted[t.id]; })[0]||tx[0];
+    out.push({kind:'wk',i:done?'✅':'📅',e:'Your company week — day '+(i+1)+': '+tx.map(function(t){ return t.t[0]; }).join(', '),a:'أسبوع شركتك — اليوم '+(i+1)+': '+tx.map(function(t){ return t.t[1]; }).join('، '),d:[],wk:nxt.id});
+    if(i===4){ var allP=X.T.every(function(t){ return d.posted[t.id]; }); out.push({kind:'wk',i:d.done?'✅':'🔒',e:'Your company week — week-end close: bank reconciliation and statements',a:'أسبوع شركتك — إقفال الأسبوع: التسوية البنكية والقوائم',d:[],wk:allP?'close':nxt.id}); } }
+  return out; }
+(function(){ if(!WK_ON||typeof calEventsOn!=='function') return;
+  try{ CAL_KINDS.wk=['Your company week','أسبوع شركتك','#d9731f']; }catch(e){}
+  var _ev=calEventsOn; calEventsOn=function(day){ var r=_ev.apply(this,arguments); try{ r=r.concat(wkCalEvents(day)); }catch(e){} return r; };
+  var _row=calEvRow; calEvRow=function(day,r,ar,sd){ var h=_row.apply(this,arguments); if(!r||!r.wk) return h; var b='<button type="button" class="co-deskchip wk-calbtn" onclick="'+(r.wk==='start'?"wkOpen('week')":"wkOpenTx('"+r.wk+"')")+'">📅 '+(ar?(r.wk==='start'?'افتح الأسبوع':'افتح في الأسبوع'):(r.wk==='start'?'Open the week':'Open in the week'))+'</button>'; var j=h.lastIndexOf('</div>'); return j>0?h.slice(0,j)+b+h.slice(j):h+b; };
+  var hook=function(){ var el=document.getElementById('cal-body'); if(!el||el.querySelector('.wk-calnote')) return; var ar=wkAr(), n=document.createElement('p'); n.className='wk-calnote'; n.innerHTML='📆 '+(ar?'ده <b>جدول مواعيد</b> الإدارة المالية: إمتى كل حاجة بتحصل. الشغل العملي بنفسك في ':'This is the finance team\'s <b>schedule</b>: when things happen. Hands-on work is in ')+'<button type="button" class="wk-linkbtn" onclick="wkOpen(\'week\')">📅 '+(ar?'أسبوع في حياة شركتك':'A week in your company')+'</button>'+(ar?'، وأيامه ظاهرة هنا بلون برتقالي.':'; its days show here in orange.'); el.insertBefore(n,el.firstChild); };
+  try{ ahAfter('calRender','wk',hook); }catch(e){ var _cr=calRender; calRender=function(){ var r=_cr.apply(this,arguments); hook(); return r; }; } })();
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
    SX_ON=false removes it (nothing else changes). Teaching data below is illustrative, not taken from any real contract. */
@@ -32479,6 +32497,11 @@ body.dark-mode .wk-doc .wk-dh span{color:#5a4a1d !important}body.dark-mode .wk-d
 .wk-jer input::placeholder{color:var(--muted);opacity:.9}
 .wk-jl{display:none}
 @media (max-width:600px){.wk-jet{grid-template-columns:auto 1fr 1fr;row-gap:0}.wk-jet>span:first-child{grid-row:1/3;align-self:center}.wk-jl{display:block;font-style:normal;font-size:11px;color:var(--muted);text-align:end}.wk-jet b{grid-row:2}.wk-jet>span:last-child{display:none}}
+.wk-calnote{font-size:13px;line-height:1.7;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px dashed #d9731f;color:var(--ink)}
+.wk-linkbtn{font:inherit;font-weight:700;color:#b35a10;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+body.dark-mode .wk-linkbtn{color:#f0a35c}
+.co-deskchip.wk-calbtn{border-color:#d9731f;color:#8a4410;font-weight:700}
+body.dark-mode .co-deskchip.wk-calbtn{color:#f0a35c}
 
 .ah-anim-off,.ah-anim-off::before,.ah-anim-off::after{animation-play-state:paused !important}
 .csu-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
