@@ -24048,7 +24048,9 @@ function wkFeedback(t,r){ var x=wkAr()?0:1, H=t.h||{}, out=[];
   if(t.h&&t.h._nv&&(r.miss.indexOf('141000')<0)&&r.extra.indexOf('141000')>=0) out.push(t.h._nv[x]);
   return out.join(' '); }
 function wkEntryHtml(t,d){ var p=d.posted[t.id], ar=wkAr(), h='';
-  if(p){ h+='<div class="wk-posted"><b>✅ '+wkT('اترحّل','Posted')+(p.h?wkT(' (بمساعدة الحل)',' (with the solution shown)'):(p.t>1?wkT(' بعد '+p.t+' محاولات',' after '+p.t+' tries'):wkT(' من أول مرة 👏',' first time 👏')))+'</b>'+wkJeTable(t.L)+'</div>'; return h; }
+  if(p){ var hx=ar?0:1, why=t.L.map(function(l){ var k=l[0], tx=(t.h&&t.h[k])?t.h[k][hx]:(WK_GEN[k]?WK_GEN[k][hx]:''); return tx?'<li><code dir="ltr">'+k+'</code> '+wkEsc(wkAccName(k))+': '+wkEsc(tx)+'</li>':''; }).join('');
+    if(t.nv) why+='<li>'+wkEsc((t.h&&t.h._nv?t.h._nv:['الشركة مش مسجّلة في القيمة المضافة، فالضريبة اللي بتدفعها بتدخل في التكلفة، ومبيعاتها من غير ضريبة.','The company is not VAT-registered: VAT it pays becomes part of the cost, and its sales carry no VAT.'])[hx])+'</li>';
+    h+='<div class="wk-posted"><b>'+(p.h?'👀 '+wkT('ده القيد الصح','This is the correct entry'):'✅ '+wkT('اترحّل','Posted'))+(p.h?wkT(' — اتسجّل بالحل',' — posted from the solution'):(p.t>1?wkT(' بعد '+p.t+' محاولات',' after '+p.t+' tries'):wkT(' من أول مرة 👏',' first time 👏')))+'</b>'+wkJeTable(t.L)+(why?'<div class="wk-why"><b>💡 '+wkT('ليه كده؟','Why?')+'</b><ul>'+why+'</ul></div>':'')+(t.adj?'':'<div class="wk-actions"><button type="button" class="btn btn-primary" data-wk="next">'+wkT('العملية اللي بعدها','Next transaction')+(ar?' ←':' →')+'</button></div>')+'</div>'; return h; }
   var rows=wkRows(t.id), m=WK.msg[t.id];
   h+='<div class="wk-je" data-tid="'+t.id+'"><div class="wk-jeh"><span>'+wkT('الحساب','Account')+'</span><span>'+wkT('مدين','Debit')+'</span><span>'+wkT('دائن','Credit')+'</span><span></span></div>';
   rows.forEach(function(r,i){ h+='<div class="wk-jer"><select data-wkf="c" data-i="'+i+'" aria-label="'+wkT('الحساب','Account')+' '+(i+1)+'">'+wkAccOptions(r.c)+'</select><input data-wkf="dr" data-i="'+i+'" inputmode="decimal" dir="ltr" aria-label="'+wkT('مدين','Debit')+' '+(i+1)+'" placeholder="'+wkT('مدين','Debit')+'" value="'+wkEsc(r.dr)+'"><input data-wkf="cr" data-i="'+i+'" inputmode="decimal" dir="ltr" aria-label="'+wkT('دائن','Credit')+' '+(i+1)+'" placeholder="'+wkT('دائن','Credit')+'" value="'+wkEsc(r.cr)+'"><button type="button" class="btn wk-x" data-wk="delrow" data-i="'+i+'" aria-label="'+wkT('احذف السطر','Remove line')+'"'+(rows.length<=2?' disabled':'')+'>✕</button></div>'; });
@@ -24057,9 +24059,9 @@ function wkEntryHtml(t,d){ var p=d.posted[t.id], ar=wkAr(), h='';
   return h; }
 function wkJeTable(L){ return '<table class="wk-dt wk-jt"><thead><tr><th>'+wkT('الحساب','Account')+'</th><th>'+wkT('مدين','Debit')+'</th><th>'+wkT('دائن','Credit')+'</th></tr></thead><tbody>'+L.map(function(l){ return '<tr><td><code dir="ltr">'+l[0]+'</code> '+wkEsc(wkAccName(l[0]))+'</td><td dir="ltr">'+(l[1]?wkF(l[1]):'')+'</td><td dir="ltr">'+(l[2]?wkF(l[2]):'')+'</td></tr>'; }).join('')+'</tbody></table>'; }
 function wkPost(id){ var c=wkCo(), X=wkAll(c), t=X.T.concat(X.A).filter(function(z){ return z.id===id; })[0]; if(!t) return; var d=wkLoad(); if(d.posted[id]) return;
-  d.tries=d.tries||{}; var r=wkCheck(t,wkRows(id)); if(r.ok){ d.posted[id]={t:(d.tries[id]||0)+1,ts:Date.now()}; WK.msg[id]=null; wkSave(d); wkNext(c,X); wkRender(); try{ var oc=document.querySelector('#hmDay .wk-chip'); if(oc) oc.remove(); wkChip(); }catch(er){} return; }
+  d.tries=d.tries||{}; var r=wkCheck(t,wkRows(id)); if(r.ok){ d.posted[id]={t:(d.tries[id]||0)+1,ts:Date.now()}; WK.msg[id]=null; wkSave(d); wkRender(); try{ var oc=document.querySelector('#hmDay .wk-chip'); if(oc) oc.remove(); wkChip(); }catch(er){} return; }
   d.tries[id]=(d.tries[id]||0)+1; wkSave(d); WK.msg[id]={ok:0,t:'❌ '+wkFeedback(t,r)}; wkRender(); }
-function wkSolve(id){ var d=wkLoad(); if(d.posted[id]) return; var c=wkCo(), X=wkAll(c); d.tries=d.tries||{}; d.posted[id]={t:(d.tries[id]||0)+1,h:1,ts:Date.now()}; wkSave(d); WK.msg[id]=null; wkNext(c,X); wkRender(); }
+function wkSolve(id){ var d=wkLoad(); if(d.posted[id]) return; var c=wkCo(), X=wkAll(c); d.tries=d.tries||{}; d.posted[id]={t:(d.tries[id]||0)+1,h:1,ts:Date.now()}; wkSave(d); WK.msg[id]=null; wkRender(); }
 function wkNext(c,X){ var d=wkLoad(), n=X.T.filter(function(t){ return !d.posted[t.id]; })[0]; WK.sel=n?n.id:'close'; }
 /* ---- statements ---- */
 function wkTB(c,d,X){ var b=wkBalances(c,d,X), rows=Object.keys(b).filter(function(k){ return Math.abs(b[k])>0.004; }).sort(), td=0, tc=0, h='<table class="wk-dt"><thead><tr><th>'+wkT('الحساب','Account')+'</th><th>'+wkT('مدين','Debit')+'</th><th>'+wkT('دائن','Credit')+'</th></tr></thead><tbody>';
@@ -24138,6 +24140,7 @@ function wkClick(e){ var b=e.target.closest('[data-wk]'); if(!b||!document.getEl
     if(a==='addrow'){ rows.push({c:'',dr:'',cr:''}); wkRender(); } else if(a==='delrow'){ if(rows.length>2){ rows.splice(+b.getAttribute('data-i'),1); wkRender(); } } else if(a==='post') wkPost(tid); else wkSolve(tid); }
   else if(a==='sheetcheck'){ var d=wkLoad(), c=wkCo(), X=wkAll(c); d.sheetChecked=true; var r=wkSheetCheck(c,d,X); if(r.ok) d.recon=true; wkSave(d); wkRender(); }
   else if(a==='tocal'){ wkToCal(); }
+  else if(a==='next'){ var cN=wkCo(), XN=wkAll(cN), dN=wkLoad(), cur=WK.sel, ids=XN.T.map(function(t){ return t.id; }), i0=ids.indexOf(cur), nx=null; for(var q=1;q<=ids.length;q++){ var cand=ids[(i0+q)%ids.length]; if(!dN.posted[cand]){ nx=cand; break; } } WK.sel=nx||'close'; wkRender(); try{ document.querySelector('#wk-body .wk-main').scrollIntoView({block:'start'}); }catch(er){} }
   else if(a==='mopen'){ WK.mopen=WK.mopen===id?null:id; wkRender(); }
   else if(a==='mpick'){ var d2=wkLoad(); d2.match[id]=b.getAttribute('data-o'); wkSave(d2); wkRender(); } }
 function wkInput(e){ var el=e.target, tid=el.closest&&el.closest('[data-tid]');
@@ -32501,6 +32504,8 @@ body.dark-mode .wk-doc .wk-dh span{color:#5a4a1d !important}body.dark-mode .wk-d
 body.dark-mode .wk-linkbtn{color:#f0a35c}
 .co-deskchip.wk-calbtn{border-color:#d9731f;color:#8a4410;font-weight:700}
 body.dark-mode .co-deskchip.wk-calbtn{color:#f0a35c}
+.wk-why{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-size:13px;line-height:1.7;color:var(--ink)}
+.wk-why ul{margin:4px 0 0;padding-inline-start:20px}
 
 .ah-anim-off,.ah-anim-off::before,.ah-anim-off::after{animation-play-state:paused !important}
 .csu-steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
