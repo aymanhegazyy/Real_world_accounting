@@ -23487,10 +23487,10 @@ function lpGo(day,j){ var dd=LP_DAYS[day-1]; if(!dd) return; var t=dd.k[j]; var 
   (LP_PRE[v]||[]).forEach(function(f){ try{ if(typeof window[f]==='function') window[f](); }catch(e){} });
   try{ showPanel(v); window.scrollTo(0,0); }catch(e){} }
 var LP_PRE={'learn-basics':['learnRenderBasics'],'learn-ethics':['learnRenderEthics'],'learn-taxaudit':['learnRenderTaxAudit'],'learn-investigation':['investigationRenderPicker','investigationRender']};
-function lpOpen(tab){ if(tab) LP.tab=tab; if(LP.tab!=='exam') LP.exam=null; lpRender(); try{ showPanel('learn-path'); window.scrollTo(0,0); }catch(e){} }
-function lpTabExams(){ LP.exam=null; lpOpen('exams'); }
-function lpTabCert(){ LP.exam=null; lpOpen('cert'); }
-function lpSetTab(t){ LP.tab=t; LP.exam=null; lpRender(); }
+function lpOpen(tab){ if(tab) LP.tab=tab; if(LP.tab!=='exam'){ lpRunPause(); LP.exam=null; } lpRender(); try{ showPanel('learn-path'); window.scrollTo(0,0); }catch(e){} }
+function lpTabExams(){ lpRunPause(); LP.exam=null; LP.want=null; lpOpen('exams'); }
+function lpTabCert(){ lpRunPause(); LP.exam=null; lpOpen('cert'); }
+function lpSetTab(t){ lpRunPause(); LP.tab=t; LP.exam=null; LP.want=null; lpRender(); }
 function lpToggleDay(n){ var d=lpLoad(); if(d.days[n]) delete d.days[n]; else d.days[n]=Date.now(); lpSave(d); LP.openDay=d.days[n]?Math.min(n+1,LP_DAYS.length):n; lpRender(); try{ hmDay(); }catch(e){} }
 function lpOpenDay(n){ LP.openDay=(LP.openDay===n?0:n); lpRender(); }
 function lpRender(){ var box=document.getElementById('lp-body'); if(!box) return; var d=lpLoad(), ar=lpAr();
@@ -23498,8 +23498,8 @@ function lpRender(){ var box=document.getElementById('lp-body'); if(!box) return
   var th='<div class="co-tabs lp-tabs" role="tablist">'+tabs.map(function(x){ var on=(LP.tab===x[0]||(LP.tab==='exam'&&x[0]==='exams')); return '<button type="button" role="tab" aria-selected="'+on+'" class="co-tab'+(on?' on':'')+'" onclick="lpSetTab(\''+x[0]+'\')">'+x[1]+' '+x[2]+'</button>'; }).join('')+'</div>';
   var dn=lpDaysDone(d), pc=lpPassCount(d);
   var sum='<div class="lp-sum"><div class="lp-stat"><b>'+dn+' / '+LP_DAYS.length+'</b><span>'+lpT('يوم خلص','days done')+'</span></div><div class="lp-stat"><b>'+pc+' / '+LP_DESKS.length+'</b><span>'+lpT('مكتب نجحت فيه','desks passed')+'</span></div><div class="lp-bar" aria-hidden="true"><i style="width:'+Math.round(pc/LP_DESKS.length*100)+'%"></i></div></div>';
-  var body='';
-  if(LP.tab==='exam'&&LP.exam) body=lpExamHtml(); else if(LP.tab==='exams') body=lpExamsHtml(d); else if(LP.tab==='cert') body=lpCertHtml(d); else body=lpPathHtml(d);
+  var body=(LP.tab==='exam'&&LP.exam)?'':lpRunBanner(); d=lpLoad();
+  if(LP.tab==='exam'&&LP.exam) body=lpExamHtml(); else if(LP.tab==='exams') body+=lpExamsHtml(d); else if(LP.tab==='cert') body+=lpCertHtml(d); else body+=lpPathHtml(d);
   box.innerHTML=th+sum+body; if(!(LP.tab==='exam'&&LP.exam&&!LP.exam.done)) lpTimerStop(); }
 function lpPathHtml(d){ var ar=lpAr(), cur=lpCurDay(d), open=LP.openDay==null?cur:LP.openDay, h=lpExpBtn()+'<p class="lp-note">'+lpT('امشي على راحتك: مفيش مواعيد. كل يوم فيه مهام بتفتح صفحات الموقع، وسؤال تراجع بيه نفسك. الاختبارات النهائية مختلفة عن «اختبار الإتقان» اللي في كل مكتب.','Go at your own pace: there are no deadlines. Each day has tasks that open pages of the site and a question to check yourself. The final exams are separate from each desk\'s Mastery Quiz.')+'</p>';
   var wk=[[1,'الأسبوع 1 · الشركة والسياسات والعملاء','Week 1 · Company, policies and receivables'],[2,'الأسبوع 2 · الموردين والاستلام والمخزون والخزينة','Week 2 · Payables, receiving, inventory and treasury'],[3,'الأسبوع 3 · المرتبات والضرائب والإقفال والمقاولات','Week 3 · Payroll, tax, close and construction'],[4,'الأسبوع 4 · التكاليف والموازنة والتحليل والمراجعة','Week 4 · Cost, budget, analysis and audit']];
@@ -23529,31 +23529,32 @@ function lpPickFrom(k,last,n){ last=last||[]; var all=LP_BANK[k].map(function(q,
   var fresh=lpShuffle(all.filter(function(i){ return last.indexOf(i)<0; })), old=lpShuffle(all.filter(function(i){ return last.indexOf(i)>=0; }));
   return fresh.concat(old).slice(0,n); }
 function lpPick(k){ var x=lpLoad().ex[k]||{}; return lpPickFrom(k,x.last,LP_N); }
-function lpStartExam(k){ var items, n, secs;
+function lpStartExam(k){ if(lpRunGuard(k)) return; var items, n, secs;
   if(k==='full'){ var lf=(lpLoad().full||{}).last||{}; items=[]; LP_DESKS.forEach(function(dk){ lpPickFrom(dk,lf[dk],LP_FULL.per).forEach(function(qi){ items.push([dk,qi]); }); }); n=LP_FULL.n; secs=LP_FULL.secs; }
   else { if(!LP_BANK[k]) return; items=lpPick(k).map(function(qi){ return [k,qi]; }); n=LP_N; secs=LP_SECS; }
   items=items.map(function(it){ return [it[0],it[1],lpShuffle([0,1,2,3])]; });
-  LP.tab='exam'; LP.exam={k:k,items:items,n:n,ans:{},done:false,end:Date.now()+secs*1000}; lpRender(); try{ showPanel('learn-path'); window.scrollTo(0,0); }catch(e){} lpTimerStart(); }
-function lpAns(i,o){ if(!LP.exam||LP.exam.done) return; LP.exam.ans[i]=o; var b=document.querySelectorAll('#lp-body .lp-qq')[i]; if(b) b.querySelectorAll('.lp-o').forEach(function(x,j){ x.classList.toggle('sel',j===o); x.setAttribute('aria-checked',j===o?'true':'false'); });
+  LP.tab='exam'; LP.exam={k:k,items:items,n:n,ans:{},done:false,rem:secs*1000,run:Date.now(),paused:false}; LP.want=null; LP.rsConfirm=0; lpRunSave(); lpRender(); try{ showPanel('learn-path'); window.scrollTo(0,0); }catch(e){} lpTimerStart(); }
+function lpAns(i,o){ if(!LP.exam||LP.exam.done||LP.exam.paused) return; LP.exam.ans[i]=o; lpRunSave(); var b=document.querySelectorAll('#lp-body .lp-qq')[i]; if(b) b.querySelectorAll('.lp-o').forEach(function(x,j){ x.classList.toggle('sel',j===o); x.setAttribute('aria-checked',j===o?'true':'false'); });
   var c=document.getElementById('lpLeft'); if(c){ var left=LP.exam.n-Object.keys(LP.exam.ans).length; c.textContent=left?lpT('فاضل '+left+' سؤال','Left: '+left):lpT('جاهز للتسليم','Ready to submit'); c.classList.remove('warn'); } }
 function lpSubmit(force){ var e=LP.exam; if(!e||e.done) return; var left=e.n-Object.keys(e.ans).length; if(left&&!force){ var c=document.getElementById('lpLeft'); if(c){ c.textContent=lpT('جاوب على كل الأسئلة الأول (فاضل '+left+')','Answer every question first ('+left+' left)'); c.classList.add('warn'); } return; }
-  var sc=0, per={}; e.items.forEach(function(it,i){ per[it[0]]=per[it[0]]||0; if(e.ans[i]===lpRight(i)){ sc++; per[it[0]]++; } }); e.done=true; e.score=sc; e.per=per; e.timeout=!!force; lpTimerStop();
+  var sc=0, per={}; e.items.forEach(function(it,i){ per[it[0]]=per[it[0]]||0; if(e.ans[i]===lpRight(i)){ sc++; per[it[0]]++; } }); e.done=true; e.score=sc; e.per=per; e.timeout=!!force; lpTimerStop(); lpRunClear();
   var d=lpLoad();
   if(e.k==='full'){ var weak=LP_DESKS.filter(function(dk){ return (per[dk]||0)<LP_FULL.min; }); e.weak=weak; e.ok=sc>=LP_FULL.pass&&!weak.length;
     var f=d.full||{att:0,best:0}; f.att=(f.att||0)+1; f.lastScore=sc; f.last={}; e.items.forEach(function(it){ (f.last[it[0]]=f.last[it[0]]||[]).push(it[1]); });
     f.best=Math.max(f.best||0,sc); if(e.ok){ f.pbest=Math.max(f.pbest||0,sc); if(!f.pass) f.pass=Date.now(); } d.full=f; }
   else { e.ok=sc>=LP_PASS; var x=d.ex[e.k]||{att:0,best:0}; x.att=(x.att||0)+1; x.best=Math.max(x.best||0,sc); x.lastScore=sc; x.last=e.items.map(function(it){ return it[1]; }); if(e.ok&&!x.pass) x.pass=Date.now(); d.ex[e.k]=x; }
-  lpSave(d); lpRender(); try{ window.scrollTo(0,0); }catch(err){} try{ hmDay(); }catch(err){} }
+  lpSave(d); if(LP.silent) return; lpRender(); try{ window.scrollTo(0,0); }catch(err){} try{ hmDay(); }catch(err){} }
 function lpRight(i){ var e=LP.exam, it=e&&e.items[i]; if(!it) return -1; var q=LP_BANK[it[0]][it[1]]; return (it[2]||[0,1,2,3]).indexOf(q.c); }
 function lpFmt(ms){ var t=Math.max(0,Math.ceil(ms/1000)); return Math.floor(t/60)+':'+('0'+(t%60)).slice(-2); }
 function lpTimerStop(){ if(LP_TICK){ clearInterval(LP_TICK); LP_TICK=null; } var f=document.getElementById('lpTimerFloat'); if(f) f.remove(); }
 function lpTimerStart(){ lpTimerStop(); var f=document.createElement('div'); f.id='lpTimerFloat'; f.className='lp-timer'; f.setAttribute('aria-hidden','true'); document.body.appendChild(f); LP_TICK=setInterval(lpTick,1000); lpTick(); }
 function lpTick(){ var e=LP.exam, p=document.getElementById('learn-path'); if(!e||e.done){ lpTimerStop(); return; }
-  if(!p||!p.classList.contains('open')||LP.tab!=='exam'){ lpTimerStop(); LP.exam=null; return; }
-  var left=e.end-Date.now(); ['lpTimer','lpTimerFloat'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.textContent='⏱ '+lpFmt(left); el.classList.toggle('warn',left<=(e.k==='full'?300000:120000)); } });
+  if(!p||!p.classList.contains('open')||LP.tab!=='exam'){ lpRunPause(); lpTimerStop(); LP.exam=null; return; }
+  if(e.paused){ lpTimerStop(); return; } LP.tk=(LP.tk||0)+1; if(LP.tk%5===0) lpRunSave();
+  var left=lpLeftMs(e); ['lpTimer','lpTimerFloat'].forEach(function(id){ var el=document.getElementById(id); if(el){ el.textContent='⏱ '+lpFmt(left); el.classList.toggle('warn',left<=(e.k==='full'?300000:120000)); } });
   if(left<=0) lpSubmit(true); }
-function lpExamHtml(){ var e=LP.exam, ar=lpAr(), L=ar?'ar':'en', full=e.k==='full', h='';
-  h+='<div class="lp-exhead"><button type="button" class="btn" onclick="lpTabExams()">'+(ar?'→ ':'← ')+lpT('كل الاختبارات','All exams')+'</button><h4>'+(full?'🏆 '+lpT('الاختبار الشامل','Comprehensive exam'):'🎓 '+lpT('الاختبار النهائي: ','Final exam: ')+lpEsc(lpDeskName(e.k)))+'</h4>'+(e.done?'':'<span id="lpTimer" class="lp-timer" role="timer" aria-label="'+lpT('الوقت الباقي','Time left')+'">⏱ '+lpFmt(e.end-Date.now())+'</span>')+'</div>';
+function lpExamHtml(){ var e=LP.exam, ar=lpAr(), L=ar?'ar':'en', full=e.k==='full', h=''; var _pz=e.paused&&!e.done;
+  h+='<div class="lp-exhead"><button type="button" class="btn" onclick="lpTabExams()">'+(ar?'→ ':'← ')+lpT('كل الاختبارات','All exams')+'</button><h4>'+(full?'🏆 '+lpT('الاختبار الشامل','Comprehensive exam'):'🎓 '+lpT('الاختبار النهائي: ','Final exam: ')+lpEsc(lpDeskName(e.k)))+'</h4>'+(e.done?'':'<span id="lpTimer" class="lp-timer" role="timer" aria-label="'+lpT('الوقت الباقي','Time left')+'">'+(_pz?'⏸ ':'⏱ ')+lpFmt(lpLeftMs(e))+'</span>')+(e.done||_pz?'':'<button type="button" class="btn lp-pausebtn" onclick="lpPause()">⏸ '+lpT('إيقاف مؤقت','Pause')+'</button>')+'</div>'; if(_pz) return h+lpPausedHtml();
   if(e.done){ var msg;
     if(full) msg=e.ok?lpT('🎉 نجحت في الاختبار الشامل! الشهادة اتفتحت.','🎉 You passed the comprehensive exam! The certificate is unlocked.'):(e.score<LP_FULL.pass?lpT('محتاج '+LP_FULL.pass+' عشان تنجح.','You need '+LP_FULL.pass+' to pass.'):'')+(e.weak&&e.weak.length?' '+lpT('أقل من '+LP_FULL.min+' من '+LP_FULL.per+' في: ','Below '+LP_FULL.min+' of '+LP_FULL.per+' in: ')+e.weak.map(lpDeskName).join('، ')+'.':'')+(e.ok?'':' '+lpT('راجع الإجابات تحت، أو ادرس المكاتب دي في المسار، وجرّب تاني بأسئلة مختلفة.','Review the answers below, or study these desks in the path, and try again with different questions.'));
     else msg=e.ok?lpT('🎉 نجحت! اتسجّلت شارة المكتب.','🎉 You passed! The desk badge is recorded.'):lpT('محتاج 7 عشان تنجح. راجع الإجابات تحت وجرّب تاني: هتطلعلك أسئلة مختلفة.','You need 7 to pass. Review the answers below and try again: you will get different questions.');
@@ -24186,6 +24187,41 @@ function wkCalEvents(day){ var c=wkCo(); if(!c.ok||c.paid<WK_MIN) return []; var
   var _row=calEvRow; calEvRow=function(day,r,ar,sd){ var h=_row.apply(this,arguments); if(!r||!r.wk) return h; var b='<button type="button" class="co-deskchip wk-calbtn" onclick="'+(r.wk==='start'?"wkOpen('week')":"wkOpenTx('"+r.wk+"')")+'">📅 '+(ar?(r.wk==='start'?'افتح الأسبوع':'افتح في الأسبوع'):(r.wk==='start'?'Open the week':'Open in the week'))+'</button>'; var j=h.lastIndexOf('</div>'); return j>0?h.slice(0,j)+b+h.slice(j):h+b; };
   var hook=function(){ var el=document.getElementById('cal-body'); if(!el||el.querySelector('.wk-calnote')) return; var ar=wkAr(), n=document.createElement('p'); n.className='wk-calnote'; n.innerHTML='📆 '+(ar?'ده <b>جدول مواعيد</b> الإدارة المالية: إمتى كل حاجة بتحصل. الشغل العملي بنفسك في ':'This is the finance team\'s <b>schedule</b>: when things happen. Hands-on work is in ')+'<button type="button" class="wk-linkbtn" onclick="wkOpen(\'week\')">📅 '+(ar?'أسبوع في حياة شركتك':'A week in your company')+'</button>'+(ar?'، وأيامه ظاهرة هنا بلون برتقالي.':'; its days show here in orange.'); el.insertBefore(n,el.firstChild); };
   try{ ahAfter('calRender','wk',hook); }catch(e){ var _cr=calRender; calRender=function(){ var r=_cr.apply(this,arguments); hook(); return r; }; } })();
+/* ===== Path exams: autosave, resume and pause (time counts only while the questions are on screen) ===== */
+var LP_RUN_KEY='ah-lp-run', LP_RUN_TTL=24*3600*1000;
+function lpLeftMs(e){ return e.paused?e.rem:e.rem-(Date.now()-e.run); }
+function lpRunGet(){ try{ var r=JSON.parse(localStorage.getItem(LP_RUN_KEY)||'null'); return r&&r.items&&r.k?r:null; }catch(e){ return null; } }
+function lpRunClear(){ try{ localStorage.removeItem(LP_RUN_KEY); }catch(e){} }
+function lpRunSave(){ var e=LP.exam; if(!e||e.done) return; try{ localStorage.setItem(LP_RUN_KEY,JSON.stringify({k:e.k,items:e.items,n:e.n,ans:e.ans,rem:Math.max(0,lpLeftMs(e)),ts:Date.now()})); }catch(x){} }
+function lpRunPause(){ var e=LP.exam; if(!e||e.done||e.paused) return; e.rem=Math.max(0,lpLeftMs(e)); e.paused=true; lpRunSave(); }
+function lpRunName(k){ return k==='full'?lpT('الاختبار الشامل','The comprehensive exam'):lpDeskName(k); }
+/* grade a saved exam without showing it (expired after 24 hours, or replaced by a new attempt) */
+function lpRunGrade(r){ var keep=LP.exam, tab=LP.tab; LP.exam={k:r.k,items:r.items,n:r.n,ans:r.ans||{},done:false,rem:0,run:Date.now(),paused:true}; LP.silent=1; try{ lpSubmit(true); }catch(e){} var sc=LP.exam.score; LP.silent=0; LP.exam=keep; LP.tab=tab; lpRunClear(); return sc; }
+function lpRunCheck(){ var r=lpRunGet(); if(!r) return null; if(Date.now()-(r.ts||0)>LP_RUN_TTL){ var sc=lpRunGrade(r), d=lpLoad(); d.rsNote={k:r.k,sc:sc,n:r.n}; lpSave(d); return null; } return r; }
+function lpRunBanner(){ var r=lpRunCheck(), ar=lpAr(), d=lpLoad(), h='';
+  if(d.rsNote){ var nt=d.rsNote; h+='<div class="lp-run lp-run-note" role="status"><b>⏱ '+lpT('اتصحح تلقائياً','Graded automatically')+'</b><p>'+lpEsc(lpRunName(nt.k))+': '+lpT('عدّى عليه 24 ساعة من غير ما يكمل، فاتصحح على اللي اتجاوب. النتيجة ','24 hours passed without finishing, so it was graded on the answers given. Score ')+'<b>'+nt.sc+' / '+nt.n+'</b></p><div class="lp-run-btns"><button type="button" class="btn" onclick="lpRunNoteOff()">'+lpT('تمام','OK')+'</button></div></div>'; }
+  if(!r) return h;
+  var done=Object.keys(r.ans||{}).length, want=LP.want&&LP.want!==r.k?LP.want:null;
+  h+='<div class="lp-run" id="lpRun" role="region" aria-label="'+lpT('امتحان مش مكتمل','Unfinished exam')+'"><b>📝 '+lpT('عندك امتحان مش مكتمل','You have an unfinished exam')+'</b><p>'+lpEsc(lpRunName(r.k))+' · '+lpT('فاضل ','time left ')+'<b dir="ltr">'+lpFmt(r.rem)+'</b> · '+lpT('جاوبت '+done+' من '+r.n,'answered '+done+' of '+r.n)+'</p>';
+  if(want) h+='<p class="lp-run-warn">'+lpT('لازم تخلّص الامتحان ده أو تقفله قبل ما تبدأ ','Finish or close this exam before you start ')+lpEsc(lpRunName(want))+'.</p>';
+  if(LP.rsConfirm) h+='<p class="lp-run-warn">⚠️ '+lpT('متأكد؟ الامتحان ده هيتصحح على اللي جاوبته دلوقتي (الأسئلة الفاضية غلط) وهيتحسب محاولة.','Are you sure? This exam will be graded on your current answers (blanks count as wrong) and counted as an attempt.')+'</p><div class="lp-run-btns"><button type="button" class="btn btn-danger lp-run-yes" onclick="lpRunRestart(true)">'+(want?lpT('أيوه، اقفله وابدأ ','Yes, close it and start ')+lpEsc(lpRunName(want)):lpT('أيوه، ابدأ من جديد','Yes, start again'))+'</button><button type="button" class="btn" onclick="LP.rsConfirm=0;lpRender()">'+lpT('لأ، رجوع','No, go back')+'</button></div>';
+  else h+='<div class="lp-run-btns"><button type="button" class="btn btn-primary" onclick="lpResume()">▶ '+lpT('كمّل الامتحان','Continue the exam')+'</button><button type="button" class="btn" onclick="LP.rsConfirm=1;lpRender()">🔄 '+(want?lpT('اقفله وابدأ ','Close it and start ')+lpEsc(lpRunName(want)):lpT('ابدأ من جديد','Start again'))+'</button></div>';
+  return h+'</div>'; }
+function lpRunNoteOff(){ var d=lpLoad(); delete d.rsNote; lpSave(d); lpRender(); }
+function lpRunGuard(k){ if(LP.exam&&!LP.exam.done) return false; var r=lpRunCheck(); if(!r) return false; LP.want=k; LP.rsConfirm=0; LP.tab='exams'; LP.exam=null; lpRender(); try{ showPanel('learn-path'); var b=document.getElementById('lpRun'); if(b) b.scrollIntoView({block:'center'}); else window.scrollTo(0,0); }catch(e){} return true; }
+function lpRunRestart(){ var r=lpRunGet(); var k=LP.want||(r&&r.k); LP.rsConfirm=0; LP.want=null; if(r) lpRunGrade(r); if(k) lpStartExam(k); else lpRender(); }
+function lpResume(){ var r=lpRunCheck(); if(!r){ lpRender(); return; } LP.want=null; LP.rsConfirm=0; LP.tab='exam'; LP.exam={k:r.k,items:r.items,n:r.n,ans:r.ans||{},done:false,rem:r.rem,run:Date.now(),paused:false}; lpRunSave(); lpRender(); try{ showPanel('learn-path'); window.scrollTo(0,0); }catch(e){} lpTimerStart(); lpAnsCount(); }
+function lpAnsCount(){ var e=LP.exam, c=document.getElementById('lpLeft'); if(!e||!c) return; var left=e.n-Object.keys(e.ans).length; c.textContent=left?lpT('فاضل '+left+' سؤال','Left: '+left):lpT('جاهز للتسليم','Ready to submit'); }
+function lpPause(){ lpRunPause(); lpTimerStop(); lpRender(); try{ var z=document.querySelector('#lp-body .lp-paused'); if(z) z.scrollIntoView({block:'center'}); }catch(e){} }
+function lpContinue(){ var e=LP.exam; if(!e||e.done) return; e.paused=false; e.run=Date.now(); lpRunSave(); lpRender(); lpTimerStart(); lpAnsCount(); try{ window.scrollTo(0,0); }catch(x){} }
+function lpPausedHtml(){ var e=LP.exam, done=Object.keys(e.ans).length;
+  return '<div class="lp-paused" role="status"><div class="lp-pz" aria-hidden="true">⏸</div><b>'+lpT('الامتحان متوقف','The exam is paused')+'</b><p>'+lpT('الوقت واقف، والأسئلة مستخبية لحد ما تكمّل. إجاباتك محفوظة.','The timer is stopped and the questions are hidden until you continue. Your answers are saved.')+'</p><p>'+lpT('فاضل ','Time left ')+'<b dir="ltr">'+lpFmt(e.rem)+'</b> · '+lpT('جاوبت '+done+' من '+e.n,'answered '+done+' of '+e.n)+'</p><div class="lp-run-btns"><button type="button" class="btn btn-primary" onclick="lpContinue()">▶ '+lpT('كمّل الامتحان','Continue the exam')+'</button><button type="button" class="btn" onclick="lpTabExams()">'+lpT('كل الاختبارات','All exams')+'</button></div></div>'; }
+function lpRunAway(){ var e=LP.exam; if(!e||e.done||e.paused) return; lpRunPause(); lpTimerStop(); try{ var p=document.getElementById('learn-path'); if(p&&p.classList.contains('open')&&LP.tab==='exam'){ lpRender(); var z=document.querySelector('#lp-body .lp-paused'); if(z) z.scrollIntoView({block:'center'}); } }catch(x){} }
+document.addEventListener('visibilitychange',function(){ if(document.hidden) lpRunAway(); });
+window.addEventListener('pagehide',lpRunAway);
+function lpRunChip(){ var box=document.querySelector('#hmDay .hm-chips'); if(!box) return; var old=box.querySelector('.lp-run-chip'); if(old) old.remove(); var r=lpRunGet(); if(!r) return;
+  var b=document.createElement('button'); b.type='button'; b.className='hm-chip lp-run-chip'; b.setAttribute('onclick',"lpOpen('exams')"); b.textContent='📝 '+lpT('كمّل امتحانك','Continue your exam')+' · '+lpRunName(r.k); box.insertBefore(b,box.firstChild); }
+setTimeout(function(){ try{ ahAfter('hmDay','rs',lpRunChip); lpRunChip(); }catch(e){} },0);
 
 /* ===== Advanced optional desks (external auditor, reporting & consolidation): data-driven desk engine ===== */
 var ND_DESKS=[]; /* filled by ndRegister */
@@ -32569,6 +32605,23 @@ body.dark-mode .hm-tile.nd-hm .nd-tag{background:#3a3100;color:#ffe9a3}
 .nd-hero>div{min-width:0}
 .nd-hero .desk-meta span{white-space:normal}
 @media (max-width:700px){ .nd-hero{display:block !important} .nd-hero .desk-meta{margin-top:12px} }
+
+.lp-run{margin:0 0 14px;padding:14px 16px;border-radius:12px;border:2px solid #e8a317;background:#fff8e6;color:var(--ink)}
+.lp-run b{font-size:15px}.lp-run p{margin:6px 0}
+.lp-run-note{border-color:var(--line-strong);background:var(--paper)}
+.lp-run-warn{color:#8a4b00;font-weight:700}
+.lp-run-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lp-run .btn-danger{background:#b03a2e;border-color:#b03a2e;color:#fff}
+.lp-pausebtn{padding:6px 12px;font-size:13px}
+.lp-paused{text-align:center;padding:40px 18px;border:2px dashed var(--line-strong);border-radius:14px;background:var(--paper);margin:8px 0}
+.lp-paused .lp-pz{font-size:46px;line-height:1;margin-bottom:8px}
+.lp-paused b{font-size:18px}.lp-paused p{margin:8px auto;max-width:460px;color:var(--ink-soft)}
+.lp-paused .lp-run-btns{justify-content:center}
+body.dark-mode .lp-run{background:#2c2410;border-color:#b8860b;color:#f2f5f8}
+body.dark-mode .lp-run-note{background:#151b23;border-color:#3a4656}
+body.dark-mode .lp-run-warn{color:#ffcf7a}
+.hm-chip.lp-run-chip{border-color:#e8a317;background:#fff8e6;font-weight:800}
+body.dark-mode .hm-chip.lp-run-chip{background:#2c2410;border-color:#b8860b}
 
 /* Start screen on computers: full-screen desktop instead of a small drawn laptop */
 @media (min-width:901px){
