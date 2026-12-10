@@ -32832,6 +32832,70 @@ body.dark-mode .rcm-key{background:#3a3100;color:#ffe9a3;border-color:#8a6d10}
  #lpPrint .lp-cfoot small{font-size:13px}
 }
 
+/* ===== Page skin (level B): coloured section headers, thick card borders, gold dividers.
+   CSS only. Desk pages use the desk colour (--dk-c); other pages use the brand colour. */
+body{--sk:var(--brand,#1b6b4f);--sk-on:#ffffff;--sk-t:var(--brand-soft,#e6f4ef);--sk-gold:var(--gold,#c9a227)}
+body.dk-on{--sk:var(--dk-c);--sk-on:var(--dk-on,#ffffff);--sk-t:var(--dk-t)}
+body.dark-mode{--sk-on:#0b0f14}
+
+/* Sections */
+.in-sec{border:2px solid color-mix(in srgb,var(--sk) 45%,var(--line)) !important;border-radius:14px;margin:26px 0 !important;position:relative;box-shadow:0 3px 10px rgba(15,23,42,.06)}
+.in-sec:first-of-type{margin-top:14px !important}
+html body .in-sec > .in-sec-h{background:var(--sk) !important;border-radius:12px 12px 0 0;border-bottom:3px solid var(--sk-gold) !important}
+html body .in-sec.is-closed > .in-sec-h{border-radius:12px;border-bottom-color:transparent !important}
+html body .in-sec > .in-sec-h h2{color:var(--sk-on) !important;font-weight:800 !important;background:transparent !important;box-shadow:none !important}
+html body .in-sec > .in-sec-h .in-num{background:var(--sk-gold) !important;color:#2b1d00 !important;border:2px solid rgba(255,255,255,.75) !important}
+html body .in-sec > .in-sec-h .in-chev{color:var(--sk-on);opacity:.9}
+html body .in-sec > .in-sec-h .in-sum{background:rgba(255,255,255,.92) !important;color:#1f2937 !important;border-color:transparent !important}
+html body .in-sec > .in-sec-h:focus-visible{outline:3px solid var(--sk-gold) !important;outline-offset:2px}
+/* gold divider between sections */
+.in-sec + .in-sec::before{content:'';position:absolute;top:-16px;left:18%;right:18%;height:2px;background:linear-gradient(90deg,transparent,var(--sk-gold),transparent);pointer-events:none}
+.in-sec + .in-sec::after{content:'◆';position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:12px;line-height:16px;padding:0 6px;color:var(--sk-gold);background:var(--paper,#fff);pointer-events:none}
+
+/* Cards inside sections */
+.in-sec-b .entry-box:not(.in-prose),.in-sec-b .data-card,.in-sec-b .role-step,.in-sec-b .workflow-card,.in-sec-b .decision-card,.in-sec-b .tl-card{border:2px solid var(--line-strong,#cbd5e1) !important;border-top:5px solid var(--sk) !important;border-radius:12px !important}
+.in-sec-b .case-item{border:2px solid var(--line-strong,#cbd5e1) !important;border-top:5px solid var(--sk-gold) !important;border-radius:12px !important}
+.in-sec-b .entry-box.in-prose{border-inline-start:5px solid var(--sk) !important;background:color-mix(in srgb,var(--sk) 5%,var(--card)) !important;border-radius:10px !important;padding-inline-start:14px !important}
+
+/* Headings inside sections: thin colour line + short gold bar */
+.in-sec-b h3,.in-sec-b h4{padding-bottom:6px;border-bottom:2px solid color-mix(in srgb,var(--sk) 25%,transparent);background-image:linear-gradient(var(--sk-gold),var(--sk-gold));background-repeat:no-repeat;background-size:56px 3px;background-position:bottom left}
+[dir=rtl] .in-sec-b h3,[dir=rtl] .in-sec-b h4{background-position:bottom right}
+.in-sec-b .case-item h4,.in-sec-b .tl-card h4,.in-sec-b .entry-box h4,.in-sec-b .data-card h4{border-bottom:0;background-image:none;padding-bottom:0}
+
+/* Tables */
+.in-sec-b table,.sop-doc-body table,.co-card table{border:2px solid color-mix(in srgb,var(--sk) 40%,var(--line)) !important;border-collapse:collapse}
+.in-sec-b thead th,.sop-doc-body thead th,.in-sec-b table tr:first-child > th{background:var(--sk-t) !important;color:var(--ink) !important;border-bottom:3px solid var(--sk) !important;font-weight:800}
+
+/* Company handbook */
+.hb-part-h{background:var(--sk);color:var(--sk-on) !important;padding:9px 14px !important;border-radius:10px;border-bottom:3px solid var(--sk-gold) !important;margin:22px 0 10px !important}
+.hb-part-h .hb-count{color:var(--sk-on);opacity:.85}
+.sop-doc{border:2px solid var(--line-strong,#cbd5e1) !important;border-inline-start:6px solid var(--sk) !important}
+.sop-doc[open]{border-color:color-mix(in srgb,var(--sk) 55%,var(--line)) !important;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.rcm-row{border-width:2px !important;border-inline-start:6px solid var(--sk) !important}
+.rcm-row:has(.rcm-key){border-inline-start-color:var(--sk-gold) !important}
+
+/* Company page */
+.co-card{border:2px solid var(--line-strong,#cbd5e1) !important;border-top:5px solid var(--sk) !important}
+.co-card.fake{border-top-color:#d9534f !important}
+
+/* Dark mode: tinted header instead of a bright block */
+html body.dark-mode .in-sec > .in-sec-h{background:color-mix(in srgb,var(--sk) 22%,#151b23) !important;border-inline-start:6px solid var(--sk) !important}
+html body.dark-mode .in-sec > .in-sec-h h2,html body.dark-mode .in-sec > .in-sec-h .in-chev{color:#f2f5f8 !important}
+body.dark-mode .hb-part-h{background:color-mix(in srgb,var(--sk) 22%,#151b23);color:#f2f5f8 !important;border-inline-start:6px solid var(--sk)}
+body.dark-mode .hb-part-h .hb-count{color:#d5dbe3}
+body.dark-mode .in-sec + .in-sec::after{background:var(--paper,#0b0f14)}
+
+@media (max-width:600px){
+  .in-sec{margin:22px 0 !important}
+  .in-sec + .in-sec::before{left:10%;right:10%}
+}
+@media print{
+  .in-sec{box-shadow:none}
+  .in-sec + .in-sec::before,.in-sec + .in-sec::after{display:none}
+}
+/* the old dark-mode fix for inline light backgrounds must not paint the section titles */
+html body.dark-mode [id] .in-sec > .in-sec-h h2,html body.dark-mode [id] .in-sec > .in-sec-h h2[style]{background:transparent !important}
+
 .lp-secgrid{margin-bottom:16px}
 .lp-ex.lp-sec{border-width:2px}
 .lp-ex.lp-sec small{display:block;font-size:12px;color:var(--ink-soft);margin:2px 0}
