@@ -32815,6 +32815,23 @@ body.dark-mode .rcm-key{background:#3a3100;color:#ffe9a3;border-color:#8a6d10}
 .vb-wrap img{height:20px;max-width:100%}
 .vb-txt{color:var(--muted);font-size:.8em;margin:6px 0 0}
 
+@page cert{size:A4 landscape;margin:0}
+@media print{
+ body.lp-printing{background:#fff !important;margin:0 !important;padding:0 !important}
+ body.lp-printing #lpPrint{page:cert;width:297mm;height:209mm;overflow:hidden;margin:0;padding:0}
+ #lpPrint .lp-cert{width:297mm;height:209mm;box-sizing:border-box;margin:0 !important;max-width:none !important;border-radius:0;border-width:8mm;padding:3.5mm;display:flex;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #lpPrint .lp-cin{flex:1;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;padding:8mm 18mm;border-width:2.5px}
+ #lpPrint .lp-cin>*{max-width:100%}
+ #lpPrint .lp-cfoot{width:100%}
+ #lpPrint .lp-cseal{font-size:46px}
+ #lpPrint .lp-ch{font-size:32px}
+ #lpPrint .lp-cname{font-size:44px}
+ #lpPrint .lp-cp{font-size:17px;line-height:1.7}
+ #lpPrint .lp-cdesks{font-size:12.5px;line-height:1.7;max-width:230mm}
+ #lpPrint .lp-cfoot b{font-size:16px}
+ #lpPrint .lp-cfoot small{font-size:13px}
+}
+
 .lp-secgrid{margin-bottom:16px}
 .lp-ex.lp-sec{border-width:2px}
 .lp-ex.lp-sec small{display:block;font-size:12px;color:var(--ink-soft);margin:2px 0}
@@ -33090,7 +33107,7 @@ body.dark-mode .lp-o.right{background:#173a2a;color:#e3f6ec}
 .lp-sigline{font-family:'Segoe Script','Brush Script MT',cursive;font-size:22px;border-bottom:1px solid #999;padding:0 10px 2px}
 .lp-certbtns a.btn{text-decoration:none}
 #lpPrint{display:none}
-@media print{body.lp-printing>*:not(#lpPrint){display:none !important}body.lp-printing #lpPrint{display:block !important}#lpPrint .lp-cert{box-shadow:none;max-width:none}@page{size:A4 landscape;margin:1cm}}
+@media print{body.lp-printing>*:not(#lpPrint){display:none !important}body.lp-printing #lpPrint{display:block !important}#lpPrint .lp-cert{box-shadow:none;max-width:none}}
 @media (max-width:600px){.lp-cname{font-size:26px}.lp-ch{font-size:20px}.lp-cin{padding:18px 12px}.lp-cfoot{justify-content:center;text-align:center}}
 .lp-exp{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px dashed var(--brand);border-radius:12px;padding:10px 14px;margin:0 0 12px;background:var(--card)}
 .lp-exp span{font-size:13.5px;color:var(--ink);line-height:1.6;flex:1;min-width:200px}
