@@ -24383,6 +24383,14 @@ function payDl(){ try{ var el=document.getElementById('payXlsx'); if(!el) return
   try{ if(typeof showToast==='function') showToast((typeof cycleAr==='function'&&cycleAr())?'بدأ تحميل نموذج كشف المرتبات':'Payroll template download started'); }catch(e){} }catch(e){ if(window.console) console.error('payDl',e); } }
 ahAfter('hbDeskInit','pay',function(k){ try{ if(k!=='hr'&&k!=='tax') return; var panel=document.getElementById(k+'-home'); if(!panel||panel.querySelector('.hb-desk-pay')) return; var ref=panel.querySelector('.hb-desk-rcm')||panel.querySelector('.hb-desk-pol')||panel.querySelector('.hb-desk-sop'); if(!ref) return;
   var b=dgAct('⬇️','Payroll template (Excel)','نموذج كشف المرتبات (Excel)','Social and health insurance, payroll tax, the journal entry and a reverse calculator · rates as of Dec 2026','تأمينات وتأمين صحي شامل وضريبة كسب العمل والقيد وحاسبة عكسية · معدلات ديسمبر 2026',"payDl()",'hb-desk-pay'); ref.parentNode.insertBefore(b,ref.nextSibling); try{ rcmPlaceBtns(k); }catch(x){} }catch(e){} });
+/* ===== Visitor counter at the bottom of the home page (visitor-badge service, same page_id as before) ===== */
+function vbMount(){ var home=document.getElementById('homeClean'); if(!home||document.getElementById('visitorBadge')) return;
+  var ar=(typeof cycleAr==='function')?cycleAr():document.documentElement.lang==='ar', d=document.createElement('div'); d.id='visitorBadge'; d.className='vb-wrap';
+  d.innerHTML='<img alt="'+(ar?'عدد الزوار':'Visitor count')+'" data-en-alt="Visitor count" data-ar-alt="عدد الزوار" referrerpolicy="no-referrer" decoding="async" src="https://visitor-badge.laobi.icu/badge?page_id=aymanhegazyy.github.io.Real_world_accounting" onerror="var w=document.getElementById(\'visitorBadge\'); if(w) w.style.display=\'none\';">'
+   +'<p class="vb-txt" data-en="visitors investing in their career" data-ar="زائر مهتم بتطوير مستقبله المهني">'+(ar?'زائر مهتم بتطوير مستقبله المهني':'visitors investing in their career')+'</p>';
+  home.appendChild(d); }
+(function(){ var go=function(){ try{ vbMount(); }catch(e){} }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,0); }); else setTimeout(go,0);
+  setTimeout(function(){ try{ ahAfter('setLanguage','vb',function(){ var i=document.querySelector('#visitorBadge img'); if(i) i.alt=((typeof cycleAr==='function')&&cycleAr())?'عدد الزوار':'Visitor count'; }); }catch(e){} },0); })();
 
 /* ===== Advanced optional desks (external auditor, reporting & consolidation): data-driven desk engine ===== */
 var ND_DESKS=[]; /* filled by ndRegister */
@@ -32802,6 +32810,10 @@ body.dark-mode .rcm-key{background:#3a3100;color:#ffe9a3;border-color:#8a6d10}
 .csd-list input{margin-top:4px;flex:none}
 .csd-note{font-size:12px;color:var(--muted);margin:8px 0 0}
 @media (max-width:700px){ .tk-grid{grid-template-columns:1fr} .tk-t{font-size:12px} }
+
+.vb-wrap{text-align:center;margin:30px 0 10px;padding:20px;border-top:1px solid var(--line-strong)}
+.vb-wrap img{height:20px;max-width:100%}
+.vb-txt{color:var(--muted);font-size:.8em;margin:6px 0 0}
 
 .lp-secgrid{margin-bottom:16px}
 .lp-ex.lp-sec{border-width:2px}
