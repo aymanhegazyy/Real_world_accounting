@@ -24391,6 +24391,30 @@ function vbMount(){ var home=document.getElementById('homeClean'); if(!home||doc
   home.appendChild(d); }
 (function(){ var go=function(){ try{ vbMount(); }catch(e){} }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,0); }); else setTimeout(go,0);
   setTimeout(function(){ try{ ahAfter('setLanguage','vb',function(){ var i=document.querySelector('#visitorBadge img'); if(i) i.alt=((typeof cycleAr==='function')&&cycleAr())?'عدد الزوار':'Visitor count'; }); }catch(e){} },0); })();
+/* ===== Home cleanup: a "NEW" badge disappears 30 days after the visitor first saw it, or once they open that tool ===== */
+var NBX_DAYS = 30, NBX_KEY = 'ah-hc-newbadge';
+function nbxLoad(){ try{ return JSON.parse(localStorage.getItem(NBX_KEY) || '{}') || {}; }catch(e){ return {}; } }
+function nbxSave(m){ try{ localStorage.setItem(NBX_KEY, JSON.stringify(m)); }catch(e){} }
+function nbxRun(){
+  var m = nbxLoad(), now = Date.now(), changed = false;
+  document.querySelectorAll('.qt-badge-new').forEach(function(b){
+    var host = b.closest('[id]'); if(!host) return;
+    var id = host.id, rec = m[id];
+    if(!rec){ rec = m[id] = {s: now}; changed = true; }
+    if(rec.o || (now - rec.s) > NBX_DAYS * 864e5) b.classList.add('hc-old');
+    if(!host.dataset.nbxBound){
+      host.dataset.nbxBound = '1';
+      host.addEventListener('click', function(){
+        var mm = nbxLoad(); mm[id] = mm[id] || {s: Date.now()}; mm[id].o = 1; nbxSave(mm);
+        b.classList.add('hc-old');
+      });
+    }
+  });
+  if(changed) nbxSave(m);
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(nbxRun, 600); });
+else setTimeout(nbxRun, 600);
+try{ ahAfter('showPanel','nbx',function(){ setTimeout(nbxRun,50); }); ahAfter('setLanguage','nbx',function(){ setTimeout(nbxRun,50); }); }catch(e){}
 
 /* ===== Advanced optional desks (external auditor, reporting & consolidation): data-driven desk engine ===== */
 var ND_DESKS=[]; /* filled by ndRegister */
@@ -32895,6 +32919,19 @@ body.dark-mode .in-sec + .in-sec::after{background:var(--paper,#0b0f14)}
 }
 /* the old dark-mode fix for inline light backgrounds must not paint the section titles */
 html body.dark-mode [id] .in-sec > .in-sec-h h2,html body.dark-mode [id] .in-sec > .in-sec-h h2[style]{background:transparent !important}
+
+/* ===== Home cleanup + palette A (navy and gold) ===== */
+/* welcome-back frame: steady gold, no colour cycling */
+html body .student-greeting-frame{animation:none !important;border-color:#F0B429 !important;box-shadow:0 0 0 3px rgba(240,180,41,.18) !important}
+/* sidebar group labels: one style, gold */
+html body .sidebar .side-section-label.group-operating,html body .sidebar .side-section-label.group-finance,html body .sidebar .side-section-label.group-projects,html body .sidebar .side-section-label.nd-side-lbl{color:#E8C15A !important;border-bottom-color:rgba(232,193,90,.35) !important}
+/* footer sits beside the fixed sidebar on desktop, not under it */
+@media (min-width:801px){
+  html body .ah-foot{margin-inline-start:max(282px,calc(262px + (100vw - 262px - 960px)/2)) !important;margin-inline-end:auto !important;border-top:2px solid rgba(201,162,39,.55)}
+}
+@media (max-width:800px){ html body .ah-foot{border-top:2px solid rgba(201,162,39,.55)} }
+/* NEW badges hidden once seen long enough or opened */
+.qt-badge-new.hc-old{display:none !important}
 
 .lp-secgrid{margin-bottom:16px}
 .lp-ex.lp-sec{border-width:2px}
