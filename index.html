@@ -24614,6 +24614,17 @@ window.addEventListener('scroll',uxScroll,{passive:true});
 window.addEventListener('resize',function(){ uxTopOffset(); });
 (function(){ function go(){ uxAll(); try{ var mo=new MutationObserver(uxSwapSoon); ['#sidebar','#homeClean','#bmBar'].forEach(function(s){ var e=document.querySelector(s); if(e) mo.observe(e,{childList:true,subtree:true,characterData:true}); }); }catch(e){} }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,700); }); else setTimeout(go,700); })();
+/* ===== SOS and toolbar fixes: toolbar overflow hint ===== */
+function fsxBm(){
+  var b=document.getElementById('bmBar'); if(!b) return;
+  var ov=b.scrollWidth>b.clientWidth+2, ltr=getComputedStyle(b).direction==='ltr';
+  b.classList.toggle('fsx-ov',ov); b.classList.toggle('fsx-ltr',ltr);
+  var end=Math.abs(b.scrollLeft)+b.clientWidth>=b.scrollWidth-4; b.classList.toggle('fsx-end',ov&&end);
+}
+(function(){ function go(){ fsxBm(); var b=document.getElementById('bmBar'); if(b) b.addEventListener('scroll',fsxBm,{passive:true}); }
+  window.addEventListener('resize',fsxBm);
+  try{ ahAfter('setLanguage','fsx',function(){ setTimeout(fsxBm,80); }); ahAfter('showPanel','fsx',function(){ setTimeout(fsxBm,80); }); }catch(e){}
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,800); }); else setTimeout(go,800); })();
 
 /* ===== Advanced optional desks (external auditor, reporting & consolidation): data-driven desk engine ===== */
 var ND_DESKS=[]; /* filled by ndRegister */
@@ -33229,6 +33240,18 @@ body.dark-mode .ux-sticky thead th{background:#1c2430}
   body.sidebar-open .ux-bar{z-index:44}
 }
 @media print{ .ux-bar,.ux-top,.dbn-tabs,.dbn-back{display:none !important} .dbn{box-shadow:none} }
+
+/* ===== SOS and toolbar fixes (no visual restyle) ===== */
+/* SOS and back-to-top sat on top of the sidebar on desktop */
+@media (min-width:801px){
+  html body #ayBtn{inset-inline-start:278px !important;inset-inline-end:auto !important}
+  html body .ux-top{inset-inline-start:278px;bottom:72px}
+}
+/* top toolbar: fit all items on common desktop widths, show a fade when it still scrolls */
+@media (min-width:801px){ html body #bmBar .bm-item{padding:6px 6px !important} }
+#bmBar.fsx-ov{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 46px),transparent)}
+#bmBar.fsx-ov.fsx-ltr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 46px),transparent)}
+#bmBar.fsx-ov.fsx-end{-webkit-mask-image:none;mask-image:none}
 
 .lp-secgrid{margin-bottom:16px}
 .lp-ex.lp-sec{border-width:2px}
