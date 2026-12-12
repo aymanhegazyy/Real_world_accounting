@@ -24831,6 +24831,127 @@ var ydxT=null; function ydxSoon(){ clearTimeout(ydxT); ydxT=setTimeout(ydxRun,40
 (function(){ try{ ahAfter('hmDay','ydx',ydxSoon); }catch(e){}
   function go(){ ydxRun(); var d=document.getElementById('hmDay'); if(d&&window.MutationObserver) new MutationObserver(ydxSoon).observe(d,{childList:true,subtree:true}); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,850); }); else setTimeout(go,850); })();
+/* ===== Home: live office scene (3 desks, staff typing, a manager walking between them, real reminders in the bubble) ===== */
+var OFX_GROUPS=[['trans',['ar','ap','recv','inv'],'ar'],['fin',['treasury','hr','gl','tax'],'treasury'],['ctrl',['constr','cost','bc','ratios','aud'],'cost']];
+var OFX_LAST='ofx-last-desk';
+function ofxAr(){ try{ return isArLang(); }catch(e){ return document.documentElement.lang==='ar'; } }
+function ofxEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function ofxDesks(){
+  var last={}; try{ last=JSON.parse(localStorage.getItem(OFX_LAST)||'{}')||{}; }catch(e){}
+  return OFX_GROUPS.map(function(g){ var k=last[g[0]]; return (k&&g[1].indexOf(k)>=0)?k:g[2]; });
+}
+function ofxRemember(k){ OFX_GROUPS.forEach(function(g){ if(g[1].indexOf(k)>=0){ var o={}; try{ o=JSON.parse(localStorage.getItem(OFX_LAST)||'{}')||{}; }catch(e){} o[g[0]]=k; try{ localStorage.setItem(OFX_LAST,JSON.stringify(o)); }catch(e){} } }); }
+function ofxName(k,ar){ try{ var n=hmDeskName(k,ar); if(n) return n; }catch(e){} try{ return WORKSPACES[k].kicker[ar?1:0]; }catch(e){ return k; } }
+function ofxMgr(k,ar){ try{ return dkMgr(k,ar)||{}; }catch(e){ return {}; } }
+function ofxCol(k){ return (typeof DK_COL!=='undefined'&&DK_COL[k])?DK_COL[k]:['#1e3a5f','#e8edf3','#9DB4CF']; }
+
+/* one workstation: desk, monitor, chair, a seated person typing; x = left edge */
+var OFX_SKIN=['#f1c9a5','#c98f62','#e8b98f'], OFX_HAIR=['#3d2a1e','#1d1d1d','#7a4a24'];
+function ofxStation(i,k,ar){
+  var c=ofxCol(k), x=[40,250,460][i], name=ofxName(k,ar);
+  var hair=i===1?'<path d="M-15 -4c0-24 30-24 30 0v6c-5-10-25-10-30 0z" fill="'+OFX_HAIR[i]+'"/>':(i===2?'<path d="M-15 -2c1-20 29-20 30 0c-6-6-24-6-30 0z" fill="'+OFX_HAIR[i]+'"/><path d="M-15 -2c-3 10-2 22 2 28h4c-4-8-5-18-2-26z" fill="'+OFX_HAIR[i]+'"/><path d="M15 -2c3 10 2 22-2 28h-4c4-8 5-18 2-26z" fill="'+OFX_HAIR[i]+'"/>':'<path d="M-14 -4c2-16 26-16 28 0c-7-5-21-5-28 0z" fill="'+OFX_HAIR[i]+'"/>');
+  return '<g class="ofx-st" data-k="'+k+'" transform="translate('+x+' 0)">'+
+    /* chair back */ '<rect x="22" y="128" width="40" height="46" rx="10" fill="#26364f"/>'+
+    /* person */ '<g class="ofx-typ ofx-d'+i+'"><g transform="translate(42 112)"><circle r="16" fill="'+OFX_SKIN[i]+'"/>'+hair+'<circle cx="-5" cy="2" r="1.8" fill="#1d1d1d"/><circle cx="5" cy="2" r="1.8" fill="#1d1d1d"/><path d="M-5 9q5 4 10 0" stroke="#7a3d2a" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>'+
+      '<rect x="24" y="128" width="36" height="44" rx="12" fill="'+c[0]+'"/><path d="M36 128l6 10 6-10" fill="#ffffff" opacity=".9"/>'+
+      '<g class="ofx-arm"><rect x="52" y="146" width="34" height="9" rx="4.5" fill="'+c[0]+'"/><circle cx="88" cy="150" r="5" fill="'+OFX_SKIN[i]+'"/></g></g>'+
+    /* monitor */ '<rect x="86" y="112" width="64" height="44" rx="5" fill="#2a3b55"/><rect class="ofx-scr" x="91" y="117" width="54" height="34" rx="3" fill="'+c[2]+'"/>'+
+    '<g class="ofx-lines"><rect x="96" y="123" width="30" height="3" rx="1.5" fill="#0f2340" opacity=".55"/><rect x="96" y="130" width="40" height="3" rx="1.5" fill="#0f2340" opacity=".4"/><rect x="96" y="137" width="22" height="3" rx="1.5" fill="#0f2340" opacity=".55"/></g>'+
+    '<rect x="113" y="156" width="10" height="9" fill="#2a3b55"/>'+
+    /* desk */ '<rect x="6" y="165" width="164" height="12" rx="3" fill="#c9a26b"/><rect x="6" y="165" width="164" height="4" rx="2" fill="'+c[0]+'"/>'+
+    '<rect x="14" y="177" width="8" height="56" fill="#8a6d42"/><rect x="154" y="177" width="8" height="56" fill="#8a6d42"/>'+
+    '<rect x="70" y="179" width="76" height="30" rx="4" fill="#b08a55"/><rect x="104" y="191" width="10" height="3" rx="1.5" fill="#E8C15A"/>'+
+    /* details per desk */ (i===0?'<g transform="translate(150 140)"><rect x="-8" y="10" width="16" height="15" rx="3" fill="#ffffff"/><path d="M8 14h4a3 3 0 0 1 0 8h-4" stroke="#ffffff" stroke-width="2" fill="none"/><path class="ofx-steam" d="M-3 6c-3-4 3-6 0-10M3 6c-3-4 3-6 0-10" stroke="#cbd5e1" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>':'')+
+    (i===1?'<g transform="translate(18 150)"><rect x="0" y="4" width="22" height="11" rx="2" fill="#f4f1e8"/><rect x="2" y="0" width="22" height="11" rx="2" fill="#ffffff" stroke="#cbd5e1"/></g>':'')+
+    (i===2?'<g transform="translate(150 132)"><rect x="-7" y="18" width="14" height="14" rx="3" fill="#b86b3f"/><path d="M0 18c-10-8-6-18 0-20c6 2 10 12 0 20" fill="#3B6D11"/><path d="M0 18c-4-10 6-16 12-14c-2 8-6 12-12 14" fill="#639922"/></g>':'')+
+    /* name plate */ '<rect class="ofx-plate" x="14" y="214" width="148" height="24" rx="7" fill="#0f2340" stroke="'+c[0]+'" stroke-width="2"/>'+
+    '<text x="88" y="230" text-anchor="middle" class="ofx-lbl">'+ofxEsc(name)+'</text>'+
+  '</g>';
+}
+function ofxSvg(ar){
+  var ks=ofxDesks();
+  return '<svg class="ofx-svg" viewBox="0 0 680 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="'+(ar?'مشهد مكتب: موظفين بيشتغلوا على مكاتبهم ومدير بيلفّ بينهم':'Office scene: staff working at their desks and a manager walking between them')+'">'+
+   '<rect width="680" height="290" fill="var(--ofx-bg)"/><rect y="182" width="680" height="108" fill="var(--ofx-floor)"/><path d="M0 182H680" stroke="#E8C15A" stroke-width="2"/>'+
+   /* window */ '<g transform="translate(24 16)"><rect width="120" height="74" rx="6" fill="#1b3a63"/><rect x="6" y="6" width="108" height="62" rx="3" fill="#24497a"/><path d="M6 60l18-14 12 8 20-22 22 14 14-8 22 10v14H6z" fill="#183457"/><circle class="ofx-sun" cx="92" cy="22" r="8" fill="#E8C15A" opacity=".85"/><path d="M60 6v62M6 37h108" stroke="#1b3a63" stroke-width="3"/></g>'+
+   /* chart board */ '<g transform="translate(168 18)"><rect width="104" height="64" rx="6" fill="#1b3a63"/><path class="ofx-chart" d="M12 50l18-16 16 10 20-24 26 12" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="12" y="10" width="40" height="5" rx="2.5" fill="#E8C15A" opacity=".7"/></g>'+
+   /* clock */ '<g transform="translate(560 52)"><circle r="26" fill="#ffffff"/><circle r="26" fill="none" stroke="#E8C15A" stroke-width="3"/><path d="M0 -20v4M0 16v4M-20 0h4M16 0h4" stroke="#0f2340" stroke-width="2"/><line class="ofx-hm" x1="0" y1="0" x2="0" y2="-12" stroke="#0f2340" stroke-width="3" stroke-linecap="round"/><line class="ofx-hs" x1="0" y1="0" x2="0" y2="-19" stroke="#A32D2D" stroke-width="1.6" stroke-linecap="round"/><circle r="2.5" fill="#0f2340"/></g>'+
+   /* printer */ '<g transform="translate(624 132)"><rect x="-22" y="20" width="44" height="30" rx="5" fill="#cbd5e1"/><rect x="-16" y="12" width="32" height="10" rx="2" fill="#94a3b8"/><rect class="ofx-paper" x="-12" y="40" width="24" height="18" rx="1" fill="#ffffff"/><rect x="-22" y="50" width="44" height="30" rx="3" fill="#94a3b8"/></g>'+
+   /* plant */ '<g transform="translate(616 182)"><rect x="-12" y="-4" width="24" height="22" rx="4" fill="#b86b3f"/><path d="M0 -4c-16-12-12-34 0-36c12 2 16 24 0 36" fill="#3B6D11"/><path d="M0 -4c-6-18 10-30 22-26c-2 14-10 22-22 26" fill="#639922"/><path d="M0 -4c6-18-10-30-22-26c2 14 10 22 22 26" fill="#4d7f1b"/></g>'+
+   ks.map(function(k,i){ return ofxStation(i,k,ar); }).join('')+
+   /* manager */ '<g class="ofx-mgr"><g transform="translate(0 246) scale(1.4)">'+
+     '<g class="ofx-bub"><g transform="translate(0 -78) scale(.72)"><rect class="ofx-bub-r" x="-80" y="-44" width="160" height="36" rx="12" fill="#ffffff" stroke="#E8C15A" stroke-width="2.5"/><path d="M-8 -9l8 12 8-12z" fill="#ffffff"/><text class="ofx-bub-t" x="0" y="-20" text-anchor="middle"></text></g></g>'+
+     '<g class="ofx-body"><circle cx="0" cy="-56" r="15" fill="#e0ac82"/><path d="M-15 -60c1-17 29-17 30 0c-8-6-22-6-30 0z" fill="#5a5a5a"/><circle cx="-5" cy="-54" r="1.8" fill="#1d1d1d"/><circle cx="5" cy="-54" r="1.8" fill="#1d1d1d"/><path d="M-5 -47q5 4 10 0" stroke="#7a3d2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+     '<rect x="-16" y="-40" width="32" height="44" rx="10" fill="#0f2340"/><path d="M-6 -40l6 12 6-12" fill="#ffffff"/><path d="M0 -36v22" stroke="#E8C15A" stroke-width="3"/>'+
+     '<g transform="translate(14 -26)"><rect x="0" y="0" width="16" height="22" rx="2" fill="#c9a26b"/><rect x="3" y="4" width="10" height="14" rx="1" fill="#ffffff"/><path d="M5 8h6M5 12h6" stroke="#0f2340" stroke-width="1.2"/></g></g>'+
+     '<g transform="translate(-7 4)"><rect class="ofx-leg1" x="-3" y="0" width="7" height="24" rx="3" fill="#26364f"/></g><g transform="translate(7 4)"><rect class="ofx-leg2" x="-3" y="0" width="7" height="24" rx="3" fill="#26364f"/></g>'+
+   '</g></g>'+
+  '</svg>';
+}
+/* messages: built from what the home page already knows (the "Your day" chips), plus a few tips */
+function ofxMsgs(ar){
+  var out=[];
+  document.querySelectorAll('#hmDay .hm-chip').forEach(function(c){
+    var t=(c.textContent||'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').replace(/\s+/g,' ').trim(); if(!t) return;
+    if(c.classList.contains('ydx-fu')) out.push(ar?'عندك '+t+' مستنية':'You have '+t+' waiting');
+    else if(c.classList.contains('ydx-path')) out.push(t);
+    else if(c.classList.contains('ydx-pv')&&c.classList.contains('warn')) out.push(ar?'متنساش تحفظ تقدّمك':'Remember to back up');
+    else if(c.classList.contains('ydx-week')) out.push(t);
+    else if(c.classList.contains('ydx-exam')) out.push(t);
+  });
+  var tips=ar?['صباح الخير يا فريق','قايمة الصباح الأول','القيد لازم يتوازن','راجع الـ aging النهارده','أي استفسار؟ أنا هنا']:['Good morning, team','Morning checklist first','Debits must equal credits','Check the aging today','Questions? I\'m here'];
+  return out.concat(tips);
+}
+var ofxI=0, ofxMsgList=[];
+function ofxSay(){
+  var t=document.querySelector('#ofxScene .ofx-bub-t'), r=document.querySelector('#ofxScene .ofx-bub-r'); if(!t||!r) return;
+  if(!ofxMsgList.length) ofxMsgList=ofxMsgs(ofxAr());
+  var msg=ofxMsgList[ofxI%ofxMsgList.length]; ofxI++;
+  t.textContent=msg;
+  var w=140; try{ w=Math.max(110,Math.min(300,t.getComputedTextLength()+30)); }catch(e){}
+  r.setAttribute('width',w); r.setAttribute('x',-w/2); t.setAttribute('x',0);
+}
+function ofxRender(){
+  var home=document.getElementById('homeClean'); if(!home) return;
+  var box=document.getElementById('ofxScene'), ar=ofxAr();
+  if(!box){ box=document.createElement('section'); box.id='ofxScene'; box.className='ofx-wrap'; }
+  ofxPlaceBox(box);
+  box.setAttribute('aria-label',ar?'مكتبك النهارده':'Your office today');
+  box.innerHTML='<div class="ofx-head"><b>'+(ar?'مكتبك النهارده':'Your office today')+'</b></div>'+ofxSvg(ar);
+  ofxMsgList=ofxMsgs(ar); ofxI=0; ofxPos=0; ofxPlace(false); ofxSay(); ofxBubble(true);
+  ofxWatch(box);
+}
+/* keep the scene right above "Your day" (that block may be built after the scene) */
+function ofxPlaceBox(box){ var home=document.getElementById('homeClean'), day=document.getElementById('hmDay'); if(!home||!box) return; if(day&&day.parentNode){ if(box.nextElementSibling!==day) day.parentNode.insertBefore(box,day); } else if(!box.parentNode) home.insertBefore(box,home.firstChild); }
+/* the manager walks desk to desk: stop, say something, move on */
+var OFX_STOPS=[36,233,443,233], ofxPos=0, ofxTimer=null;
+function ofxReduced(){ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function ofxBubble(on){ var b=document.querySelector('#ofxScene .ofx-bub'); if(b) b.classList.toggle('is-on',on); }
+function ofxPlace(face){ var m=document.querySelector('#ofxScene .ofx-mgr'); if(!m) return; m.style.transform='translateX('+OFX_STOPS[ofxPos]+'px)'; var body=m.querySelector('.ofx-body'); if(body&&face!==false) body.setAttribute('transform',face<0?'scale(-1 1)':''); }
+function ofxStep(){
+  var b=document.getElementById('ofxScene'); if(!b||b.classList.contains('ofx-paused')) return;
+  var m=b.querySelector('.ofx-mgr'); if(!m) return;
+  if(ofxReduced()){ ofxSay(); return; }
+  var from=OFX_STOPS[ofxPos]; ofxPos=(ofxPos+1)%OFX_STOPS.length; var to=OFX_STOPS[ofxPos];
+  ofxBubble(false); m.classList.add('is-walking'); ofxPlace(to<from?-1:1);
+  setTimeout(function(){ m.classList.remove('is-walking'); ofxSay(); ofxBubble(true); },2300);
+}
+function ofxTick(){ clearInterval(ofxTimer); ofxTimer=setInterval(ofxStep,6500); }
+/* pause when not visible */
+function ofxWatch(box){
+  if(box.__ofxIO||!('IntersectionObserver' in window)) return;
+  box.__ofxIO=new IntersectionObserver(function(es){ es.forEach(function(e){ box.classList.toggle('ofx-paused',!e.isIntersecting||document.hidden); }); },{threshold:0.05});
+  box.__ofxIO.observe(box);
+}
+document.addEventListener('visibilitychange',function(){ var b=document.getElementById('ofxScene'); if(b) b.classList.toggle('ofx-paused',document.hidden); });
+(function(){
+  try{ ahAfter('openWorkspaceMenu','ofx',function(k){ if(k) ofxRemember(k); }); }catch(e){}
+  try{ ahAfter('setLanguage','ofx',function(){ setTimeout(ofxRender,160); }); }catch(e){}
+  var ofxHome=function(){ setTimeout(function(){ var b=document.getElementById('ofxScene'); if(!b) return; var want=ofxDesks().join(','), have=[].map.call(b.querySelectorAll('.ofx-st'),function(g){ return g.dataset.k; }).join(','); if(want!==have) ofxRender(); },150); };
+  try{ ahAfter('goHome','ofx',ofxHome); ahAfter('showPanel','ofx',ofxHome); }catch(e){}
+  try{ ahAfter('hmDay','ofx',function(){ setTimeout(function(){ ofxPlaceBox(document.getElementById('ofxScene')); ofxMsgList=ofxMsgs(ofxAr()); },120); }); }catch(e){}
+  function go(){ ofxRender(); ofxTick(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(go,900); }); else setTimeout(go,900);
+})();
 
 /* ===== Advanced optional desks (external auditor, reporting & consolidation): data-driven desk engine ===== */
 var ND_DESKS=[]; /* filled by ndRegister */
@@ -33587,6 +33708,48 @@ html body #hmDay .hm-chip.ydx .ydx-sep{position:absolute;width:1px;height:1px;ov
 html body #hmDay .hm-chip.ydx .ydx-tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 9px;background:color-mix(in srgb,var(--yc) 14%,#ffffff);color:var(--yc)}
 body.dark-mode #hmDay .hm-chip.ydx .ydx-tag{background:color-mix(in srgb,var(--yc) 35%,#151b23);color:#f2f5f8}
 body.dark-mode #hmDay .hm-chip.ydx .ydx-bar{background:#2a3444}
+
+/* ===== Home: live office scene ===== */
+#ofxScene{--ofx-bg:#0f2340;--ofx-floor:#152d50;margin:0 0 16px;border-radius:16px;overflow:hidden;border:1.5px solid rgba(232,193,90,.45);background:#0f2340;box-shadow:0 6px 20px rgba(15,23,42,.14)}
+.ofx-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:10px 16px 0;color:#f2f5f8}
+.ofx-head b{font-size:15px;color:#F0C75E}
+.ofx-head span{font-size:12.5px;color:#cfd8e3}
+.ofx-svg{display:block;width:100%;height:auto;max-height:340px}
+.ofx-lbl{font:800 13px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;fill:#ffffff}
+.ofx-bub-t{font:700 13px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;fill:#0f2340}
+#ofxScene .ofx-svg{pointer-events:none}
+.ofx-mgr{transition:transform 2.2s ease-in-out}
+.ofx-bub{opacity:0;transition:opacity .35s ease}
+.ofx-bub.is-on{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .ofx-typ{animation:ofxTyp .55s ease-in-out infinite alternate}
+  .ofx-d1{animation-duration:.5s;animation-delay:.2s}.ofx-d2{animation-duration:.6s;animation-delay:.1s}
+  .ofx-arm{animation:ofxArm .28s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+  .ofx-lines rect{animation:ofxLine 3s steps(4) infinite}
+  .ofx-scr{animation:ofxScr 4s ease-in-out infinite}
+  .ofx-steam{animation:ofxSteam 2.4s ease-in-out infinite}
+  .ofx-paper{animation:ofxPaper 5s ease-in-out infinite}
+  .ofx-hs{animation:ofxSpin 60s linear infinite;transform-origin:0 0}
+  .ofx-hm{animation:ofxSpin 600s linear infinite;transform-origin:0 0}
+  .ofx-sun{animation:ofxSun 6s ease-in-out infinite alternate}
+  .ofx-mgr.is-walking .ofx-leg1{animation:ofxStep .32s linear infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+  .ofx-mgr.is-walking .ofx-leg2{animation:ofxStep .32s linear infinite alternate-reverse;transform-box:fill-box;transform-origin:50% 0}
+  .ofx-mgr.is-walking .ofx-body{animation:ofxBob .32s ease-in-out infinite alternate}
+}
+@keyframes ofxTyp{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes ofxArm{from{transform:rotate(0)}to{transform:rotate(-6deg)}}
+@keyframes ofxLine{0%{opacity:.25}50%{opacity:.7}100%{opacity:.25}}
+@keyframes ofxScr{0%,100%{opacity:1}50%{opacity:.8}}
+@keyframes ofxSteam{0%{opacity:0;transform:translateY(4px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes ofxPaper{0%,30%{transform:translateY(-18px);opacity:0}45%{opacity:1}75%,100%{transform:translateY(6px);opacity:1}}
+@keyframes ofxSpin{to{transform:rotate(360deg)}}
+@keyframes ofxSun{from{opacity:.6}to{opacity:1}}
+@keyframes ofxStep{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
+@keyframes ofxBob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+#ofxScene.ofx-paused *{animation-play-state:paused !important}
+body.dark-mode #ofxScene{--ofx-bg:#0b1628;--ofx-floor:#10213b;background:#0b1628;border-color:rgba(232,193,90,.35)}
+@media (max-width:600px){ .ofx-head{padding:8px 12px 0} .ofx-head span{font-size:11.5px} .ofx-lbl{font-size:15px} .ofx-bub-t{font-size:15px} }
+@media print{ #ofxScene{display:none} }
 
 .lp-secgrid{margin-bottom:16px}
 .lp-ex.lp-sec{border-width:2px}
