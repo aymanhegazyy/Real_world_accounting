@@ -22318,7 +22318,7 @@ function dySummary(){ var m=dyModal(); if(m.hidden) DY.back=document.activeEleme
    One place for the named managers. Each is shown as "Name · Title" wherever that desk's manager speaks.
    MGN_ON=false keeps the titles alone (the phone-notification list is edited in place by the build). */
 var MGN_ON=true;
-var MGN={"tax":{"en":"Shady Emad","ar":"شادي عماد","ten":"Tax Manager","tar":"مدير الضرائب"},"treasury":{"en":"Shehap Hesham","ar":"شهاب هشام","ten":"Treasury Manager","tar":"مدير الخزينة"},"inv":{"en":"Ahmed Saeed","ar":"أحمد سعيد","ten":"Inventory Manager","tar":"مدير المخزون"},"hr":{"en":"Hany Adel","ar":"هاني عادل","ten":"Payroll & HR Manager","tar":"مدير الرواتب والموارد البشرية"},"cost":{"en":"Mohamed Fikry","ar":"محمد فكري","ten":"Cost Manager","tar":"مدير التكاليف"},"ar":{"en":"Ahmed Ayman","ar":"أحمد أيمن","ten":"AR Manager","tar":"مدير حسابات العملاء"},"gl":{"en":"Mohamed Ghaith","ar":"محمد غيث","ten":"GL & Closing Manager","tar":"مدير دفتر الأستاذ والإقفال"},"ratios":{"en":"Ahmed Ali","ar":"أحمد علي","ten":"Financial Analysis Manager","tar":"مدير التحليل المالي"},"ap":{"en":"Abdallah Ayman","ar":"عبدالله أيمن","ten":"AP Manager","tar":"مدير حسابات الموردين"}};
+var MGN={"xa":{"en":"Karim Nabil","ar":"كريم نبيل","ten":"External Audit Manager","tar":"مدير المراجعة الخارجية"},"fr":{"en":"Mona Fathy","ar":"منى فتحي","ten":"Financial Reporting Manager","tar":"مدير التقارير المالية"},"tax":{"en":"Shady Emad","ar":"شادي عماد","ten":"Tax Manager","tar":"مدير الضرائب"},"treasury":{"en":"Shehap Hesham","ar":"شهاب هشام","ten":"Treasury Manager","tar":"مدير الخزينة"},"inv":{"en":"Ahmed Saeed","ar":"أحمد سعيد","ten":"Inventory Manager","tar":"مدير المخزون"},"hr":{"en":"Hany Adel","ar":"هاني عادل","ten":"Payroll & HR Manager","tar":"مدير الرواتب والموارد البشرية"},"cost":{"en":"Mohamed Fikry","ar":"محمد فكري","ten":"Cost Manager","tar":"مدير التكاليف"},"ar":{"en":"Ahmed Ayman","ar":"أحمد أيمن","ten":"AR Manager","tar":"مدير حسابات العملاء"},"gl":{"en":"Mohamed Ghaith","ar":"محمد غيث","ten":"GL & Closing Manager","tar":"مدير دفتر الأستاذ والإقفال"},"ratios":{"en":"Ahmed Ali","ar":"أحمد علي","ten":"Financial Analysis Manager","tar":"مدير التحليل المالي"},"ap":{"en":"Abdallah Ayman","ar":"عبدالله أيمن","ten":"AP Manager","tar":"مدير حسابات الموردين"}};
 function mgnName(k,ar){ var p=MGN[k]; if(!p) return null; return ar?(p.ar+' · '+p.tar):(p.en+' · '+p.ten); }
 function mgnApply(){
   try{ Object.keys(MGN).forEach(function(k){
@@ -22367,7 +22367,7 @@ function dkInitials(s){ var w=String(s||'').trim().split(/\s+/); return (w[0]||'
 function dkMgr(k,ar){
   var p=(typeof MGN!=='undefined')?MGN[k]:null, t=(CHAT_MODAL_DESK_NAMES[k]||{}), icon=(DESK_MANAGERS[k]||{}).icon||'💬';
   if(p) return {name:ar?p.ar:p.en, title:ar?p.tar:p.ten, av:dkInitials(ar?p.ar:p.en)};
-  var ttl=String(ar?t.ar:t.en||'').split(' · ').pop();
+  var ttl=String((ar?t.ar:t.en)||'').split(' · ').pop();
   return {name:ttl, title:ar?'مدير المكتب':'Desk manager', av:icon};
 }
 function dkEsc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -27018,6 +27018,68 @@ function gmxSndBtn(){ var m=document.getElementById('gmxModal'); if(!m) return; 
 (function(){ try{ ahAfter('gmxRender','gmx-snd',function(){ gmxSndBtn(); var b=document.getElementById('gmxBody'); if(!b) return;
   if(b.querySelector('.gmx-res')) { var big=b.querySelector('.gmx-res .gmx-big'); gmxSnd(big&&/✗/.test(big.textContent)?'no':'win'); return; }
   var m=b.querySelector('.gmx-msg.good,.gmx-msg.no'); if(m) gmxSnd(m.classList.contains('good')?'good':'no'); }); }catch(e){} })();
+/* ===== Navigation fixes: phone/browser back stays inside the site, docs-forms page, dock «Company» back, Esc for mail and chat ===== */
+var NVX={i:0,restoring:false,ignorePop:0,dock:null};
+function nvxCur(){ try{ return currentPanelId||'__home__'; }catch(e){ return '__home__'; } }
+/* other code calls history.replaceState(null,…) to tidy the URL; keep our state on that entry */
+(function(){ try{ var rs=history.replaceState.bind(history); history.replaceState=function(s,t,u){ if(s==null&&history.state&&history.state.nvi!=null) s=history.state; return rs(s,t,u); }; }catch(e){} })();
+function nvxSt(){ var s=history.state; return (s&&s.nvi!=null)?s:null; }
+/* one history entry per view change */
+function nvxRecord(){ if(NVX.restoring) return; var cur=nvxCur(), st=nvxSt(); if(st&&st.v===cur&&!st.ov) return;
+  if(st&&st.ov){ try{ history.replaceState({nvi:st.nvi,v:cur},''); }catch(e){} return; }
+  NVX.i=(st?st.nvi:0)+1; try{ history.pushState({nvi:NVX.i,v:cur},''); }catch(e){} }
+/* full-screen overlays get their own entry, so the phone back button closes them first */
+function nvxOverlayOpened(name){ if(NVX.restoring) return; var st=nvxSt(); if(st&&st.ov===name) return; NVX.i=(st?st.nvi:0)+1; try{ history.pushState({nvi:NVX.i,v:nvxCur(),ov:name},''); }catch(e){} }
+function nvxOverlayClosed(name){ if(NVX.restoring) return; var st=nvxSt(); if(st&&st.ov===name){ NVX.ignorePop++; try{ history.back(); }catch(e){ NVX.ignorePop--; } } }
+function nvxOpenOverlays(){ var o=[]; var g=document.getElementById('gmxModal'); if(g&&g.getClientRects().length&&!g.hidden) o.push('gmx');
+  var m=document.getElementById('mailboxOverlay'); if(m&&m.classList.contains('is-open')) o.push('mail');
+  var c=document.getElementById('chatModalOverlay'); if(c&&c.classList.contains('is-open')) o.push('chat'); return o; }
+function nvxCloseOverlay(name){ NVX.restoring=true; try{ if(name==='gmx') gmxClose(); else if(name==='mail') closeMailbox(); else if(name==='chat') closeChatModal(); }catch(e){} NVX.restoring=false; }
+function nvxCloseSmall(){ ['srModal','ayOverlay','pvModal'].forEach(function(id){ var e=document.getElementById(id); if(e&&e.getClientRects().length){ try{ var b=e.querySelector('[aria-label="قفل"],[aria-label="Close"],.sr-x,.ay-x,.pv-x'); if(b) b.click(); }catch(x){} } });
+  document.querySelectorAll('.rt-dlg').forEach(function(d){ if(d.getClientRects().length){ var b=[].find.call(d.querySelectorAll('button'),function(x){ return /اقفل|Close|✕/.test(x.textContent+' '+(x.getAttribute('aria-label')||'')); }); if(b) b.click(); } }); }
+function nvxGo(v){ if(!v||v==='__home__') goHome(true); else if(v.indexOf('__menu__:')===0) openWorkspaceMenu(v.slice(9)); else showPanel(v); }
+window.addEventListener('popstate',function(e){
+  if(NVX.ignorePop>0){ NVX.ignorePop--; var s0=nvxSt(); if(s0) NVX.i=s0.nvi; return; }
+  var st=e.state; if(!st||st.nvi==null) return;
+  var back=st.nvi<NVX.i, ov=nvxOpenOverlays();
+  if(ov.length){ ov.forEach(nvxCloseOverlay); nvxCloseSmall(); NVX.i=st.nvi; if(st.v===nvxCur()) return; }
+  nvxCloseSmall();
+  NVX.restoring=true;
+  try{ if(back&&NVX.origWsBack&&st.v!==nvxCur()) NVX.origWsBack(); if(nvxCur()!==st.v) nvxGo(st.v); }catch(x){}
+  NVX.restoring=false; NVX.i=st.nvi;
+});
+/* the on-page «Back» buttons go through the same history, so both stay in step */
+function nvxWrapBack(){
+  if(NVX.wrapped||typeof wsBackClick!=='function'||typeof goBack!=='function') return; NVX.wrapped=1;
+  var ws=wsBackClick, gb=goBack;
+  NVX.origWsBack=function(){ var c=nvxCur(); if(NVX.dock&&NVX.dock===c){ NVX.dock=null; gb(); } else ws(); };
+  window.wsBackClick=function(){ if(NVX.restoring) return NVX.origWsBack(); var st=nvxSt(); if(st&&st.nvi>0&&!st.ov){ history.back(); return; } NVX.origWsBack(); nvxRecordReplace(); };
+  window.goBack=function(){ if(NVX.restoring) return gb.apply(this,arguments); var st=nvxSt(); if(st&&st.nvi>0&&!st.ov){ history.back(); return; } gb.apply(this,arguments); nvxRecordReplace(); };
+}
+function nvxRecordReplace(){ try{ var st=nvxSt(); history.replaceState({nvi:st?st.nvi:0,v:nvxCur()},''); }catch(e){} }
+/* «Company» in the dock: Back returns to where you came from, like the other dock buttons */
+function nvxDock(){ try{ if(typeof BM_ITEMS==='undefined') return; BM_ITEMS.forEach(function(x){ if(x[0]==='co'&&!x.nvx){ var f=x[5]; x[5]=function(){ f.apply(this,arguments); NVX.dock='overview'; }; x.nvx=1; } }); }catch(e){} }
+/* the document-forms page lives with the other pages and has a Back button */
+function nvxDocs(){
+  var p=document.getElementById('desk-docs-forms'), main=document.getElementById('main-content'); if(!p||!main) return;
+  if(p.parentElement!==main){ main.appendChild(p); p.style.margin='0'; p.style.maxWidth='none'; }
+  try{ if(typeof PANEL_TO_WS!=='undefined'&&!PANEL_TO_WS['desk-docs-forms']) PANEL_TO_WS['desk-docs-forms']='learn'; }catch(e){}
+}
+/* Esc closes the mailbox and the manager chat, like every other window (top one first) */
+document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return;
+  var c=document.getElementById('chatModalOverlay'), m=document.getElementById('mailboxOverlay');
+  if(c&&c.classList.contains('is-open')){ try{ closeChatModal(); }catch(x){} e.stopPropagation(); return; }
+  if(m&&m.classList.contains('is-open')){ try{ closeMailbox(); }catch(x){} e.stopPropagation(); }
+},true);
+(function(){
+  function boot(){ nvxWrapBack(); nvxDock(); nvxDocs(); try{ history.replaceState({nvi:0,v:nvxCur()},''); }catch(e){} NVX.i=0; }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,80); }); else setTimeout(boot,80);
+  ['showPanel','openWorkspaceMenu','goHome','backToTabList'].forEach(function(f){ try{ ahAfter(f,'nvx-'+f,function(){ setTimeout(nvxRecord,0); }); }catch(e){} });
+  try{ ahAfter('setLanguage','nvx-lang',function(){ nvxDocs(); }); }catch(e){}
+  try{ ahAfter('gmxOpen','nvx-gmx-o',function(){ nvxOverlayOpened('gmx'); }); ahAfter('gmxClose','nvx-gmx-c',function(){ nvxOverlayClosed('gmx'); }); }catch(e){}
+  try{ ahAfter('openMailbox','nvx-mb-o',function(){ nvxOverlayOpened('mail'); }); ahAfter('closeMailbox','nvx-mb-c',function(){ nvxOverlayClosed('mail'); }); }catch(e){}
+  try{ ahAfter('openRandomManagerChat','nvx-ch-o',function(){ nvxOverlayOpened('chat'); }); ahAfter('closeChatModal','nvx-ch-c',function(){ nvxOverlayClosed('chat'); }); }catch(e){}
+})();
 
 /* ===== Advanced optional desks (external auditor, reporting & consolidation): data-driven desk engine ===== */
 var ND_DESKS=[]; /* filled by ndRegister */
@@ -36721,6 +36783,47 @@ html body.hmq-back .hero #heroSub{display:none !important}
 }
 /* "Choose your office": plain heading with an underline instead of a heavy box */
 html body #chooseOfficeHeading.ledger-eyebrow{display:inline-block !important;border:0 !important;border-bottom:3px solid #f2b544 !important;border-radius:0 !important;background:none !important;box-shadow:none !important;outline:0 !important;padding:0 0 4px !important;margin-bottom:12px !important}
+
+/* ===== Navigation + colour fixes ===== */
+/* one Back button: same shape and size everywhere */
+html body .dbn-back,html body .ws-back,html body .nvx-back,html body #gmxBody .gmx-back{display:inline-flex !important;align-items:center;gap:6px;min-height:34px;padding:6px 14px !important;border-radius:10px !important;font:inherit;font-size:14px !important;font-weight:700 !important;line-height:1.2;cursor:pointer;border-width:1px !important;border-style:solid !important;text-decoration:none;box-shadow:none}
+/* on the dark desk banner: see-through white */
+html body .dbn-back,html body.dark-mode .dbn-back{background:rgba(255,255,255,.12) !important;border-color:rgba(255,255,255,.45) !important;color:#fff !important}
+html body .dbn-back:hover{background:rgba(255,255,255,.22) !important}
+/* on light pages: white with a navy outline */
+html body .ws-back,html body .nvx-back{background:#fff !important;border-color:#c7cedb !important;color:#10213a !important}
+html body .ws-back:hover,html body .nvx-back:hover{background:#f1f4f9 !important}
+html body.dark-mode .ws-back,html body.dark-mode .nvx-back{background:#232b39 !important;border-color:#4b5563 !important;color:#f1f5f9 !important}
+/* in the games: same shape, purple outline */
+html body #gmxBody .gmx-back{background:#fff !important;border-color:#cfc9f3 !important;color:#3c3489 !important;margin-bottom:10px}
+html body.dark-mode #gmxBody .gmx-back{background:#2a2550 !important;border-color:#5b4fc2 !important;color:#e4e0ff !important}
+html body .dbn-back:focus-visible,html body .ws-back:focus-visible,html body .nvx-back:focus-visible,html body #gmxBody .gmx-back:focus-visible{outline:3px solid #f2b544 !important;outline-offset:2px}
+#nvxDocsBack{margin:0 0 12px}
+/* plain .btn buttons had the browser's grey look */
+html body button.btn:not([class*="btn-"]){background:#fff;border:1px solid #c7cedb;color:#10213a;border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer}
+html body button.btn:not([class*="btn-"]):hover{background:#f1f4f9}
+html body.dark-mode button.btn:not([class*="btn-"]){background:#232b39;border-color:#4b5563;color:#f1f5f9}
+/* colour contrast (WCAG AA 4.5:1 for small text) — light */
+html body:not(.dark-mode) .type-pill.type-Liability{color:#9a3412 !important}
+html body.dark-mode .type-pill.type-Liability{color:#fdba74 !important}
+html body:not(.dark-mode) .type-pill.type-Expense{color:#b91c1c !important}
+html body.dark-mode .type-pill.type-Expense{color:#fca5a5 !important}
+html body:not(.dark-mode) #learn-glossary-list span[style*="--info"]{color:#0369a1 !important}
+html body.dark-mode #learn-glossary-list span[style*="--info"]{color:#7dd3fc !important}
+html body .cal-ev .cal-kind[style*="c9872e"]{background:#8a5a12 !important}
+html body .cal-dow.we{color:#5b6472 !important;opacity:1 !important}
+html body .mm-alert-bar{background:#b45309 !important}
+html body .mm-alert-bar > span{color:#fff !important}
+html body #gmxBody .cur > b{background:#7a4f10 !important;color:#fff !important}
+/* dark */
+html body.dark-mode .type-pill.status-ok{color:#86efac !important}
+html body.dark-mode .type-pill.status-bad{color:#fca5a5 !important}
+html body.dark-mode .type-pill.type-Maintenance,html body.dark-mode .type-pill.type-EndConsumer{color:#3f3a2c !important}
+html body.dark-mode [onclick^="ivSelect"] small{color:inherit !important;opacity:.9}
+html body.dark-mode [onclick="crStart()"]{background:#0f766e !important;color:#fff !important;border-color:#0f766e !important}
+html body.dark-mode .cal-dow.we{color:#a3abb6 !important;opacity:1 !important}
+html body.dark-mode a[href*="-learn-flow-"] > span{color:#0b5e55 !important}
+html body.dark-mode .dbn-tab span,html body.dark-mode [title="تدريب وتطبيق"] > span{color:#c3c9d1 !important}
 
 .lp-secgrid{margin-bottom:16px}
 .lp-ex.lp-sec{border-width:2px}
