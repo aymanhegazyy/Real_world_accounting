@@ -14358,6 +14358,7 @@ function glManualPost(){
   const amount = Number(document.getElementById('gl-m-amount').value), desc = document.getElementById('gl-m-desc').value.trim();
   const msg = document.getElementById('gl-m-result'), ar = cycleAr();
   if(!dr || !cr || !amount){ msg.innerHTML = '<p class="msg msg-error">'+(ar?'أكمل الحساب المدين والدائن والمبلغ على الأقل.':'Complete the debit account, credit account, and amount at least.')+'</p>'; return; }
+  if(!(amount > 0)){ msg.innerHTML = '<p class="msg msg-error">'+(ar?'المبلغ لازم يكون رقم موجب. لو عاوز تعكس قيد، بدّل الحساب المدين والدائن.':'The amount must be a positive number. To reverse an entry, swap the debit and credit accounts.')+'</p>'; return; }
   if(dr.toLowerCase() === cr.toLowerCase()){ msg.innerHTML = '<p class="msg msg-error">'+(ar?'الحساب المدين والدائن مينفعش يكونوا نفس الحساب.':'Debit and credit accounts cannot be the same account.')+'</p>'; return; }
   const id = glPost([{account:dr,debit:amount},{account:cr,credit:amount}], desc || (ar?'قيد يدوي':'Manual entry'));
   msg.innerHTML = '<div class="msg msg-success"><strong>'+(ar?'تم ترحيل القيد. ':'Entry posted. ')+'</strong>'+(ar?'مدين ':'Dr ')+dr+' '+amount.toLocaleString()+' / '+(ar?'دائن ':'Cr ')+cr+' '+amount.toLocaleString()+'<br>'+(ar?'قيد اليومية ':'Journal entry ')+id+'</div>';
@@ -24041,7 +24042,7 @@ function wkSheetHint(k){ return {B2:wkT('دوّر في دفتر البنك عل�
 /* ---- journal entry form ---- */
 function wkRows(id){ if(!WK.rows[id]) WK.rows[id]=[{c:'',dr:'',cr:''},{c:'',dr:'',cr:''}]; return WK.rows[id]; }
 function wkAccOptions(sel){ var groups={Asset:wkT('أصول','Assets'),Liability:wkT('التزامات','Liabilities'),Equity:wkT('حقوق ملكية','Equity'),Revenue:wkT('إيرادات','Revenue'),Expense:wkT('مصروفات','Expenses')}, h='<option value="">'+wkT('— اختار الحساب —','— choose account —')+'</option>';
-  Object.keys(groups).forEach(function(g){ var a=companyCOA.filter(function(x){ return x.type===g; }); if(!a.length) return; h+='<optgroup label="'+groups[g]+'">'+a.map(function(x){ return '<option value="'+x.code+'"'+(x.code===sel?' selected':'')+'>'+x.code+' · '+wkEsc(wkAccName(x.code))+'</option>'; }).join('')+'</optgroup>'; }); return h; }
+  Object.keys(groups).forEach(function(g){ var a=companyCOA.filter(function(x){ return x.type===g; }); if(!a.length) return; h+='<optgroup label="'+groups[g]+'">'+a.map(function(x){ return '<option value="'+wkEsc(x.code)+'"'+(x.code===sel?' selected':'')+'>'+wkEsc(x.code)+' · '+wkEsc(wkAccName(x.code))+'</option>'; }).join('')+'</optgroup>'; }); return h; }
 function wkCheck(t,rows){ var lines=rows.filter(function(r){ return r.c||+r.dr||+r.cr; }), net={}, dr=0, cr=0;
   for(var i=0;i<lines.length;i++){ var r=lines[i], a=+String(r.dr).replace(/,/g,'')||0, b=+String(r.cr).replace(/,/g,'')||0; if(!r.c) return {e:'acc'}; if(a&&b) return {e:'both'}; if(!a&&!b) return {e:'amt'}; dr+=a; cr+=b; net[r.c]=wkR2((net[r.c]||0)+a-b); }
   if(!lines.length) return {e:'none'}; if(Math.abs(dr-cr)>0.005) return {e:'bal',d:wkR2(dr-cr)};
@@ -27080,6 +27081,44 @@ document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return;
   try{ ahAfter('openMailbox','nvx-mb-o',function(){ nvxOverlayOpened('mail'); }); ahAfter('closeMailbox','nvx-mb-c',function(){ nvxOverlayClosed('mail'); }); }catch(e){}
   try{ ahAfter('openRandomManagerChat','nvx-ch-o',function(){ nvxOverlayOpened('chat'); }); ahAfter('closeChatModal','nvx-ch-c',function(){ nvxOverlayClosed('chat'); }); }catch(e){}
 })();
+/* ===== GL manual entries are saved: replayed on load, included in the progress file, «Start over» clears them ===== */
+/* Only entries made by hand here (and reversals of them) are kept. Postings made from other desks stay per visit,
+   because those desks' own records start fresh on each visit; keeping them would make the GL disagree with the desks. */
+var GLP={key:'ah-gl-manual',ids:{},replaying:false};
+function glpLoad(){ try{ var a=JSON.parse(localStorage.getItem(GLP.key)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function glpSave(a){ try{ if(a.length) localStorage.setItem(GLP.key,JSON.stringify(a)); else localStorage.removeItem(GLP.key); }catch(e){} }
+function glpKeep(entry){ if(!entry) return; GLP.ids[entry.id]=1; var a=glpLoad(); a.push({lines:entry.lines,description:entry.description||''}); glpSave(a); }
+function glpEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function glpReplay(){ if(typeof GL==='undefined'||typeof glPost!=='function') return; var a=glpLoad(); if(!a.length) return;
+  GLP.replaying=true;
+  a.forEach(function(x){ if(!x||!Array.isArray(x.lines)) return; var d=0,c=0; x.lines.forEach(function(l){ d+=Number(l.debit)||0; c+=Number(l.credit)||0; });
+    if(Math.abs(d-c)>0.005||d<=0) return; /* never replay an unbalanced or empty entry */
+    var id=glPost(x.lines.map(function(l){ return l.debit?{account:String(l.account),debit:Number(l.debit)}:{account:String(l.account),credit:Number(l.credit)}; }),String(x.description||'')); GLP.ids[id]=1; });
+  GLP.replaying=false; }
+function glpReset(){ var ar=true; try{ ar=cycleAr(); }catch(e){}
+  var n=Object.keys(GLP.ids).length; if(!n){ glpMsg(ar?'مفيش قيود يدوية محفوظة.':'There are no saved manual entries.','info'); return; }
+  if(!confirm(ar?('هتتمسح القيود اليدوية ('+n+') من دفتر الأستاذ وميزان المراجعة. القيود اللي جاية من المكاتب التانية مش هتتأثر. نكمّل؟'):('This removes your '+n+' manual entr'+(n>1?'ies':'y')+' from the ledger and trial balance. Postings from other desks stay. Continue?'))) return;
+  GL.entries=GL.entries.filter(function(e){ return !GLP.ids[e.id]; });
+  GL.balances={}; GL.entries.forEach(function(e){ e.lines.forEach(function(l){ if(!GL.balances[l.account]) GL.balances[l.account]={debit:0,credit:0}; GL.balances[l.account].debit+=l.debit||0; GL.balances[l.account].credit+=l.credit||0; }); });
+  GLP.ids={}; glpSave([]); try{ glRender(); }catch(e){}
+  glpMsg(ar?'اتمسحت القيود اليدوية. تقدر تبدأ تمرين جديد.':'Manual entries removed. You can start a fresh exercise.','success'); }
+function glpMsg(t,k){ var m=document.getElementById('gl-m-result'); if(m) m.innerHTML='<p class="msg msg-'+(k==='success'?'success':'info')+'">'+glpEsc(t)+'</p>'; }
+function glpUi(){ var r=document.getElementById('gl-m-result'); if(!r) return; var ar=true; try{ ar=cycleAr(); }catch(e){}
+  var box=document.getElementById('glpBar');
+  if(!box){ box=document.createElement('div'); box.id='glpBar'; box.className='glp-bar'; r.parentNode.insertBefore(box,r); }
+  box.innerHTML='<small>'+(ar?'💾 القيود اليدوية بتتحفظ على جهازك وبتدخل في ملف حفظ التقدّم.':'💾 Manual entries are saved on this device and go into your progress file.')+'</small>'+
+    '<button type="button" class="btn" onclick="glpReset()">'+(ar?'↺ ابدأ من جديد':'↺ Start over')+'</button>'; }
+(function(){
+  function boot(){
+    if(typeof glManualPost==='function'&&!GLP.w){ GLP.w=1;
+      var mp=glManualPost; window.glManualPost=function(){ var n=GL.entries.length; var r=mp.apply(this,arguments); if(GL.entries.length>n) glpKeep(GL.entries[GL.entries.length-1]); return r; };
+      var rv=window.glReverseEntry; if(typeof rv==='function') window.glReverseEntry=function(){ var sel=document.getElementById('gl-rev-entry'), src=sel&&sel.value, n=GL.entries.length; var r=rv.apply(this,arguments); if(GL.entries.length>n&&src&&GLP.ids[src]) glpKeep(GL.entries[GL.entries.length-1]); return r; };
+    }
+    glpReplay(); glpUi(); try{ glRender(); }catch(e){}
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,120); }); else setTimeout(boot,120);
+  try{ ahAfter('setLanguage','glp-lang',function(){ glpUi(); }); }catch(e){}
+})();
 
 /* ===== Advanced optional desks (external auditor, reporting & consolidation): data-driven desk engine ===== */
 var ND_DESKS=[]; /* filled by ndRegister */
@@ -28585,7 +28624,7 @@ function glRender(){
   const revSel = document.getElementById('gl-rev-entry');
   if(revSel){
     const cur = revSel.value;
-    revSel.innerHTML = '<option value="">— Select —</option>' + [...GL.entries].sort((a,b)=>b.seqNo-a.seqNo).map(e=>`<option value="${e.id}">${e.id} — ${e.description||''}</option>`).join('');
+    revSel.innerHTML = '<option value="">— Select —</option>' + [...GL.entries].sort((a,b)=>b.seqNo-a.seqNo).map(e=>`<option value="${e.id}">${e.id} — ${csEsc(e.description||'')}</option>`).join('');
     if(GL.entries.some(e=>e.id===cur)) revSel.value = cur;
   }
 
@@ -29917,21 +29956,21 @@ const COST_FORMULAS = [
    explain_en:'Isolates the profit impact of selling more or fewer total units than budgeted, at the budgeted margin.',
    explain_ar:'بتعزل تأثير الربح لبيع وحدات إجمالية أكتر أو أقل من الموازنة، بالهامش الموازن.',
    inputs:[{key:'au',en:'Actual Units Sold',ar:'الوحدات المباعة فعليًا'},{key:'bu',en:'Budgeted Units',ar:'الوحدات الموازنة'},{key:'bcm',en:'Budgeted Contribution Margin per Unit',ar:'هامش المساهمة الموازن للوحدة'}],
-   compute:v=>(v.au-v.bu)*v.bcm, format:'var'},
+   compute:v=>(v.au-v.bu)*v.bcm, format:'varf'},
   {category:'salesvar', cat_en:'Sales & Profitability Variances', cat_ar:'انحرافات المبيعات والمزيج',
    name_en:'Sales Mix Variance', name_ar:'انحراف مزيج المبيعات',
    formula_en:'Actual Total Units × (Actual Mix % − Budgeted Mix %) × Standard Contribution Margin per Unit', formula_ar:'إجمالي الوحدات الفعلية × (% المزيج الفعلي − % المزيج الموازن) × هامش المساهمة المعياري للوحدة',
    explain_en:'Isolates the profit impact of selling a different proportion of this product than budgeted, at the same total volume.',
    explain_ar:'بتعزل تأثير الربح لبيع نسبة مختلفة من المنتج ده عن الموازنة، بنفس الحجم الإجمالي.',
    inputs:[{key:'atu',en:'Actual Total Units (all products)',ar:'إجمالي الوحدات الفعلية (كل المنتجات)'},{key:'amix',en:'Actual Mix % for this product (e.g. 45)',ar:'% المزيج الفعلي لهذا المنتج (مثلًا 45)'},{key:'bmix',en:'Budgeted Mix % for this product (e.g. 40)',ar:'% المزيج الموازن لهذا المنتج (مثلًا 40)'},{key:'scm',en:'Standard Contribution Margin per Unit',ar:'هامش المساهمة المعياري للوحدة'}],
-   compute:v=>v.atu*((v.amix-v.bmix)/100)*v.scm, format:'var'},
+   compute:v=>v.atu*((v.amix-v.bmix)/100)*v.scm, format:'varf'},
   {category:'salesvar', cat_en:'Sales & Profitability Variances', cat_ar:'انحرافات المبيعات والمزيج',
    name_en:'Sales Quantity Variance', name_ar:'انحراف الكمية الكلية للمبيعات',
    formula_en:'(Actual Total Units − Budgeted Total Units) × Budgeted Mix % × Standard Contribution Margin per Unit', formula_ar:'(إجمالي الوحدات الفعلية − إجمالي الوحدات الموازنة) × % المزيج الموازن × هامش المساهمة المعياري للوحدة',
    explain_en:'Isolates the profit impact of the overall market/volume being larger or smaller than budgeted, at the budgeted mix.',
    explain_ar:'بتعزل تأثير الربح لكون السوق/الحجم الإجمالي أكبر أو أصغر من الموازنة، بنفس المزيج الموازن.',
    inputs:[{key:'atu',en:'Actual Total Units (all products)',ar:'إجمالي الوحدات الفعلية (كل المنتجات)'},{key:'btu',en:'Budgeted Total Units (all products)',ar:'إجمالي الوحدات الموازنة (كل المنتجات)'},{key:'bmix',en:'Budgeted Mix % for this product (e.g. 40)',ar:'% المزيج الموازن لهذا المنتج (مثلًا 40)'},{key:'scm',en:'Standard Contribution Margin per Unit',ar:'هامش المساهمة المعياري للوحدة'}],
-   compute:v=>(v.atu-v.btu)*(v.bmix/100)*v.scm, format:'var'},
+   compute:v=>(v.atu-v.btu)*(v.bmix/100)*v.scm, format:'varf'},
   {category:'inv2', cat_en:'Inventory & Working Capital', cat_ar:'إدارة المخزون ورأس المال العامل',
    name_en:'Average Inventory', name_ar:'متوسط المخزون',
    formula_en:'(Beginning Inventory + Ending Inventory) ÷ 2', formula_ar:'(المخزون أول المدة + المخزون آخر المدة) ÷ 2',
@@ -30126,6 +30165,10 @@ function costCalc(uid){
     const tag = result>0 ? (ar?' (غير موات)':' (Unfavorable)') : (result<0 ? (ar?' (موات)':' (Favorable)') : '');
     el.textContent = result.toLocaleString(undefined,{maximumFractionDigits:2}) + tag;
   }
+  else if(item.format==='varf'){
+    const tag = result>0 ? (ar?' (موات)':' (Favorable)') : (result<0 ? (ar?' (غير موات)':' (Unfavorable)') : '');
+    el.textContent = result.toLocaleString(undefined,{maximumFractionDigits:2}) + tag;
+  }
   else el.textContent = result.toLocaleString(undefined,{maximumFractionDigits:2});
 }
 
@@ -30220,7 +30263,7 @@ const RECV_FORMULAS = [
    explain_en:'The real gain or loss caused purely by exchange rate movement between when a foreign invoice was recorded and when it was actually paid.',
    explain_ar:'المكسب أو الخسارة الحقيقية الناتجة بحتة عن حركة سعر الصرف بين وقت تسجيل فاتورة أجنبية ووقت سدادها فعليًا.',
    inputs:[{key:'idr',en:'Invoice Date Rate',ar:'سعر تاريخ الفاتورة'},{key:'pdr',en:'Payment Date Rate',ar:'سعر تاريخ السداد'},{key:'fca',en:'Foreign Currency Amount',ar:'مبلغ العملة الأجنبية'}],
-   compute:v=>(v.idr-v.pdr)*v.fca, format:'var'},
+   compute:v=>(v.idr-v.pdr)*v.fca, format:'varf'},
   {category:'import', cat_en:'Import & Landed Cost', cat_ar:'تكاليف الاستيراد والتكلفة الواصلة',
    name_en:'Landed Cost Factor', name_ar:'معامل التكلفة الواصلة',
    formula_en:'Total Landed Cost ÷ Supplier Invoice Price', formula_ar:'إجمالي التكلفة الواصلة ÷ سعر فاتورة المورد',
@@ -30269,6 +30312,10 @@ function recvCalc(uid){
   else if(item.format==='x') el.textContent = result.toFixed(2)+'x';
   else if(item.format==='var'){
     const tag = result>0 ? (ar?' (غير موات)':' (Unfavorable)') : (result<0 ? (ar?' (موات)':' (Favorable)') : '');
+    el.textContent = result.toLocaleString(undefined,{maximumFractionDigits:2}) + tag;
+  }
+  else if(item.format==='varf'){
+    const tag = result>0 ? (ar?' (موات)':' (Favorable)') : (result<0 ? (ar?' (غير موات)':' (Unfavorable)') : '');
     el.textContent = result.toLocaleString(undefined,{maximumFractionDigits:2}) + tag;
   }
   else el.textContent = result.toLocaleString(undefined,{maximumFractionDigits:2});
@@ -31601,7 +31648,7 @@ function deptRender(){
   const ar = cycleAr();
   grid.innerHTML = companyDepartments.map((d,i)=>
     `<div class="data-card" style="position:relative">
-      <strong>${ar?d.ar:d.en}</strong><span>${ar?d.en:d.ar}</span>
+      <strong>${csEsc(ar?d.ar:d.en)}</strong><span>${csEsc(ar?d.en:d.ar)}</span>
       <div style="display:flex;gap:6px;margin-top:8px">
         <button type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:12px" onclick="deptEdit(${i})">${ar?'✎ تعديل':'✎ Edit'}</button>
         <button type="button" class="btn btn-ghost" style="padding:4px 9px;font-size:12px;color:var(--debit);border-color:var(--debit)" onclick="deptRemove(${i})">${ar?'✕ حذف':'✕ Remove'}</button>
@@ -31615,7 +31662,7 @@ function deptRenderEmployeeOptions(){
   const sel = document.getElementById('ef-dept'); if(!sel) return;
   const ar = cycleAr();
   const current = sel.value;
-  sel.innerHTML = '<option value="">— Select —</option>' + companyDepartments.map(d=>`<option value="${d.en}">${ar?d.ar:d.en}</option>`).join('');
+  sel.innerHTML = '<option value="">— Select —</option>' + companyDepartments.map(d=>`<option value="${csEsc(d.en)}">${csEsc(ar?d.ar:d.en)}</option>`).join('');
   if(current) sel.value = current;
 }
 function deptAdd(){
@@ -31648,11 +31695,12 @@ function deptRemove(i){
   deptRender();
 }
 
+function csEsc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function coaRender(){
   const tbody = document.getElementById('coa-tbody'); if(!tbody) return;
   const ar = cycleAr();
   tbody.innerHTML = companyCOA.map((a,i)=>
-    `<tr class="coa-row"><td>${a.code}</td><td>${a.name}</td><td><span class="type-pill type-${a.type}">${a.type}</span></td><td>${a.purpose||''}</td>
+    `<tr class="coa-row"><td>${csEsc(a.code)}</td><td>${csEsc(a.name)}</td><td><span class="type-pill type-${csEsc(a.type)}">${csEsc(a.type)}</span></td><td>${csEsc(a.purpose||'')}</td>
       <td style="white-space:nowrap"><button type="button" class="btn btn-ghost" style="padding:3px 8px;font-size:12px" onclick="coaEdit(${i})">✎</button>
       <button type="button" class="btn btn-ghost" style="padding:3px 8px;font-size:12px;color:var(--debit);border-color:var(--debit)" onclick="coaRemove(${i})">✕</button></td></tr>`
   ).join('');
@@ -31663,6 +31711,7 @@ function coaAdd(){
   const type = document.getElementById('coa-new-type').value;
   const purpose = document.getElementById('coa-new-purpose').value.trim();
   if(!code || !name){ alert(cycleAr()?'اكتب الكود واسم الحساب على الأقل.':'Enter at least the code and account name.'); return; }
+  if(companyCOA.some(a=>String(a.code).trim()===code)){ alert(cycleAr()?('الكود '+code+' مستخدم بالفعل لحساب تاني. كل حساب لازم يكون ليه كود مختلف.'):('Code '+code+' is already used by another account. Each account needs its own code.')); return; }
   companyCOA.push({code, name, type, purpose});
   csSaveCOA();
   document.getElementById('coa-new-code').value='';
@@ -31674,6 +31723,7 @@ function coaEdit(i){
   const a = companyCOA[i]; if(!a) return;
   const ar = cycleAr();
   const newCode = prompt(ar?'الكود:':'Code:', a.code); if(newCode===null) return;
+  if(newCode.trim() && newCode.trim()!==String(a.code) && companyCOA.some((x,j)=>j!==i&&String(x.code).trim()===newCode.trim())){ alert(ar?('الكود '+newCode.trim()+' مستخدم بالفعل لحساب تاني.'):('Code '+newCode.trim()+' is already used by another account.')); return; }
   const newName = prompt(ar?'اسم الحساب:':'Account name:', a.name); if(newName===null) return;
   const newPurpose = prompt(ar?'الغرض:':'Purpose:', a.purpose||''); if(newPurpose===null) return;
   a.code = newCode.trim()||a.code; a.name = newName.trim()||a.name; a.purpose = newPurpose.trim();
@@ -36824,6 +36874,9 @@ html body.dark-mode [onclick="crStart()"]{background:#0f766e !important;color:#f
 html body.dark-mode .cal-dow.we{color:#a3abb6 !important;opacity:1 !important}
 html body.dark-mode a[href*="-learn-flow-"] > span{color:#0b5e55 !important}
 html body.dark-mode .dbn-tab span,html body.dark-mode [title="تدريب وتطبيق"] > span{color:#c3c9d1 !important}
+.glp-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px;padding:8px 10px;border:1px dashed #c7cedb;border-radius:10px}
+.glp-bar small{color:#4b5563}
+body.dark-mode .glp-bar{border-color:#4b5563}body.dark-mode .glp-bar small{color:#cbd5e1}
 
 .lp-secgrid{margin-bottom:16px}
 .lp-ex.lp-sec{border-width:2px}
