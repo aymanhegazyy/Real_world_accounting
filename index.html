@@ -4223,7 +4223,8 @@ html body.dark-mode .dh-kicker,html body.dark-mode .sn-btn:not(.alt),html body.d
 html body.dark-mode #learn-closeroom .sn-btn:not(.alt),html body.dark-mode #learn-closeroom .sn-btn:not(.alt) *{color:#fff !important}
 html body.dark-mode #learn-investigation button[style*="var(--brand);color:#fff"]{color:#0b0f14 !important}
 html body.dark-mode #sx-h{color:#ffb3c1 !important;background:#2a1a20 !important}
-html body.dark-mode #hmDay .pv-chip{background:#3a2d12 !important;color:#ffe2ab !important}
+html body.dark-mode #hmDay .pv-chip,html body.dark-mode .hero #hmDay.hmx-day .hm-chips > .hm-chip.pv-chip.ydx-pv{background:#3a2d12 !important;color:#ffe2ab !important}
+html body.dark-mode .hmp-foot p.home-note.hmp-tip{color:#aeb8c4 !important}
 /* calendar chips */
 .cal-kind[style*="#d9534f"]{background:#b83a36 !important}.cal-kind[style*="#2E86AB"]{background:#23708f !important}.cal-kind[style*="#e0842b"]{background:#a85a10 !important}
 html body .cal-kind{color:#fff !important}
@@ -4268,6 +4269,21 @@ body.dark-mode .bt2-box{background:#151b23;color:#eef1f7}body.dark-mode .bt2-big
  html body.hmp-sbfold.tab-open #workspaceChrome{max-width:none}
  html body.hmp-sbfold:not(.tab-open) #workspaceChrome{margin-inline:auto}
  html body.hmp-sbfold.fcs-on #menuToggle{display:none !important}
+}
+/* phone settings panel: named tiles */
+#hdtGrid{display:none}
+@media(max-width:600px){
+ html body header.hd-open .display-toggles{width:min(340px,calc(100vw - 20px));box-sizing:border-box;padding:10px}
+ html body header.hd-open .display-toggles>.display-toggle-btn{display:none !important}
+ html body header.hd-open #hdtGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+ #hdtGrid .hdt-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:80px;padding:6px 3px;border-radius:12px;border:1px solid var(--line);background:rgba(127,127,127,.12);color:var(--ink);font:inherit;cursor:pointer}
+ #hdtGrid .hdt-b.is-act{background:rgba(26,115,232,.2);border-color:#1A73E8}
+ #hdtGrid .hdt-b:focus-visible{outline:2px solid #1A73E8;outline-offset:2px}
+ #hdtGrid .hdt-i{height:24px;display:grid;place-items:center;font-size:17px;font-weight:800;line-height:1}
+ #hdtGrid .hdt-i svg{width:22px;height:22px}
+ #hdtGrid .hdt-l{font-size:13px;font-weight:600;line-height:1.25;text-align:center}
+ #hdtGrid .hdt-s{font-size:12px;font-weight:400;line-height:1.2;color:var(--ink-soft)}
+ #hdtGrid .is-off .hdt-i{opacity:.65}
 }
 </style>
 <style id="eiCss">
@@ -28790,6 +28806,33 @@ function bt2Chip(){ var b=document.querySelector('.nts-acts'); if(!b||b.querySel
   ahAfter('setLanguage','bt2',function(){ bt2Fab(); bt2Head(); });
   var boot=function(){ bt2Fab(); window.addEventListener('scroll',bt2Scroll,{passive:true}); }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
+/* ===== Phone settings panel (hdt): the six header buttons as named tiles with their state. The real buttons stay in the page; a tile clicks its button ===== */
+var HDT_P={
+ snd1:'<path d="M15 8a5 5 0 0 1 0 8"/><path d="M17.7 5a9 9 0 0 1 0 14"/><path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/>',
+ snd0:'<path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5"/><path d="M16 10l4 4m0 -4l-4 4"/>',
+ bell1:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',
+ bell0:'<path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/><path d="M3 3l18 18"/>',
+ moon:'<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008"/>',
+ eye:'<path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>',
+ info:'<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/>'};
+function hdtList(){ var c=document.body.classList, on=function(id){ var b=document.getElementById(id); return !!b&&b.getAttribute('aria-pressed')!=='false'; }, dk=c.contains('dark-mode'), ey=c.contains('eye-mode'), sn=on('sndBtn'), ml=on('mailNotifBtn');
+  return [
+   ['uxFsBtn','',bt2T('حجم الخط','Text size'),Math.round(uxFsGet()*100)+'%',''],
+   ['darkModeBtn','moon',bt2T('الوضع الليلي','Dark mode'),dk?bt2T('شغّال','On'):bt2T('مقفول','Off'),dk?'is-act':''],
+   ['eyeModeBtn','eye',bt2T('راحة العين','Eye comfort'),ey?bt2T('شغّالة','On'):bt2T('مقفولة','Off'),ey?'is-act':''],
+   ['sndBtn',sn?'snd1':'snd0',bt2T('الصوت','Sound'),sn?bt2T('شغّال','On'):bt2T('مقفول','Off'),sn?'':'is-off'],
+   ['mailNotifBtn',ml?'bell1':'bell0',bt2T('الإشعارات','Notifications'),ml?bt2T('شغّالة','On'):bt2T('مقفولة','Off'),ml?'':'is-off'],
+   ['aboutBtn','info',bt2T('عن الموقع','About'),'','']]; }
+function hdtPaint(){ var t=document.querySelector('header .display-toggles'); if(!t) return; var g=document.getElementById('hdtGrid');
+  if(!g){ g=document.createElement('div'); g.id='hdtGrid'; g.setAttribute('role','group'); t.appendChild(g); }
+  g.setAttribute('aria-label',bt2T('الإعدادات','Settings'));
+  hdtList().forEach(function(x){ if(!document.getElementById(x[0])) return; var b=g.querySelector('[data-hdt="'+x[0]+'"]');
+    if(!b){ b=document.createElement('button'); b.type='button'; b.setAttribute('data-hdt',x[0]); b.onclick=function(){ hdtGo(x[0]); }; g.appendChild(b); }
+    b.className='hdt-b '+x[4];
+    b.innerHTML='<span class="hdt-i" aria-hidden="true">'+(x[1]?'<svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+HDT_P[x[1]]+'</svg>':'<bdi dir="ltr">A±</bdi>')+'</span><span class="hdt-l">'+x[2]+'</span>'+(x[3]?' <span class="hdt-s">'+x[3]+'</span>':''); }); }
+function hdtGo(id){ var b=document.getElementById(id); if(!b) return; if(id==='aboutBtn') hdToggle(false); b.click(); hdtPaint(); }
+ahAfter('hdToggle','hdt',function(){ var h=document.querySelector('header'); if(h&&h.classList.contains('hd-open')) hdtPaint(); });
+ahAfter('setLanguage','hdt',function(){ if(document.getElementById('hdtGrid')) hdtPaint(); });
 /* ===== E-invoice lesson on the Tax desk (ei) ===== */
 var EI_SRC=[['https://portal.eta.gov.eg/ar/news/mnzwmt-alfatwrt-alalktrwnyt-9','ETA: costs and input VAT','مصلحة الضرائب: التكاليف وخصم الضريبة'],['https://www.eta.gov.eg/ar/news/tkhfyd-mhlt-al7-ayam-almmnwht-llmmwlyn-larsal-alfwatyr-alalktrwnyt-ly-almnzwmt-tdryjyana-aly','ETA: same-day sending','مصلحة الضرائب: الإرسال في نفس اليوم'],['https://www.eta.gov.eg/ar/news/mnzwmt-alfatwrt-alalktrwnyt-0','ETA: penalty','مصلحة الضرائب: الغرامة'],['https://sdk.invoicing.eta.gov.eg/einvoicingapi/02-cancel-document/','ETA system guide: cancel','دليل المنظومة: الإلغاء'],['https://sdk.invoicing.eta.gov.eg/einvoicingapi/03-reject-document/','ETA system guide: reject','دليل المنظومة: الرفض']];
 /* [question, options (first is right), why] */
