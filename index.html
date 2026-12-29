@@ -23477,12 +23477,12 @@ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded'
 /* ===== Phone header: the display buttons fold into one "more" button (hd) ===== */
 var HD_ON=true;
 function hdLabel(){ var b=document.getElementById('hdMore'); if(!b) return; var ar=(function(){ try{ return isArLang(); }catch(e){ return false; } })(); b.setAttribute('aria-label',ar?'إعدادات العرض':'Display settings'); b.title=ar?'إعدادات العرض':'Display settings'; }
-function hdToggle(force){ var h=document.querySelector('header'), b=document.getElementById('hdMore'); if(!h||!b) return; var open=(force===undefined)?!h.classList.contains('hd-open'):force; h.classList.toggle('hd-open',open); b.setAttribute('aria-expanded',open?'true':'false'); }
+function hdToggle(force){ var h=document.querySelector('header'), b=document.getElementById('hdMore'); if(!h||!b) return; var open=(force===undefined)?!h.classList.contains('hd-open'):force; h.classList.toggle('hd-open',open); b.setAttribute('aria-expanded',open?'true':'false'); if(open){ try{ uxSwap(); }catch(e){} } }
 function hdSetup(){ if(!HD_ON) return; var t=document.querySelector('header .display-toggles'); if(!t||document.getElementById('hdMore')) return;
   if(!t.id) t.id='hdToggles';
   var b=document.createElement('button'); b.type='button'; b.id='hdMore'; b.className='hd-more'; b.textContent='⋯'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls',t.id); b.onclick=function(e){ e.stopPropagation(); hdToggle(); };
   t.parentNode.insertBefore(b,t); hdLabel();
-  document.addEventListener('click',function(e){ var h=document.querySelector('header'); if(h&&h.classList.contains('hd-open')&&!t.contains(e.target)&&e.target!==b) hdToggle(false); });
+  document.addEventListener('click',function(e){ var h=document.querySelector('header'); if(h&&h.classList.contains('hd-open')&&!t.contains(e.target)&&!(e.composedPath&&e.composedPath().indexOf(t)>-1)&&!b.contains(e.target)) hdToggle(false); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var h=document.querySelector('header'); if(h&&h.classList.contains('hd-open')){ hdToggle(false); b.focus(); } } });
   try{ ahAfter('setLanguage','hd',hdLabel); }catch(e){} }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',hdSetup); else hdSetup();
@@ -39253,6 +39253,10 @@ body.dark-mode .mock-sec-head.mph-tools,body.dark-mode .mock-sec-head.mph-tools 
   header .display-toggles{display:none !important}
   body header.hd-open{z-index:58}
   header.hd-open .display-toggles{display:flex !important;position:absolute;top:calc(100% - 4px);inset-inline-end:10px;z-index:70;gap:6px;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+  /* the panel sits on the card colour, so its icons take the ink colour (they are white on the dark header) */
+  html body header.hd-open .display-toggles .display-toggle-btn{width:40px;height:40px;color:var(--ink) !important;background:rgba(127,127,127,.12);border-color:var(--line)}
+  html body header.hd-open .display-toggles .display-toggle-btn .ui-icw,html body header.hd-open .display-toggles .display-toggle-btn .ui-ic{color:inherit !important}
+  html body header.hd-open .display-toggles .display-toggle-btn.active{background:rgba(26,115,232,.2) !important;border-color:#1A73E8 !important}
   .hd-more{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:inherit;font-size:20px;line-height:1;cursor:pointer;font-family:inherit}
   .hd-more:focus-visible{outline:2px solid #fff;outline-offset:2px}
   #menuToggle{top:8px !important}
