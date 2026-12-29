@@ -4263,6 +4263,12 @@ body.dark-mode .bt2-box{background:#151b23;color:#eef1f7}body.dark-mode .bt2-big
 }
 @media(prefers-reduced-motion:reduce){#bt2Fab{transition:none !important}}
 @media print{#bt2Fab,#bt2Sheet,.bt2-x{display:none !important}}
+/* wide screens, menu folded: the header lines up with the page, and focus mode hides the ☰ button too */
+@media(min-width:801px){
+ html body.hmp-sbfold.tab-open #workspaceChrome{max-width:none}
+ html body.hmp-sbfold:not(.tab-open) #workspaceChrome{margin-inline:auto}
+ html body.hmp-sbfold.fcs-on #menuToggle{display:none !important}
+}
 </style>
 <style id="eiCss">
 /* ===== E-invoice lesson (ei) ===== */
@@ -27178,14 +27184,18 @@ function hmpSteps(){
 function hmpFoot(){ var f=document.querySelector('footer.ah-foot')||document.querySelector('footer.dk-merged'); if(!f) return; var a=document.getElementById('dipifrsBanner'), n=document.querySelector('#homeClean > p.home-note'), line=document.getElementById('hmpFoot');
   if(!line){ line=document.createElement('div'); line.id='hmpFoot'; line.className='hmp-foot'; f.insertBefore(line,f.firstChild); }
   if(a&&a.parentElement!==line){ a.classList.add('hmp-dip'); line.insertBefore(a,line.firstChild); } if(n&&n.parentElement!==line){ n.classList.add('hmp-tip'); line.appendChild(n); } }
-/* sidebar folds away on the home page on wide screens; the ☰ button brings it back */
-function hmpSide(){ var home=false; try{ home=currentPanelId==='home'||currentPanelId==='__home__'||!currentPanelId; }catch(e){ home=true; } var wide=window.innerWidth>800; document.body.classList.toggle('hmp-sbfold',home&&wide);
-  if(!(home&&wide)){ var sb=document.getElementById('sidebar'); if(sb&&sb.classList.contains('hmp-peek')) sb.classList.remove('hmp-peek'); } }
+/* on wide screens the sidebar stays folded on every page; the ☰ button brings it back */
+function hmpSide(){ var home=false; try{ home=currentPanelId==='home'||currentPanelId==='__home__'||!currentPanelId; }catch(e){ home=true; } var wide=window.innerWidth>800; document.body.classList.toggle('hmp-sbfold',wide);
+  if(!wide){ var sb=document.getElementById('sidebar'); if(sb&&sb.classList.contains('hmp-peek')) sb.classList.remove('hmp-peek'); } }
+/* the menu that was opened over the page closes as soon as something is chosen from it */
+function hmpUnpeek(){ var sb=document.getElementById('sidebar'); if(!sb||!sb.classList.contains('hmp-peek')) return; var inside=sb.contains(document.activeElement); sb.classList.remove('hmp-peek');
+  var t=document.getElementById('menuToggle'); if(t){ t.setAttribute('aria-expanded','false'); if(inside&&t.getClientRects().length) t.focus({preventScroll:true}); } }
 function hmpAll(){ hmpCta(); hmpGreet(); hmpSteps(); hmpFoot(); hmpSide(); }
 (function(){
   var run=function(){ hmpAll(); setTimeout(hmpAll,700); setTimeout(hmpAll,2200); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',run); else setTimeout(run,0);
   try{ ahAfter('openWorkspaceMenu','hmp',function(k){ hmpMark('desk',{k:k}); }); }catch(e){}
+  ['openWorkspaceMenu','showPanel','goHome','lpOpen','wkOpen','csuOpen','hbOpenPart'].forEach(function(n){ try{ ahAfter(n,'hmp-unpeek-'+n,hmpUnpeek); }catch(e){} });
   try{ ahAfter('lpOpen','hmp',function(){ hmpMark('path'); }); }catch(e){}
   try{ ahAfter('wkOpen','hmp',function(){ hmpMark('week'); }); }catch(e){}
   try{ ahAfter('gmxGo','hmp',function(v,a){ if(v&&v!=='hub'&&v!=='wheel') hmpMark('game',{v:v,a:a||0}); }); }catch(e){}
@@ -27198,8 +27208,8 @@ function hmpAll(){ hmpCta(); hmpGreet(); hmpSteps(); hmpFoot(); hmpSide(); }
   window.addEventListener('resize',function(){ hmpSide(); });
   document.addEventListener('click',function(e){ if(!document.body.classList.contains('hmp-sbfold')) return; var t=e.target.closest&&e.target.closest('#menuToggle,.menu-toggle'); var sb=document.getElementById('sidebar'); if(!sb) return;
     if(t){ e.preventDefault(); e.stopPropagation(); sb.classList.toggle('hmp-peek'); t.setAttribute('aria-expanded',String(sb.classList.contains('hmp-peek'))); return; }
-    if(sb.classList.contains('hmp-peek')&&!sb.contains(e.target)) sb.classList.remove('hmp-peek'); },true);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var sb=document.getElementById('sidebar'); if(sb&&sb.classList.contains('hmp-peek')) sb.classList.remove('hmp-peek'); } });
+    if(sb.classList.contains('hmp-peek')){ if(!sb.contains(e.target)) hmpUnpeek(); else if(e.target.closest('.side-item')) setTimeout(hmpUnpeek,0); } },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var sb=document.getElementById('sidebar'); if(sb&&sb.classList.contains('hmp-peek')) hmpUnpeek(); } });
 })();
 /* ===== Home hero: live inbox, compact hero for returning visitors, greeting row, SOS corner, office heading ===== */
 function hmqAr(){ try{ return isArLang(); }catch(e){ return document.documentElement.dir==='rtl'; } }
