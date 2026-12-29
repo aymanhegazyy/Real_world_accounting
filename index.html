@@ -28770,7 +28770,7 @@ function bt2Sheet(){ var m=document.getElementById('bt2Sheet'), ar=bt1Ar(); if(!
   var sc=BM_ITEMS.map(function(x){ var n=document.querySelector('#bmBar [data-bm="'+x[0]+'"] .bm-n'), c=n&&!n.hidden?n.textContent.trim():''; return '<button type="button" class="bt2-sc" onclick="bt2Do(\'bm:'+x[0]+'\')"><span class="bt2-ic" aria-hidden="true">'+x[1]+'</span><span>'+bt1E(ar?(BM_AR[x[0]]||x[3]):x[3])+'</span>'+(c?'<i>'+bt1E(c)+'</i>':'')+'</button>'; }).join('');
   m.innerHTML='<div class="bt2-box"><div class="bt2-t"><h2 id="bt2ShT">'+bt2T('مساعدة وأدوات','Help and tools')+'</h2><button type="button" class="bt2-c" onclick="bt2Close()" aria-label="'+bt2T('قفل','Close')+'"><span aria-hidden="true">✕</span></button></div>'+
     it('🆘',bt2T('اسأل أيمن','Ask Ayman'),bt2T('تلميح على الصفحة دي · باقي '+left+' من '+AY_MAX,'A hint on this page · '+left+' of '+AY_MAX+' left'),'ay')+it('📄',bt2T('نماذج المستندات','Document forms'),bt2T('إيصالات وفواتير وأذون للتعبئة','Receipts, invoices and notes to fill in'),'docs')+
-    '<h3>'+bt2T('روح لـ','Go to')+'</h3><div class="bt2-g">'+sc+'</div></div>';
+    (bt2Cur()?'<h3>'+bt2T('روح لـ','Go to')+'</h3><div class="bt2-g">'+sc+'</div>':'')+'</div>'; /* the home page already shows the shortcuts bar */
   BT2.back=document.activeElement; m.hidden=false; document.body.classList.add('bt2-sheet'); m.querySelector('.bt2-big').focus(); }
 function bt2Close(quiet){ var m=document.getElementById('bt2Sheet'); if(!m||m.hidden) return; m.hidden=true; document.body.classList.remove('bt2-sheet'); if(!quiet) try{ BT2.back&&BT2.back.focus({preventScroll:true}); }catch(e){} }
 function bt2Do(k){ bt2Close(true); if(k==='ay') ayOpen(); else if(k==='docs') openDeskDocForms(); else bmGo(k.slice(3)); }
