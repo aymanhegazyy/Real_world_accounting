@@ -4409,10 +4409,31 @@ body.tw-home.tw-top #bt2Fab{opacity:0;visibility:hidden;pointer-events:none}#bt2
  #twHome .c1{width:136px;inset-inline-end:-30px;top:330px}#twHome .c2{width:110px;inset-inline-end:auto;inset-inline-start:-24px;top:470px}#twHome .c3,#twHome .s2,#twHome .s3,#twHome .s4{display:none}#twHome .tw-sky .moon{top:318px;inset-inline-end:26px;width:44px;height:44px}.tw-sky .stars{top:150px}#twHome .s1{inset-inline-end:-12px}#twHome .s5{inset-inline-end:auto;inset-inline-start:-14px}
 }
 #twHome #visitorBadge{display:block;text-align:center;padding:20px 16px 0;margin:0}#twHome #visitorBadge[style*=none]{display:none}
-@media(max-width:340px){.tw-tower{--pw:68% !important}#twHome .tw-fl .fn{font-size:13px}}
+@media(max-width:340px){.tw-tower{--pw:68% !important}#twHome .tw-fl .fn{font-size:13px}[dir=ltr] #twHome .tw-fl .fn{font-size:12px;letter-spacing:-.1px}[dir=ltr] #twHome .tw-fl .pl{gap:5px}}
 @media(max-width:370px){#twHome #twHi{font-size:22px}#twHome .tw-pen{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.tw-sp i,.tw-fl.pop .gs i,.tw-fl.pop .pl{animation:none}.tw-cab{transition:none}}
 @media print{#twHome{display:none}}
+</style>
+<style id="tstCss">
+/* ===== Home: the street in front of the tower (tst) ===== */
+.tw-street{position:absolute;left:0;right:0;bottom:var(--twr,0);height:138px;z-index:4;direction:ltr;pointer-events:none;clip-path:inset(-420px 0 0 0);--hl:none}body.dark-mode .tw-street{--hl:inline}
+.tst-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}.tst-s text{font-family:inherit}.tst-s .hl{display:var(--hl)}.tst-s .hit{pointer-events:auto;cursor:pointer}
+.tst-s .ln{stroke:#e8d9a0;stroke-width:2.5;stroke-dasharray:22 18;fill:none}.tst-s .wt{fill:#eef1f4}.tst-s .lf{fill:#3e7d4c}body.dark-mode .tst-s .lf{fill:#1f4430}body.dark-mode .tst-s .wt{fill:#aab4c2}
+.tw-street.run .bA{animation:tstB .6s linear infinite}.tw-street.run .bB{animation:tstB .6s linear -.3s infinite}@keyframes tstB{0%,49%{opacity:1}50%,100%{opacity:.15}}
+#twHome #tstCar{position:absolute;left:var(--px);bottom:113px;pointer-events:auto;padding:4px 2px 0;min-width:48px;min-height:48px;display:flex;align-items:flex-end;border-radius:8px}#twHome #tstCar svg{display:block}@media(hover:hover){#twHome #tstCar:hover{background:rgba(255,255,255,.35)}}
+#twHome .tst-g{position:absolute;bottom:113px;width:44px;height:48px;pointer-events:auto;display:flex;align-items:flex-end;justify-content:center;padding:0;border-radius:8px}@media(hover:hover){#twHome .tst-g:hover{background:rgba(255,255,255,.3)}}.tst-g svg{display:block;overflow:visible}#tstG1 svg{transform:scaleX(-1)}.tst-g .sal{display:none}.tw-street.hi .tst-g .sal{display:inline}.tw-street.hi .tst-g .arm{display:none}#twHome #tstCar{z-index:1}
+#twHome #tstSay{position:absolute;bottom:172px;background:#fff;color:#14213a;border:1px solid #c6cedb;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;line-height:1.5;text-align:center;box-shadow:0 6px 18px rgba(8,20,40,.3);z-index:2}#twHome #tstSay[hidden]{display:none}#tstSay:after{content:"";position:absolute;left:var(--ax);top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#fff}[dir=rtl] #tstSay{direction:rtl}body.dark-mode #twHome #tstSay{background:#1a2433;color:#eef2f8;border-color:#4a5a73}body.dark-mode #tstSay:after{border-top-color:#1a2433}
+#twHome #tstPause{position:absolute;right:10px;bottom:0;width:32px;height:32px;pointer-events:auto;display:grid;place-items:center;border-radius:50%;background:#12264a;color:#fff}#twHome #tstPause:after{content:"";position:absolute;inset:-7px -6px -5px}
+#twHome #tstBox{position:absolute;left:var(--bx);bottom:166px;width:280px;pointer-events:auto;background:#fff;color:#14213a;border:1px solid #c6cedb;border-radius:14px;padding:12px;box-shadow:0 10px 30px rgba(8,20,40,.35);z-index:3}#twHome #tstBox[hidden]{display:none}[dir=rtl] #tstBox{direction:rtl}body.dark-mode #twHome #tstBox{background:#1a2433;color:#eef2f8;border-color:#4a5a73}
+#tstBox .h{display:flex;align-items:center;justify-content:space-between;gap:8px}#tstBox .h b{font-size:15.5px;line-height:1.4}#twHome #tstBox .x{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%}#twHome #tstBox .x:hover{background:rgba(90,120,170,.18)}
+#twHome #tstBox p{margin:2px 0 10px;font-size:14px;line-height:1.55;color:inherit}#twHome #tstBox .tip{margin:10px 0 0;font-size:12.5px;color:var(--soft)}
+#tstBox ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#tstBox li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;border:1px solid #dfe4ec;border-radius:10px;padding:7px 2px 5px;margin:0;min-height:74px;background:#eef3f9;color:#14213a !important}#tstBox li svg{max-width:100%}
+#tstBox li span{font-size:12px;font-weight:600;line-height:1.25;margin-top:4px}#twHome #tstBox li small{font-size:11.5px;color:#4d586c !important}#tstBox li.no svg{filter:grayscale(1);opacity:.45}#tstBox li.me{border:2px solid #b57a0c;background:#fff3d6}
+.tw-sky .road{height:138px;background:linear-gradient(#b9bdc4 0 22px,#8f949c 22px 26px,#3f4650 26px 102px,#8f949c 102px 106px,#b9bdc4 106px)}.tw-sky .road:after{content:none}body.dark-mode .tw-sky .road{background:linear-gradient(#39424f 0 22px,#252c36 22px 26px,#12171f 26px 102px,#252c36 102px 106px,#39424f 106px)}
+.tw-scene{padding-bottom:138px}.tw-city{bottom:138px}.tw-sky .st{bottom:120px}
+@media(min-width:801px){#twHome .s5{display:none}}
+@media(max-width:800px){.tw-scene{padding-bottom:44px}.tw-tower-w{padding-bottom:138px}.tw-rows{z-index:5}}
+@media(prefers-reduced-motion:reduce){.tw-street .bA,.tw-street .bB{animation:none !important}}
 </style>
 </head>
 <body>
@@ -29143,7 +29164,7 @@ function twBuild(){ if(document.getElementById('twHome')) return true; var hero=
   hero.parentNode.insertBefore(s,hero); document.getElementById('twLift').onclick=twRide; document.body.classList.add('tw-on'); return true; }
 /* the visitor counter stays the last block of the home page */
 function twVis(){ var v=document.getElementById('visitorBadge'), h=document.getElementById('twHome'); if(v&&h&&v.parentNode!==h) h.appendChild(v); }
-function twPaint(){ if(!twBuild()) return; twVis(); twHomeCls(); try{ twCard(); twGames(); twRows(); twTower(); twRoad(); }catch(e){ if(window.console) console.error('twr',e); } }
+function twPaint(){ if(!twBuild()) return; twVis(); twHomeCls(); try{ twCard(); twGames(); twRows(); twTower(); twRoad(); tstPaint(); }catch(e){ if(window.console) console.error('twr',e); } }
 var TWT=null; function twSoon(ms){ clearTimeout(TWT); TWT=setTimeout(function(){ twHomeCls(); if(twOnHome()) twPaint(); setTimeout(twParty,60); },ms||0); }
 /* the name is asked for at the first desk, not at the door */
 function twAsk(){ try{ if(profileComplete()) return; var o=document.getElementById('welcomeNameOverlay'); if(o&&!o.classList.contains('is-open')) openProfile(false); }catch(e){} }
@@ -29161,6 +29182,106 @@ function twPh(){ var a=document.getElementById('welcomeNameInput'), b=document.g
   window.addEventListener('resize',function(){ if(twOnHome()){ twCab(twHere()||'ar',true); twRoad(); } });
   window.addEventListener('scroll',twTop,{passive:true});
 })();
+/* ===== Home: the street in front of the tower (tst). Two lanes that obey a traffic light, people crossing, a police car, a cash van, and the visitor's own parked car, which gets better as desks are finished. Runs only while it is on screen ===== */
+var TST={W:0,key:'',L:[],ph:0,pt:3,wk:0,pi:0,seen:false,raf:0,last:0,cx:0,open:false}, TST_H=138;
+/* finished desks needed, ar, en, drawing */
+var TST_CARS=[[0,'توك توك','Tuk-tuk','tuk'],[1,'عربية قديمة','Old saloon','old'],[4,'عربية ملاكي','Family car','blue'],[8,'دفع رباعي','4×4','suv'],[13,'عربية فخمة','Luxury car','lux'],[19,'ليموزين المدير المالي','CFO limousine','limo']];
+function tstWh(x,r){ r=r||5.5; return '<circle cx="'+x+'" cy="-'+r+'" r="'+r+'" fill="#14181e"/><circle cx="'+x+'" cy="-'+r+'" r="'+(r*.45).toFixed(1)+'" fill="#aeb6c0"/>'; }
+function tstHl(x,y){ return '<path class="hl" d="M'+x+' '+y+'l34 -7v20z" fill="#ffe9a8" opacity=".35"/><rect x="'+(x-3)+'" y="'+(y-1)+'" width="3.5" height="4" fill="#ffe9a8"/>'; }
+function tstTx(x,y,t,c){ return '<g transform="translate('+x+' '+y+') scale(F 1)"><text text-anchor="middle" font-size="9" font-weight="700" fill="'+c+'">'+t+'</text></g>'; }
+function tstSedan(c,top){ return '<path d="M2 -6V-15q0 -3 4 -3l7 -1l8 -9q1.5 -2 4 -2h15q3 0 5 2l8 9l9 2q3 1 3 5v6z" fill="'+c+'"/><path d="M17 -19l6 -7h8v7zM34 -26h6l8 7h-14z" fill="#cfe6f5"/><path d="M6 -11h56" stroke="rgba(0,0,0,.16)" stroke-width="1"/>'+(top||'')+'<rect x="2" y="-14" width="3" height="4" fill="#d8403a"/>'+tstHl(65,-13)+tstWh(15)+tstWh(51); }
+/* name: [length, drawing facing right] */
+var TST_V={
+ red:[66,function(){ return tstSedan('#c8473d'); }],blue:[66,function(){ return tstSedan('#3d77b8'); }],green:[66,function(){ return tstSedan('#2f8d72'); }],grey:[66,function(){ return tstSedan('#8d96a3'); }],
+ taxi:[66,function(){ return tstSedan('#f7f7f4','<rect x="27" y="-34" width="12" height="5" rx="1" fill="#f5c452"/><path d="M4 -13h58" stroke="#1b1f26" stroke-width="3.5" stroke-dasharray="4 4"/>'); }],
+ pol:[66,function(){ return tstSedan('#f4f6f9','<path d="M2 -6v-7h63v7z" fill="#1d4f91"/><rect class="bA" x="25" y="-34" width="8" height="5" rx="1" fill="#e5322d"/><rect class="bB" x="33" y="-34" width="8" height="5" rx="1" fill="#2b7bff"/>'+tstTx(33,-7,twT('شرطة','Police'),'#fff')); }],
+ mic:[74,function(){ return '<path d="M2 -6V-34q0 -4 5 -4h46q4 0 7 4l9 13q4 2 4 6v9z" fill="#f2f4f6"/><path d="M8 -33h11v12h-11zM22 -33h11v12h-11zM36 -33h11v12h-11zM50 -33h6l8 12h-14z" fill="#9cc7e2"/><path d="M2 -16h71" stroke="#2f6db0" stroke-width="3"/><rect x="2" y="-13" width="3" height="4" fill="#d8403a"/>'+tstHl(73,-13)+tstWh(16,6)+tstWh(59,6); }],
+ cash:[82,function(){ return '<path d="M2 -7V-40h52V-7zM54 -7V-33h13l10 13q3 1 3 5v8z" fill="#3d6b52"/><path d="M58 -29h8l7 10h-15z" fill="#bcd8e8"/><rect x="10" y="-36" width="7" height="6" fill="#bcd8e8"/>'+tstTx(28,-18,twT('نقل أموال','Cash van'),'#ffe08a')+'<path d="M2 -12h52" stroke="#f5c452" stroke-width="2"/><rect x="2" y="-18" width="3" height="4" fill="#d8403a"/>'+tstHl(80,-14)+tstWh(16,6.5)+tstWh(64,6.5); }],
+ tuk:[42,function(){ return '<path d="M3 -6V-27q0 -7 7 -7h15q5 0 7 6l7 15v7z" fill="#1b1f26"/><path d="M10 -28h12v11h-12zM25 -28h3l5 11h-8z" fill="#cfe6f5"/><path d="M3 -12h36v6h-36z" fill="#f0b429"/>'+tstHl(40,-12)+tstWh(11,4.5)+tstWh(33,4.5); }],
+ old:[62,function(){ return '<path d="M2 -6V-18h12l5 -12h23l6 12h12v12z" fill="#c9b78f"/><path d="M19 -19l3.5 -8h7.5v8zM33 -27h7l4 8h-11z" fill="#cfe6f5"/><path d="M2 -9h58" stroke="#8d7c55" stroke-width="2"/><rect x="2" y="-15" width="3" height="4" fill="#d8403a"/>'+tstHl(60,-13)+tstWh(14)+tstWh(48); }],
+ suv:[72,function(){ return '<path d="M2 -8V-20l4 -16q1 -2 4 -2h34q3 0 5 3l8 13l11 2q3 1 3 5v7z" fill="#2f5d4c"/><path d="M10 -33h12v11h-15zM26 -33h15l7 11h-22z" fill="#cfe6f5"/><path d="M8 -40h36" stroke="#1b1f26" stroke-width="2"/><rect x="2" y="-18" width="3" height="5" fill="#d8403a"/>'+tstHl(70,-16)+tstWh(16,7.5)+tstWh(56,7.5); }],
+ lux:[80,function(){ return '<path d="M2 -6V-14q0 -4 5 -4l11 -1l9 -8q3 -2 6 -2h15q4 0 7 2l10 8l10 2q4 1 4 5v6z" fill="#171b22"/><path d="M23 -19l7 -6h9v6zM42 -25h7l9 6h-16z" fill="#9fc3dc"/><path d="M4 -10h72" stroke="#c9d0d8" stroke-width="1.5"/><rect x="2" y="-14" width="3" height="4" fill="#d8403a"/>'+tstHl(78,-13)+tstWh(17,6)+tstWh(63,6); }],
+ limo:[108,function(){ return '<path d="M2 -6V-14q0 -4 5 -4l11 -1l9 -8q3 -2 6 -2h43q4 0 7 2l10 8l10 2q4 1 4 5v6z" fill="#171b22"/><path d="M23 -19l7 -6h9v6zM42 -25h13v6h-13zM58 -25h13v6h-13zM74 -25h3l9 6h-12z" fill="#9fc3dc"/><path d="M4 -10h100" stroke="#f2b544" stroke-width="2"/><path d="M100 -18v-9l7 3l-7 2" fill="#f2b544" stroke="#f2b544" stroke-width="1"/><rect x="2" y="-14" width="3" height="4" fill="#d8403a"/>'+tstHl(106,-13)+tstWh(17,6)+tstWh(91,6); }]};
+var TST_POOL=['red','mic','taxi','pol','tuk','blue','cash','taxi','grey','mic','green','taxi'];
+function tstSvg(k,f){ return TST_V[k][1]().replace('scale(F 1)','scale('+f+' 1)'); }
+function tstTree(x,y){ return '<g transform="translate('+x+' '+y+')"><rect x="-2" y="-22" width="4" height="22" fill="#5b4632"/><g class="lf"><circle cy="-36" r="13"/><circle cx="-8" cy="-27" r="9"/><circle cx="8" cy="-27" r="9"/></g></g>'; }
+/* ---------- the visitor's car ---------- */
+function tstDone(){ var n=0; TW_G.forEach(function(g){ g[2].forEach(function(k){ var P=twProg(k); if(P.t&&P.d>=P.t) n++; }); }); return n; }
+function tstTier(n){ var t=0; TST_CARS.forEach(function(c,i){ if(n>=c[0]) t=i; }); return t; }
+function tstPic(k,s){ var w=TST_V[k][0]; return '<svg viewBox="0 -42 '+(w+2)+' 43" width="'+((w+2)*s).toFixed(0)+'" height="'+(43*s).toFixed(0)+'" aria-hidden="true" focusable="false">'+tstSvg(k,1).replace(/<path class="hl"[^>]*>/,'')+'</svg>'; }
+function tstLeft(n,t){ var x=TST_CARS[t+1]; if(!x) return twT('وصلت لآخر ترقية. خلّصت الـ19 مكتب!','That is the top car. You finished all 19 desks!'); var d=x[0]-n; return twT((d===1?'خلّص مكتب واحد كمان':d===2?'خلّص مكتبين كمان':'خلّص '+d+(d>10?' مكتب كمان':' مكاتب كمان'))+' وتترقى لـ «'+x[1]+'».','Finish '+d+' more '+(d===1?'desk':'desks')+' to move up to: '+x[2]+'.'); }
+function tstCar(){ var b=document.getElementById('tstCar'); if(!b) return; var ar=twAr(), n=tstDone(), t=tstTier(n), c=TST_CARS[t], d=twGet(), up=d.car!==undefined&&t>d.car;
+  if(d.car!==t) twPut({car:t});
+  if(b.dataset.t!==t+(ar?'a':'e')){ b.dataset.t=t+(ar?'a':'e'); b.innerHTML=tstPic(c[3],1)+'<span class="tw-vh">'+twEsc(twT('عربيتك: '+c[1]+'. افتح جراج الترقيات','Your car: '+c[2]+'. Open the upgrade garage'))+'</span>'; b.title=twT('عربيتك: ','Your car: ')+c[ar?1:2]; }
+  if(up) tstBox(true,twT('مبروك! اترقيت لـ «'+c[1]+'».','Well done! You moved up to: '+c[2]+'.')); else if(TST.open) tstBox(true); }
+function tstBox(on,msg){ var x=document.getElementById('tstBox'), b=document.getElementById('tstCar'); if(!x||!b) return; TST.open=on; b.setAttribute('aria-expanded',on); x.hidden=!on; if(!on){ x.innerHTML=''; TST.msg=''; return; } if(msg) TST.msg=msg; else msg=TST.msg;
+  var n=tstDone(), t=tstTier(n), ar=twAr();
+  x.innerHTML='<div class="h"><b>'+twEsc(msg||twT('عربيتك دلوقتي: '+TST_CARS[t][1],'Your car now: '+TST_CARS[t][2]))+'</b><button type="button" class="x" aria-label="'+twT('اقفل','Close')+'">'+twSvg('<path d="M18 6l-12 12"/><path d="M6 6l12 12"/>',18)+'</button></div><p>'+twEsc(tstLeft(n,t))+'</p><ul>'+TST_CARS.map(function(c,i){ return '<li class="'+(i===t?'me':i<t?'had':'no')+'">'+tstPic(c[3],.58)+'<span>'+twEsc(c[ar?1:2])+'</span><small>'+(i===t?twT('عربيتك','Yours'):c[0]?twT(c[0]===1?'مكتب واحد':c[0]>10?c[0]+' مكتب':c[0]+' مكاتب',c[0]+(c[0]===1?' desk':' desks')):twT('البداية','Start'))+'</small></li>'; }).join('')+'</ul><p class="tip">'+twT('ودوس على عربية الشرطة أو نقل الأموال وهي معدّية.','Also try tapping the police car or the cash van as it drives by.')+'</p>';
+  x.querySelector('.x').onclick=function(){ tstBox(false); b.focus({preventScroll:true}); }; }
+/* ---------- two security guards at the door: they salute, and have something to say ---------- */
+function tstGuard(n){ var sk=n?'#b97f56':'#d9a27e'; return '<svg viewBox="-12 -40 24 41" width="24" height="41" aria-hidden="true" focusable="false"><path d="M-2.5 -13L-3 -1M2.5 -13L3 -1" stroke="#141b26" stroke-width="4" stroke-linecap="round"/><path d="M-5.5 -26q5.5 -2.5 11 0v13h-11z" fill="#22334d"/><path d="M-5.5 -21h11v3.5h-11z" fill="#f5c452"/><path d="M-5.5 -14h11" stroke="#0d1420" stroke-width="1.8"/><path d="M5 -25L7.5 -15" stroke="#22334d" stroke-width="3" stroke-linecap="round"/><g class="arm"><path d="M-5 -25L-7.5 -15" stroke="#22334d" stroke-width="3" stroke-linecap="round"/><circle cx="-7.6" cy="-14" r="1.7" fill="'+sk+'"/></g><path class="sal" d="M-5 -25L-11 -27L-4.5 -32" fill="none" stroke="#22334d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cy="-31" r="4.3" fill="'+sk+'"/><path d="M-5 -32.5q0 -5 5 -5t5 5z" fill="#16233a"/><path d="M-6 -32.5h12" stroke="#0d1420" stroke-width="1.6" stroke-linecap="round"/><circle cy="-35" r="1" fill="#f5c452"/></svg>'; }
+function tstSay(){ var ar=twAr(), k=twHere(), n='', N=19-tstDone(); try{ n=pfStored().n||''; }catch(e){} var hi=n?twT('أهلاً يا \u2068'+n+'\u2069! ','Hello, \u2068'+n+'\u2069! '):twT('أهلاً وسهلاً! ','Welcome! ');
+  return [hi+(k?twT('مكتبك في الدور '+twNo(k)+'.','Your desk is on floor '+twNo(k)+'.'):twT('ابدأ من الدور الأول.','Start on floor 1.')),
+   twT('الكارنيه لو سمحت… تمام، اتفضل يا فندم.','Your ID, please… thank you, go right in.'),
+   document.body.classList.contains('dark-mode')?twT('وردية الليل صاحية. ولسه حد بيقفل الشهر فوق.','Night shift here. Someone upstairs is still closing the month.'):twT('أي فاتورة من غير إمضا مابتعديش من هنا.','No invoice gets past us without a signature.'),
+   N?twT('لسه '+N+(N>10?' دور':N>2?' أدوار':N===2?' كمان':'')+' ماخلصوش. شد حيلك.',N+(N===1?' floor':' floors')+' still to finish. Keep going.'):twT('البرج كله منوّر بسببك يا ريس.','The whole tower is lit because of you, boss.'),
+   twT('اللي طالع المخزن يمضي في الدفتر الأول.','Anyone going up to the stores signs the log first.')]; }
+var TSTG={i:0,t:0,h:0};
+function tstHi(ms){ var box=document.getElementById('twStreet'); if(!box) return; box.classList.add('hi'); clearTimeout(TSTG.h); TSTG.h=setTimeout(function(){ box.classList.remove('hi'); },ms||1600); }
+function tstTalk(b){ var s=document.getElementById('tstSay'), L=tstSay(), t=L[TSTG.i++%L.length]; s.textContent=t; s.hidden=false; var x=b.offsetLeft+b.offsetWidth/2, w=Math.min(236,TST.W-20), l=Math.max(10,Math.min(TST.W-w-10,x-w/2)); s.style.width=w+'px'; s.style.left=l+'px'; s.style.setProperty('--ax',(x-l)+'px'); tstHi(4500); clearTimeout(TSTG.t); TSTG.t=setTimeout(function(){ s.hidden=true; },5500); }
+/* ---------- drawing ---------- */
+function tstBuild(){
+  var s=document.getElementById('twScene'), pod=s&&s.querySelector('.tw-pod'), ent=pod&&pod.querySelector('.ent'); if(!ent) return false; var W=s.clientWidth; if(!W) return false;
+  var ar=twAr(), key=W+(ar?'a':'e'), box=document.getElementById('twStreet'); if(box&&TST.key===key) return true;
+  if(!box){ box=document.createElement('div'); box.id='twStreet'; box.className='tw-street'; box.innerHTML='<svg class="tst-s" aria-hidden="true" focusable="false"></svg><button type="button" id="tstCar" aria-expanded="false" aria-controls="tstBox"></button><button type="button" class="tst-g" id="tstG0"></button><button type="button" class="tst-g" id="tstG1"></button><div id="tstSay" aria-live="polite" hidden></div><div id="tstBox" role="group" hidden></div><button type="button" id="tstPause"></button>'; s.appendChild(box);
+    ['tstG0','tstG1'].forEach(function(id){ var g=document.getElementById(id); g.onclick=function(){ tstBox(false); tstTalk(g); }; });
+    document.getElementById('tstCar').onclick=function(){ tstBox(!TST.open); }; document.getElementById('tstPause').onclick=function(){ twPut({st:tstOn()?0:1}); tstRun(); };
+    box.addEventListener('click',function(e){ var g=e.target.closest&&e.target.closest('[data-v]'); if(!g) return; if(g.dataset.v==='pol') gmxOpen('fgr'); else twGo('treasury'); });
+    box.addEventListener('keydown',function(e){ if(e.key==='Escape'&&TST.open){ tstBox(false); document.getElementById('tstCar').focus({preventScroll:true}); } });
+    if('IntersectionObserver' in window) new IntersectionObserver(function(en){ TST.seen=en[en.length-1].isIntersecting; tstRun(); }).observe(box); else TST.seen=true; }
+  TST.key=key; TST.W=W; var ph=W<=800, o=s.getBoundingClientRect(), a=pod.getBoundingClientRect(), r=ent.getBoundingClientRect(), i, h;
+  var cx=TST.cx=ph?Math.min(W-52,Math.max(W-81,Math.round(r.right-o.left)+30)):Math.round((r.left+r.right)/2-o.left), px=ph?34:ar?Math.round(a.left-o.left)-142:Math.round(a.right-o.left)+34;
+  [r.left-o.left+10,r.right-o.left-10].forEach(function(x,n){ var g=document.getElementById('tstG'+n); g.style.left=Math.round(x-22)+'px'; g.innerHTML=tstGuard(n)+'<span class="tw-vh">'+twT(n?'فرد الأمن التاني: كلّمه':'فرد الأمن: كلّمه',n?'Second guard: say hello':'Security guard: say hello')+'</span>'; g.title=twT('أمن البرج','Tower security'); }); var sy=document.getElementById('tstSay'); sy.hidden=true; sy.textContent='';
+  box.style.setProperty('--px',(px+17)+'px'); document.getElementById('tstBox').style.setProperty('--bx',Math.max(10,Math.min(W-290,px-20))+'px');
+  h='<path class="ln" d="M0 64H'+(cx-27)+'M'+(cx+27)+' 64H'+W+'"/><g class="wt">'; for(i=0;i<6;i++) h+='<rect x="'+(cx-17)+'" y="'+(29+i*12.4).toFixed(1)+'" width="34" height="7"/>';
+  h+='<rect x="'+(cx-25)+'" y="66" width="3" height="35"/><rect x="'+(cx+22)+'" y="27" width="3" height="35"/></g><g transform="translate('+px+' 20)"><rect x="-1.5" y="-52" width="3" height="52" fill="#5d6570"/><rect x="-17" y="-76" width="34" height="34" rx="3" fill="#1d5fa8" stroke="#fff"/><text y="-58" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">P</text><text y="-47" text-anchor="middle" font-size="'+(ar?10:8)+'" font-weight="600" fill="#fff">'+(ar?'انتظار':'Parking')+'</text></g>'+
+   '<g id="tstL0"></g><g id="tstP0"></g><g id="tstP1"></g><g id="tstL1"></g>';
+  var tr=ph?[26]:[.06,.3,.58,.84].map(function(f){ return Math.round(W*f); }); tr.forEach(function(x){ if(Math.abs(x-cx)>75&&x<W-70) h+=tstTree(x,126); });
+  h+='<g transform="translate('+(cx-33)+' 128)"><rect x="-2" y="-62" width="4" height="62" fill="#2b323b"/><rect x="-9" y="-102" width="18" height="44" rx="4" fill="#1b1f26" stroke="#4b5561"/><circle id="tstR" cy="-93" r="5"/><circle id="tstY" cy="-80" r="5"/><circle id="tstG" cy="-67" r="5"/></g>';
+  box.querySelector('.tst-s').innerHTML=h;
+  ['tstP0','tstP1'].forEach(function(id,n){ document.getElementById(id).innerHTML='<path class="lg" fill="none" stroke="#1b1f26" stroke-width="2.5" stroke-linecap="round"/><path d="M-4 -20h8v11h-8z" fill="'+(n?'#a33a62':'#2d5f99')+'"/><circle cy="-25" r="4" fill="#d9a27e"/>'+(n?'':'<rect x="5" y="-12" width="7" height="6" rx="1" fill="#8a5a33"/>'); });
+  var v=ph?48:62; TST.L=[{g:document.getElementById('tstL0'),y:59,d:-1,stop:W-cx-27,c:[],v:v*.92,next:0},{g:document.getElementById('tstL1'),y:98,d:1,stop:cx-27,c:[],v:v,next:.4}]; TST.ph=0; TST.pt=0; TST.wk=0;
+  /* start with a street that already has traffic on it */
+  for(i=0;i<900;i++) tstStep(1/30,true); TST.ph=0; TST.pt=3; TST.wk=0; tstDraw(); return true; }
+function tstAdd(l,k){ var e=document.createElementNS('http://www.w3.org/2000/svg','g'), w=TST_V[k][0], act=k==='pol'||k==='cash'; if(act){ e.dataset.v=k; e.setAttribute('class','hit'); }
+  e.innerHTML=(act?'<title>'+(k==='pol'?twT('عربية شرطة: افتح لعبة المزوّر','Police car: open The forger game'):twT('عربية نقل أموال: افتح مكتب الخزينة','Cash van: open the Treasury desk'))+'</title><rect x="-6" y="-46" width="'+(w+12)+'" height="52" fill="transparent"/>':'')+(l.d>0?'<g>':'<g transform="translate('+w+' 0) scale(-1 1)">')+tstSvg(k,l.d)+'</g>'; l.g.appendChild(e); l.c.push({e:e,s:0,v:l.v,w:w,k:k}); }
+/* one tick: the light, then each car keeps its distance from the one ahead and from the stop line */
+function tstStep(dt,quiet){ var S=TST; S.pt+=dt; if(S.ph===2?S.pt>6&&S.wk>=1:S.pt>[9,1.4][S.ph]){ S.pt=0; S.ph=(S.ph+1)%3; if(!S.ph) S.wk=0; }
+  /* people step out only when the light is red and the crossing is empty */
+  if(S.ph===2&&S.pt>1&&(S.wk>0||tstClear())) S.wk=Math.min(1,S.wk+dt/4);
+  S.L.forEach(function(l){ l.next-=dt; var q=l.c[l.c.length-1]; if(l.next<0&&(!q||q.s-q.w>14)){ tstAdd(l,TST_POOL[S.pi++%TST_POOL.length]); l.next=1.3+Math.random()*2.4; }
+    l.c.forEach(function(c,i){ var f=l.c[i-1], max=c.k==='pol'?l.v*1.45:c.k==='tuk'?l.v*.85:l.v, gap=1e4; if(f) gap=f.s-f.w-c.s-9; if(S.ph&&c.s<=l.stop){ var r=l.stop-c.s; if(S.ph===2||r>28) gap=Math.min(gap,r); }
+      var t=Math.max(0,Math.min(max,gap*1.8)); c.v+=Math.max(-180*dt,Math.min(75*dt,t-c.v)); if(c.v>t&&gap<16) c.v=t; c.s+=c.v*dt; });
+    if(l.c[0]&&l.c[0].s-l.c[0].w>S.W+40) l.g.removeChild(l.c.shift().e); });
+  if(!quiet) tstDraw(); }
+function tstWalk(){ return TST.ph===2?TST.wk:0; }
+function tstClear(){ return TST.L.every(function(l){ return l.c.every(function(c){ return c.s<=l.stop+8||c.s-c.w>l.stop+52; }); }); }
+function tstDraw(){ var S=TST, p=tstWalk();
+  S.L.forEach(function(l){ l.c.forEach(function(c){ c.e.setAttribute('transform','translate('+(l.d>0?c.s-c.w:S.W-c.s).toFixed(1)+' '+l.y+')'); }); });
+  [['tstG',0,'#39c46b'],['tstY',1,'#f5b62f'],['tstR',2,'#e5322d']].forEach(function(x){ var e=document.getElementById(x[0]); if(e) e.setAttribute('fill',S.ph===x[1]?x[2]:'#3a424c'); });
+  [['tstP0',-7,20,106],['tstP1',7,126,-106]].forEach(function(x){ var e=document.getElementById(x[0]); if(!e) return; e.setAttribute('transform','translate('+(S.cx+x[1])+' '+(x[2]+p*x[3]).toFixed(1)+')'); var k=p>0&&p<1?Math.sin(S.pt*11)*2.6:2; e.firstChild.setAttribute('d','M-1.5 -9L'+(-k).toFixed(1)+' 0M1.5 -9L'+k.toFixed(1)+' 0'); }); }
+/* ---------- running ---------- */
+function tstOn(){ var d=twGet(); return d.st===undefined?!twStill():!!d.st; }
+function tstLoop(t){ TST.raf=0; if(!tstGo()) return; tstStep(Math.min(.05,(t-TST.last)/1000||0)); TST.last=t; TST.raf=requestAnimationFrame(tstLoop); }
+function tstGo(){ return tstOn()&&TST.seen&&!document.hidden&&twOnHome(); }
+function tstRun(){ var box=document.getElementById('twStreet'), b=document.getElementById('tstPause'); if(!box) return; var on=tstOn(), go=tstGo(); box.classList.toggle('run',go);
+  b.innerHTML=twSvg(on?'<path d="M8 5v14"/><path d="M16 5v14"/>':'<path d="M7 4v16l13 -8z"/>',18)+'<span class="tw-vh">'+(on?twT('وقّف حركة الشارع','Pause the street'):twT('شغّل حركة الشارع','Play the street'))+'</span>'; b.title=on?twT('وقّف حركة الشارع','Pause the street'):twT('شغّل حركة الشارع','Play the street');
+  if(go&&!TST.raf){ TST.last=performance.now(); TST.raf=requestAnimationFrame(tstLoop); } }
+function tstPaint(){ if(!twOnHome()||!tstBuild()) return; tstCar(); tstRun(); }
+try{ ahAfter('twGo','tst',function(){ tstHi(1200); }); }catch(e){}
+document.addEventListener('visibilitychange',function(){ tstRun(); });
+window.addEventListener('resize',function(){ if(twOnHome()&&document.getElementById('twStreet')) setTimeout(tstPaint,60); });
+document.addEventListener('click',function(e){ if(TST.open&&!(e.target.closest&&e.target.closest('#tstBox,#tstCar'))) tstBox(false); });
 
 /* ===== Site desk: "Prepare a progress certificate" (decision exercise; same arithmetic as form SITE-01-F03) =====
    SX_ON=false removes it (nothing else changes). Teaching data below is illustrative, not taken from any real contract. */
